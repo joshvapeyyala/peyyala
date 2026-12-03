@@ -38,10 +38,11 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
-          // No other site can show these pages in a frame (clickjacking), forms
-          // only post here, and no plugins. A policy for scripts would need a
-          // fresh nonce per request, which would stop pages being prerendered.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+          // No other site can show these pages in a frame (clickjacking); only
+          // this site can (the admin's template previews). Forms only post
+          // here, and no plugins. A policy for scripts would need a fresh
+          // nonce per request, which would stop pages being prerendered.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" },
           // HTTPS only, once a browser has seen the site over HTTPS (ignored over plain HTTP)
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],

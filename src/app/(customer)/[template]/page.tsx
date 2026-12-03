@@ -1,4 +1,4 @@
-import { site } from "@/customer/content/site";
+import { site } from "@/shared/content/site";
 import { currentTemplate } from "@/customer/templates/current";
 import { TemplatePage } from "@/customer/templates/page";
 

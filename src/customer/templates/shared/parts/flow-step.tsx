@@ -1,4 +1,4 @@
-import type { FlowStep as Step } from "../../../content/types";
+import type { FlowStep as Step } from "@/shared/content/types";
 
 // One step of "How working together goes"
 export function FlowStep({ step, number }: { step: Step; number: number }) {

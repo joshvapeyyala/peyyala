@@ -1,5 +1,5 @@
 // The customer portal's one page, drawn by a template
-import type { Site } from "../content/types";
+import type { Site } from "@/shared/content/types";
 import { Reveal } from "./shared/behaviour/reveal";
 import { renderSection } from "./registry";
 import { pageSections, type Template } from "./types";

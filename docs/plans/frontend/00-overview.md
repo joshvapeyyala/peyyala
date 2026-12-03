@@ -16,8 +16,8 @@ Backend work (database, sign-in, saving) comes later. Until then:
 |---|---|
 | The saved live template | `shared/server/settings.ts` returns the `SITE_TEMPLATE` env value, or `clay` if it isn't set. The database replaces this later and no page changes. |
 | Trying another template | On the laptop, `?template=clean` previews a template without saving anything. |
-| Admin sign-in | The sign-in page is built, but its button does nothing yet. |
-| Saving on Appearance | The cards and the Switch button are built, but switching doesn't save yet. |
+| Admin sign-in | The sign-in page is built; its Google button goes straight to the dashboard until sign-in exists. |
+| Saving in the admin | Every admin screen works on sample data in the browser (`admin/state/admin-store.tsx`); nothing is saved. |
 
 ## Decisions
 
@@ -25,7 +25,7 @@ Backend work (database, sign-in, saving) comes later. Until then:
 |---|---|---|
 | 1 | Styles | Plain CSS ported from 22 and 23, almost unchanged. Each template's file is scoped to `[data-template="<id>"]`. No Tailwind. |
 | 2 | Fonts | `next/font/google`, self-hosted at build time. Clay uses Fredoka and Nunito; Clean uses Poppins and Inter. Each template loads only its own. |
-| 3 | Content | Copied exactly from the designs into `customer/content/site.ts`. Where the two designs differ only in an emoji (section labels, the header button), the data keeps the emoji in its own field, so Clay shows it and Clean hides it. |
+| 3 | Content | Copied exactly from the designs into `shared/content/site.ts` (first in `customer/content/`, moved when the admin started reading it). Where the two designs differ only in an emoji (section labels, the header button), the data keeps the emoji in its own field, so Clay shows it and Clean hides it. |
 | 4 | Markup | One shared version of each section, with class names that both templates style. A template gets its own version only where the markup really differs: both heroes, and possibly the How I build stage. |
 | 5 | Scripts | Written once as small client components: fade-in on scroll, the How I build scroll story, the scroll stop at its end, copy email, and Clean's tap-to-open layer stack. Colours (for example the confetti) come from CSS variables, so the scripts don't change between templates. |
 | 6 | Checking | After each template, screenshot it at 1440px next to its design file and compare. |
@@ -63,12 +63,15 @@ Backend work (database, sign-in, saving) comes later. Until then:
 - [x] `?template=` preview on the laptop (`src/proxy.ts`, dev only)
 - [x] `SITE_TEMPLATE` picks the live template in a production build (both templates prerendered under `app/(customer)/[template]`)
 
-### Step 7: admin portal screens
-- [ ] Admin layout and styles
-- [ ] Sign-in page (look only)
-- [ ] Shell with the side menu (`admin/nav.ts`)
-- [ ] Appearance page: one card per template, the live one marked (no saving yet)
+### Step 7: admin portal screens (from design 25)
+- [x] Admin layout and styles (`admin/admin.css`, ported from 25)
+- [x] Sign-in and wrong-account (`/admin/login`, `?error=denied`); the Google button goes straight in until sign-in exists
+- [x] Shell: side menu (`admin/nav.ts`), collapse, tablet icons, phone drawer, profile menu with quick availability
+- [x] Dashboard: visitors (sample numbers), site, inbox, projects, services
+- [x] Inbox: folders, search, thread, reply, attachments, new email, profile panel, notes, archive/spam/delete with undo
+- [x] Settings: availability, email address, templates with thumbnails, preview (`/<id>?preview`) and Make live
+- [x] Checked against 25 at 1440px, 900px and 390px
 
 ### Step 8: phones
 - [ ] Both templates at 390px and 768px
-- [ ] The admin portal at 390px
+- [x] The admin portal at 390px (built with step 7)

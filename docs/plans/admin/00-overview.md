@@ -11,7 +11,7 @@ Three modules:
 
 | Module | What it does |
 |---|---|
-| **Dashboard** | Site status, live template, availability and email at a glance (each with "Change"), the latest messages. Replaces the "Appearance" page in the folder plan. |
+| **Dashboard** | Visitors (today, this week, this month, the last 30 days, where they came from), the site at a glance (status, template, availability, my status, email, version; each setting with "Change"), inbox counts by status and the latest messages, projects and services. Replaces the "Appearance" page in the folder plan. |
 | **Inbox** | Every message to you in one place: the site's contact form **and** any email sent to `hello@peyyala.com`. You read, reply, send new emails, add notes and track each lead. |
 | **Settings** | **Template**: preview and make one live. **Availability**: Available / Limited / Not available plus the wording shown at the top of the site. **Email address**: the address on `peyyala.com` (default `hello@`) and the name on your emails. |
 
@@ -35,7 +35,7 @@ screens are in 25).
 
 ## Settings rules
 
-- Availability replaces the hard-coded `status` in `customer/content/site.ts`. Saving clears the site's cache, like the template switch.
+- Availability replaces the hard-coded `status` in `shared/content/site.ts`. Saving clears the site's cache, like the template switch.
 - The email address replaces the hard-coded Gmail in `site.ts`. It can be **any** address, but what happens depends on the domain:
   - **On `peyyala.com`** (e.g. `hello@`): shown on the site, replies are sent from it, and mail to it arrives in the Inbox.
   - **Anywhere else** (e.g. a Gmail): shown on the site, and contact-form messages still arrive in the Inbox. Replies can't be sent *from* gmail.com through SES (Gmail's DMARC rejects it), so they go from the last `peyyala.com` address with `Reply-To: <that address>`. People's answers then land in that mailbox, not the Inbox, and mail sent straight to it stays there. Settings shows these effects before you save.
@@ -68,18 +68,19 @@ screens are in 25).
 ## Checklist
 
 ### Step 1: plan updates (before building)
-- [ ] `folder_structure`: replace Appearance with Dashboard + Inbox; add the
-      contact form, `admin/inbox/`, and the mail code in `shared/server/`
-- [ ] `frontend/00-overview.md`: Step 7 builds the admin from 25
+- [x] `folder_structure`: replace Appearance with Dashboard + Inbox + Settings
+      (the contact form and the mail code in `shared/server/` get added with steps 3 and 5)
+- [x] `frontend/00-overview.md`: Step 7 builds the admin from 25
 
 ### Step 2: admin UI (frontend, mock data)
-- [ ] Shell: side menu, top bar, user menu, collapse, tablet and phone drawer
-- [ ] Sign-in and wrong-account pages
-- [ ] Dashboard: site card, inbox card
-- [ ] Settings: template cards with preview, availability, email address
-- [ ] Inbox: list, folders, search, thread, composer, new email, profile panel
-- [ ] Phone layout (list, then thread with a back button)
-- [ ] Screenshots compared with 25 at 1440px and 390px
+- [x] Shell: side menu, top bar, user menu, collapse, tablet and phone drawer
+- [x] Sign-in and wrong-account pages
+- [x] Dashboard: visitors (sample), site card, inbox card, projects, services
+- [x] Settings: template cards with preview, availability, email address
+- [x] Inbox: list, folders, search, thread, composer, new email, profile panel
+- [x] Phone layout (list, then thread with a back button)
+- [x] Screenshots compared with 25 at 1440px and 390px
+- [ ] Visitor counting on the site (the dashboard shows sample numbers until then)
 
 ### Step 3: contact form on the site (both templates)
 - [ ] Form in the "Say hi!" section: name, email, what you need, subject (optional), message

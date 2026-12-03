@@ -28,13 +28,10 @@ peyyala/
 │  └─ reference/                                     (exists) Describes the OLD app: delete or rewrite
 │
 ├─ public/                                           Files served as they are
-│  ├─ work/                                          (exists) Project screenshots
-│  │  ├─ caredeck.png
-│  │  ├─ lineage.png
-│  │  └─ xpensefy.png
-│  └─ templates/                                     Preview images for the admin's Appearance cards
-│     ├─ clay.png
-│     └─ clean.png
+│  └─ work/                                          (exists) Project screenshots
+│     ├─ caredeck.png
+│     ├─ lineage.png
+│     └─ xpensefy.png
 │
 ├─ scripts/
 │  ├─ deploy.sh                                      (exists) Runs on the server: build, switch, health check
@@ -58,11 +55,10 @@ peyyala/
 │  │  │     ├─ login/
 │  │  │     │  └─ page.tsx                      [A]  Google sign-in (open without signing in)
 │  │  │     └─ (portal)/                        [A]  Everything below needs a signed-in admin
-│  │  │        ├─ layout.tsx                    [A]  Checks the session; shell with the side menu
-│  │  │        ├─ page.tsx                      [A]  Admin home
-│  │  │        └─ appearance/
-│  │  │           ├─ page.tsx                   [A]  One card per template, the live one marked
-│  │  │           └─ actions.ts                 [A]  Saves the chosen template id
+│  │  │        ├─ layout.tsx                    [A]  Checks the session; loads settings; shell with the side menu
+│  │  │        ├─ page.tsx                      [A]  Dashboard (/admin)
+│  │  │        ├─ inbox/page.tsx                [A]  Inbox
+│  │  │        └─ settings/page.tsx             [A]  Settings: availability, email address, template
 │  │  │
 │  │  ├─ api/                                   [S]
 │  │  │  ├─ health/
@@ -76,11 +72,6 @@ peyyala/
 │  │  └─ icon.tsx                               [S]  Browser tab icon
 │  │
 │  ├─ customer/                                 [C]  CUSTOMER PORTAL CODE
-│  │  │
-│  │  ├─ content/                               [C]  WHAT the site says (same in every template)
-│  │  │  ├─ types.ts                            [C]  The shape of each section's data
-│  │  │  └─ site.ts                             [C]  All the copy: nav, hero, steps, apps, skills, timeline,
-│  │  │                                              services, flow steps, contact
 │  │  │
 │  │  └─ templates/                             [C]  HOW the site looks
 │  │     ├─ types.ts                            [C]  The template contract
@@ -121,15 +112,25 @@ peyyala/
 │  │        └─ sections/
 │  │           └─ hero.tsx                      [C]  Hero with the 3D layer stack
 │  │
-│  ├─ admin/                                    [A]  ADMIN PORTAL CODE
-│  │  ├─ admin.css                              [A]  Admin styles
+│  ├─ admin/                                    [A]  ADMIN PORTAL CODE (design 25)
+│  │  ├─ admin.css                              [A]  Admin styles, ported from 25
+│  │  ├─ fonts.ts                               [A]  Inter
 │  │  ├─ nav.ts                                 [A]  The admin menu links (one array)
-│  │  └─ components/                            [A]
-│  │     ├─ shell.tsx                           [A]  Page frame with the side menu
-│  │     ├─ template-card.tsx                   [A]  One template on the Appearance page
-│  │     └─ form/                               [A]  Form fields, buttons, messages
+│  │  ├─ options.ts                             [A]  Choice lists: availability, statuses, topics, folders
+│  │  ├─ types.ts                               [A]  Conversation, message, settings shapes
+│  │  ├─ state/admin-store.tsx                  [A]  Settings + conversations and their actions (sample
+│  │  │                                              data now; each action becomes a server action)
+│  │  ├─ mock/                                  [A]  Sample conversations, visits, account (go with the database)
+│  │  ├─ components/                            [A]  Shell (side menu, profile menu), icons, toast, confirm
+│  │  ├─ login/                                 [A]  Sign-in and wrong-account
+│  │  ├─ dashboard/                             [A]  Visitors, site, inbox, projects, services
+│  │  ├─ inbox/                                 [A]  List, thread, profile panel, new email
+│  │  └─ settings/                              [A]  Availability, email address, templates with preview
 │  │
 │  └─ shared/                                   [S]  USED BY BOTH PORTALS
+│     ├─ content/                               [S]  WHAT the site says (same in every template). Shared
+│     │  ├─ types.ts                            [S]  because the admin dashboard shows projects, services
+│     │  └─ site.ts                             [S]  and the current job too
 │     ├─ templates.ts                           [S]  THE list of templates: id, label, description, preview
 │     ├─ env.ts                                 [S]  One typed object for all environment settings
 │     └─ server/                                [S]  Server only (never sent to the browser)

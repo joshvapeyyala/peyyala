@@ -49,10 +49,6 @@ src/
 │  └─ opengraph-image.tsx           Link-preview image
 │
 └─ customer/                        Code
-   ├─ content/                      WHAT the site says (same in every template)
-   │  ├─ types.ts                   The shape of each section's data
-   │  └─ site.ts                    All the copy: nav, hero, steps, apps, skills, timeline, services, contact
-   │
    └─ templates/                    HOW the site looks
       ├─ types.ts                   The template contract
       ├─ registry.ts                Template id → its code (must cover every id in shared/templates.ts)
@@ -81,7 +77,7 @@ src/
    (`customer/templates/current.ts`), sets `data-template="clay"` on `<html>`
    and loads that template's CSS and fonts.
 4. `page.tsx` renders the template's sections in order and passes each one
-   its part of `content/site.ts`.
+   its part of `shared/content/site.ts`.
 
 A layout can't read `?query` values, which is why the id travels in the
 path. Typing `/clay` or `/clean` directly redirects to `/`.
@@ -90,7 +86,7 @@ While developing, `?template=clean` previews another template without
 changing the saved setting. `proxy.ts` honours it only under `next dev`,
 never on the live site.
 
-**Content** (`content/site.ts`) holds every piece of text and every list as
+**Content** (`shared/content/site.ts`) holds every piece of text and every list as
 plain data, and each item has a stable `id`. All templates read the same
 data, so the wording can't drift between them. If the admin edits content
 later, this data moves into the database with the same shape.
@@ -122,31 +118,43 @@ their colours from the template's CSS variables.
 ```
 src/
 ├─ app/(admin)/admin/               Routes
-│  ├─ layout.tsx                    Admin styles, noindex
+│  ├─ layout.tsx                    Admin styles and font, noindex
 │  ├─ login/page.tsx                Google sign-in (the only page open without signing in)
 │  └─ (portal)/                     Pages that need a signed-in admin
-│     ├─ layout.tsx                 Checks the session; shell with the side menu
-│     ├─ page.tsx                   Admin home
-│     └─ appearance/
-│        ├─ page.tsx                One card per template, the live one marked
-│        └─ actions.ts              Saves the chosen template id
+│     ├─ layout.tsx                 Checks the session; loads settings; shell with the side menu
+│     ├─ page.tsx                   Dashboard
+│     ├─ inbox/page.tsx             Inbox
+│     └─ settings/page.tsx          Settings: availability, email address, template
 │
-└─ admin/                           Code
+└─ admin/                           Code (from design 25)
    ├─ admin.css                     Admin styles
    ├─ nav.ts                        The admin menu links (one array)
-   └─ components/                   Shell, menu, template card, form fields
+   ├─ options.ts                    Choice lists: availability, statuses, topics, folders
+   ├─ state/admin-store.tsx         Settings, conversations and the actions on them
+   ├─ mock/                         Sample data until the database exists
+   ├─ components/                   Shell, side menu, profile menu, icons, toast, confirm
+   └─ dashboard/ inbox/ settings/ login/   One folder per screen
 ```
 
-**Appearance**, the first real page, shows one card per template from
-`shared/templates.ts`, so a new template appears there on its own. Saving:
+**Template** (in Settings) shows one card per template from
+`shared/templates.ts`, so a new template appears there on its own. Its
+thumbnail and Preview load `/<id>?preview`, which `proxy.ts` lets through
+(marked noindex). Saving:
 1. checks the id against the same list;
 2. stores it with `shared/server/settings.ts`;
 3. refreshes the customer portal.
 
-The admin never loads any template code. It only knows the list.
+The admin never loads any template code. It only knows the list. It does
+read `shared/content/site.ts`, to show projects, services and the current
+job on the dashboard.
 
-Later admin pages (content, messages) are new folders in `(portal)/`, each
-with its own `page.tsx` and `actions.ts`, plus a line in `admin/nav.ts`.
+**Sample data.** Until the database exists, every screen reads and changes
+`admin/state/admin-store.tsx`, filled from `admin/mock/`. Each action there
+(save availability, reply, archive…) becomes a server action later; the
+screens keep calling the same names.
+
+Later admin pages are new folders in `(portal)/`, each with its own
+`page.tsx` and `actions.ts`, plus a line in `admin/nav.ts`.
 
 ---
 
@@ -163,6 +171,7 @@ src/
 │  └─ icon.tsx
 │
 └─ shared/
+   ├─ content/                      WHAT the site says: types.ts (its shape) and site.ts (all the copy)
    ├─ templates.ts                  THE list of templates: id, label, description, preview image
    ├─ env.ts                        One typed object for all environment settings
    └─ server/                       Server only (never sent to the browser)
@@ -204,7 +213,7 @@ query the database on every visit; saving in the admin clears that cache.
 
 | Written once, driven by data | Kept as plain code on purpose |
 |---|---|
-| All copy and lists (`customer/content/site.ts`) | The hero pictures (clay blocks and 3D stack differ in markup, not just values) |
+| All copy and lists (`shared/content/site.ts`) | The hero pictures (clay blocks and 3D stack differ in markup, not just values) |
 | The template list (`shared/templates.ts`), and through it the admin options, the save check and the types | The How I build scroll story's step-by-step logic |
 | Repeated cards and rows (`customer/templates/shared/parts/`) | Anything that appears fewer than three times |
 | Environment settings (`shared/env.ts`) | |

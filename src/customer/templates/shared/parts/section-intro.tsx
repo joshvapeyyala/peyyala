@@ -1,4 +1,4 @@
-import type { SectionIntro as Intro } from "../../../content/types";
+import type { SectionIntro as Intro } from "@/shared/content/types";
 import { Emoji } from "./emoji";
 
 // The label, heading and intro paragraph that open a section

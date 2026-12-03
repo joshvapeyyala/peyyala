@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { App } from "../../../content/types";
+import type { App } from "@/shared/content/types";
 import { Chips } from "./chips";
 import { TextLink } from "./text-link";
 

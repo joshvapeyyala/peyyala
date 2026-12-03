@@ -2,7 +2,7 @@
 // if a template is listed in src/shared/templates.ts but has no code here.
 import { createElement } from "react";
 import type { TemplateId } from "@/shared/templates";
-import type { Site } from "../content/types";
+import type { Site } from "@/shared/content/types";
 import { sharedSections } from "./shared/sections";
 import { clay } from "./clay";
 import { clean } from "./clean";

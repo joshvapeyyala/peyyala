@@ -1,4 +1,5 @@
-// Everything the customer portal says, in every template.
+// Everything the site says, in every template. Shared because the admin
+// portal shows parts of it too (projects, services, the current job).
 // Copied from the final designs: C:\Users\J\source\design\22-clay.html and 23-clean.html.
 import type { Site } from "./types";
 
