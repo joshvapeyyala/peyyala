@@ -3,11 +3,15 @@
 import { useEffect } from "react";
 
 const confettiPieces = 40;
+/** Below this width the story becomes a plain list (the templates' CSS uses the same width) */
+const LIST_QUERY = "(max-width: 900px)";
 
 // The How I build scroll story: whichever step card is in the middle of the
 // screen drives the stage (layers, address bar, caption, badges, confetti).
-// Works on the markup of shared/sections/how.tsx; colours come from the
-// template's --conf-1 … --conf-6 variables.
+// On phones and small tablets there's no story: the stage shows the finished
+// app once and every card stays lit. Works on the markup of
+// shared/sections/how.tsx; colours come from the template's --conf-1 … --conf-6
+// variables.
 export function HowStory({ urls, captions }: { urls: string[]; captions: string[] }) {
   useEffect(() => {
     const section = document.getElementById("how");
@@ -72,17 +76,39 @@ export function HowStory({ urls, captions }: { urls: string[]; captions: string[
       }
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) show(Number((entry.target as HTMLElement).dataset.s), entry.target as HTMLElement);
-        }
-      },
-      { rootMargin: matchMedia("(max-width:900px)").matches ? "-62% 0px -28% 0px" : "-45% 0px -45% 0px" },
-    );
-    cards.forEach((card) => observer.observe(card));
-    show(1, cards[0]);
-    return () => observer.disconnect();
+    // The finished app, everything lit, no confetti
+    function showAll() {
+      currentStep = 0;
+      currentCard = null;
+      stage.className = `stage s${urls.length} still`;
+      url.textContent = urls[urls.length - 1];
+      cards.forEach((card) => card.classList.add("on"));
+      badges.forEach((badge) => { badge.classList.add("got"); badge.classList.remove("now"); });
+    }
+
+    const list = matchMedia(LIST_QUERY);
+    let observer: IntersectionObserver | null = null;
+    function start() {
+      observer?.disconnect();
+      observer = null;
+      if (list.matches) return showAll();
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) show(Number((entry.target as HTMLElement).dataset.s), entry.target as HTMLElement);
+          }
+        },
+        { rootMargin: "-45% 0px -45% 0px" },
+      );
+      cards.forEach((card) => observer!.observe(card));
+      show(1, cards[0]);
+    }
+    start();
+    list.addEventListener("change", start);
+    return () => {
+      observer?.disconnect();
+      list.removeEventListener("change", start);
+    };
   }, [urls, captions]);
 
   return null;

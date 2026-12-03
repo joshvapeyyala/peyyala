@@ -73,5 +73,5 @@ Backend work (database, sign-in, saving) comes later. Until then:
 - [x] Checked against 25 at 1440px, 900px and 390px
 
 ### Step 8: phones
-- [ ] Both templates at 390px and 768px
+- [x] Both templates at 390px and 768px (How I build becomes a plain list below 900px)
 - [x] The admin portal at 390px (built with step 7)

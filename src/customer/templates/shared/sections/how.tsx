@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import type { SectionProps } from "../../types";
 import { HowStory } from "../behaviour/how-story";
 import { ScrollStop } from "../behaviour/scroll-stop";
@@ -6,7 +5,9 @@ import { Chips } from "../parts/chips";
 import { SectionIntro } from "../parts/section-intro";
 
 // How I build: step cards on the left, a stage on the right that builds an
-// app as you scroll. The stage's drawing is plain code on purpose (each layer
+// app as you scroll. Each step and its "parts you don't see" sit in a
+// .step-group: invisible to the layout on desktop, one card per step on
+// phones, where the scroll story gives way to a plain list (HowStory). The stage's drawing is plain code on purpose (each layer
 // is drawn differently); its tables, endpoints and badges come from the data.
 export function How({ site }: SectionProps) {
   const { how } = site;
@@ -30,7 +31,7 @@ export function How({ site }: SectionProps) {
         <div className="story-grid">
           <div className="steps">
             {how.steps.map((step, index) => (
-              <Fragment key={step.id}>
+              <div key={step.id} className="step-group">
                 <div className="step" data-s={index + 1}>
                   <span className="n">{index + 1}</span>
                   <h3>{step.title}</h3>
@@ -50,7 +51,7 @@ export function How({ site }: SectionProps) {
                     </div>
                   </div>
                 ))}
-              </Fragment>
+              </div>
             ))}
           </div>
 

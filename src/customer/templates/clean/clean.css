@@ -85,9 +85,9 @@
   .hero .lead { margin-top: 20px; max-width: 34em; font-size: 19px }
   .hero .ctas { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px }
   .hero .ctas .btn { min-height: 50px; padding: 0 24px }
-  .mini { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 36px }
-  .mini div b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.2; color: var(--paper) }
-  .mini div span { font-size: 14px; color: var(--muted) }
+  .hero .mini { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 36px }
+  .hero .mini div b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.2; color: var(--paper) }
+  .hero .mini div span { font-size: 14px; color: var(--muted) }
   .status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--ink); font-size: 14px; font-weight: 500; color: var(--soft) }
   .status b { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 4px var(--live-soft) }
   @media (max-width: 960px) { .hero { min-height: auto } .hero .wrap { grid-template-columns: 1fr } }
@@ -206,10 +206,23 @@
   .prog i { width: 38px; height: 5px; border-radius: 999px; background: var(--line); transition: background .4s }
   .s1 .prog i:nth-child(-n+1), .s2 .prog i:nth-child(-n+2), .s3 .prog i:nth-child(-n+3), .s4 .prog i { background: var(--accent) }
   .stage .cap { margin-top: 10px; text-align: center; font-family: var(--font-display); font-weight: 500; font-size: 15px; color: var(--paper) }
+  .step-group { display: contents }
+  /* Phones and small tablets: no scroll story. The finished app once, then
+     one card per step with its "parts you don't see" as rows inside. */
   @media (max-width: 900px) {
-    .story-grid { grid-template-columns: 1fr }
-    .stage { position: sticky; top: 76px; height: 420px; order: -1; z-index: 2 }
-    .steps { gap: 18vh; padding: 6vh 0 10vh }
+    .story-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 28px }
+    .stage { position: static; height: 360px; order: -1 }
+    .stage .prog, .stage .cap, .stage.still .conf { display: none }
+    .steps { gap: 16px; padding: 0 }
+    .step-group { display: block; padding: 24px; border-radius: var(--radius); background: var(--ink); border: 1px solid var(--line); box-shadow: 0 22px 50px -36px var(--shadow) }
+    .step, .step.mini { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; transform: none }
+    .step.mini { margin: 18px 0 0; padding-top: 18px; gap: 14px; border-top: 1px dashed var(--edge) }
+    .step.mini::before { content: none }
+    .step.mini .ic { width: 40px; height: 40px; font-size: 19px }
+    .step.mini em { display: none }
+    .step:first-child + .step.mini em { display: block }
+    .step.mini h4 { font-size: 18px }
+    .step.mini p { font-size: 15px }
   }
 
   /* ---------- My apps ---------- */
@@ -229,6 +242,7 @@
   @media (max-width: 900px) {
     .proj, .proj:nth-child(2) { grid-template-columns: 1fr; padding: 20px; gap: 22px }
     .proj:nth-child(2) .device { order: 0 }
+    .device { width: 100%; max-width: 520px; justify-self: center }
   }
 
   /* ---------- Experience ---------- */
@@ -289,7 +303,7 @@
   .start p { margin: 8px auto 0; max-width: 52ch; color: var(--soft) }
   .start .btn { min-height: 50px; padding: 0 24px }
   @media (max-width: 1000px) {
-    .svc { grid-template-columns: 1fr; max-width: 560px }
+    .svc { grid-template-columns: 1fr }
     .flow2 { grid-template-columns: 1fr 1fr }
     .flow2 li::after { display: none }
   }
