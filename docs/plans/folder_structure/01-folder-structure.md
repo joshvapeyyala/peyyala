@@ -1,0 +1,210 @@
+# Folder structure: customer portal and admin portal
+
+See [00-overview.md](00-overview.md) for the decisions behind this plan and
+its checklist.
+
+## At a glance
+
+```
+src/
+├─ app/          Routes only (Next.js needs them here), split the same way:
+│  ├─ (customer)/      → peyyala.com/
+│  └─ (admin)/admin/   → peyyala.com/admin
+│
+├─ customer/     CUSTOMER PORTAL: the portfolio visitors see
+├─ admin/        ADMIN PORTAL: where you manage the site
+└─ shared/       Used by both portals
+```
+
+| | Customer portal | Admin portal |
+|---|---|---|
+| What it is | The portfolio that visitors see | Where you manage the site |
+| Address | `peyyala.com/` | `peyyala.com/admin` |
+| Who can open it | Everyone | Only you (Google sign-in) |
+| Routes | `src/app/(customer)/` | `src/app/(admin)/admin/` |
+| Code | `src/customer/` | `src/admin/` |
+
+**The one rule:** `customer/` and `admin/` never import from each other.
+Anything both need goes in `shared/`. A lint rule enforces this, so a wrong
+import fails the checks.
+
+Why routes sit apart from their code: Next.js only looks for pages in
+`src/app/`. So `app/` holds thin route files that hand over straight away to
+`customer/` or `admin/`, where the real code lives. Inside `app/` the two
+portals are split the same way, as `(customer)` and `(admin)`. The brackets
+mean "group only": the name doesn't appear in the URL.
+
+---
+
+## Customer portal
+
+```
+src/
+├─ app/(customer)/                  Routes
+│  ├─ layout.tsx                    <html data-template="…">, the active template's CSS and fonts
+│  ├─ page.tsx                      The one page: the active template's sections, in order
+│  ├─ not-found.tsx
+│  ├─ error.tsx
+│  └─ opengraph-image.tsx           Link-preview image
+│
+└─ customer/                        Code
+   ├─ content/                      WHAT the site says (same in every template)
+   │  ├─ types.ts                   The shape of each section's data
+   │  └─ site.ts                    All the copy: nav, hero, steps, apps, skills, timeline, services, contact
+   │
+   └─ templates/                    HOW the site looks
+      ├─ types.ts                   The template contract
+      ├─ registry.ts                Template id → its code (must cover every id in shared/templates.ts)
+      ├─ shared/                    Used by every template unless it brings its own
+      │  ├─ sections/               header, hero, how, work, about, services, contact, footer
+      │  ├─ parts/                  Repeated pieces: service card, app card, skill row, timeline item…
+      │  └─ behaviour/              Client scripts: reveal on scroll, How I build scroll story, copy email
+      ├─ clay/                      From design 22
+      │  ├─ index.ts                Its sections (only the ones it draws differently)
+      │  ├─ tokens.css              Colours, fonts, radii: [data-template="clay"] { --… }
+      │  ├─ clay.css                Styles, every rule scoped to [data-template="clay"]
+      │  └─ sections/               e.g. the hero with the clay blocks
+      └─ clean/                     From design 23, same layout as clay/
+         ├─ index.ts
+         ├─ tokens.css
+         ├─ clean.css
+         └─ sections/               e.g. the hero with the 3D layer stack
+```
+
+**How a visit works:**
+1. `layout.tsx` asks `shared/server/settings.ts` for the active template id.
+2. It sets `data-template="clay"` (or another id) on `<html>`.
+3. It loads that template's CSS and fonts.
+4. `page.tsx` renders the template's sections in order and passes each one
+   its part of `content/site.ts`.
+
+While developing, `?template=clean` previews another template without
+changing the saved setting. This only works on the laptop, never on the
+live site.
+
+**Content** (`content/site.ts`) holds every piece of text and every list as
+plain data, and each item has a stable `id`. All templates read the same
+data, so the wording can't drift between them. If the admin edits content
+later, this data moves into the database with the same shape.
+
+**Templates.** A template's code supplies its own version of only the
+sections it draws differently. Every other section uses
+`templates/shared/sections/`.
+
+Styles:
+- `tokens.css` holds the template's colours, fonts and radii as CSS
+  variables.
+- `<id>.css` holds everything else.
+- Every rule is scoped to `[data-template="<id>"]`, so two templates never
+  clash.
+
+The client scripts in `templates/shared/behaviour/` are written once and take
+their colours from the template's CSS variables.
+
+**Adding a template later:**
+1. Add it to the list in `shared/templates.ts`.
+2. Copy `customer/templates/clean/` to a new folder named after its id, and
+   change the styles. Add a section only where the markup has to differ.
+3. Add it to `customer/templates/registry.ts`. The build fails until you do.
+
+---
+
+## Admin portal
+
+```
+src/
+├─ app/(admin)/admin/               Routes
+│  ├─ layout.tsx                    Admin styles, noindex
+│  ├─ login/page.tsx                Google sign-in (the only page open without signing in)
+│  └─ (portal)/                     Pages that need a signed-in admin
+│     ├─ layout.tsx                 Checks the session; shell with the side menu
+│     ├─ page.tsx                   Admin home
+│     └─ appearance/
+│        ├─ page.tsx                One card per template, the live one marked
+│        └─ actions.ts              Saves the chosen template id
+│
+└─ admin/                           Code
+   ├─ admin.css                     Admin styles
+   ├─ nav.ts                        The admin menu links (one array)
+   └─ components/                   Shell, menu, template card, form fields
+```
+
+**Appearance**, the first real page, shows one card per template from
+`shared/templates.ts`, so a new template appears there on its own. Saving:
+1. checks the id against the same list;
+2. stores it with `shared/server/settings.ts`;
+3. refreshes the customer portal.
+
+The admin never loads any template code. It only knows the list.
+
+Later admin pages (content, messages) are new folders in `(portal)/`, each
+with its own `page.tsx` and `actions.ts`, plus a line in `admin/nav.ts`.
+
+---
+
+## Shared
+
+```
+src/
+├─ app/                             Files that belong to neither portal
+│  ├─ api/
+│  │  ├─ health/route.ts            Used by deploy.sh (exists)
+│  │  └─ auth/[...all]/route.ts     Sign-in endpoints
+│  ├─ global-not-found.tsx          Any URL no route matches (needed with two root layouts)
+│  ├─ global-error.tsx
+│  └─ icon.tsx
+│
+└─ shared/
+   ├─ templates.ts                  THE list of templates: id, label, description, preview image
+   ├─ env.ts                        One typed object for all environment settings
+   └─ server/                       Server only (never sent to the browser)
+      ├─ db/
+      │  ├─ client.ts
+      │  ├─ schema.ts               site_settings (template id), plus the sign-in tables
+      │  ├─ migrate.ts
+      │  └─ migrations/
+      ├─ settings.ts                getActiveTemplate() for the customer portal, setActiveTemplate() for the admin
+      └─ auth.ts                    Google sign-in, admin email check
+```
+
+**The template list** (`shared/templates.ts`) is the single source both
+portals rely on:
+
+```ts
+export const templates = [
+  { id: "clay",  label: "Clay",  description: "Soft clay shapes, pastel colours" },
+  { id: "clean", label: "Clean", description: "White, one blue accent, hairline cards" },
+] as const;
+export type TemplateId = (typeof templates)[number]["id"];  // "clay" | "clean"
+export const defaultTemplate: TemplateId = "clay";
+```
+
+- The admin draws its cards and checks the save from it.
+- The customer portal's `registry.ts` is typed `Record<TemplateId, Template>`,
+  so every listed template must have code.
+
+**Settings** (`env.ts`) reads and checks all environment values once. No
+other code reads `process.env` directly.
+
+**Server code** (`shared/server/`) holds the database, the saved template
+and sign-in. `getActiveTemplate()` is cached, so the customer portal doesn't
+query the database on every visit; saving in the admin clears that cache.
+
+---
+
+## What follows the DRY rule, and what doesn't
+
+| Written once, driven by data | Kept as plain code on purpose |
+|---|---|
+| All copy and lists (`customer/content/site.ts`) | The hero pictures (clay blocks and 3D stack differ in markup, not just values) |
+| The template list (`shared/templates.ts`), and through it the admin options, the save check and the types | The How I build scroll story's step-by-step logic |
+| Repeated cards and rows (`customer/templates/shared/parts/`) | Anything that appears fewer than three times |
+| Environment settings (`shared/env.ts`) | |
+| Admin menu links (`admin/nav.ts`) | |
+
+## Not in this plan
+
+- **The database tables in detail.** The fresh `peyyala_prod` gets its own
+  plan.
+- **Each section's data fields.** That's the content data plan.
+- **Phone layouts.** That's the phones plan.
