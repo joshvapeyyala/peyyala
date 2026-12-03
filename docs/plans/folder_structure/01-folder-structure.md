@@ -40,9 +40,10 @@ mean "group only": the name doesn't appear in the URL.
 
 ```
 src/
-├─ app/(customer)/                  Routes
-│  ├─ layout.tsx                    <html data-template="…">, the active template's CSS and fonts
-│  ├─ page.tsx                      The one page: the active template's sections, in order
+├─ proxy.ts                        Rewrites "/" to the live template's copy of the page
+├─ app/(customer)/[template]/       Routes, prerendered once per template (/clay, /clean)
+│  ├─ layout.tsx                    <html data-template="…">, the template's CSS and fonts
+│  ├─ page.tsx                      The one page: the template's sections, in order
 │  ├─ not-found.tsx
 │  ├─ error.tsx
 │  └─ opengraph-image.tsx           Link-preview image
@@ -72,15 +73,22 @@ src/
 ```
 
 **How a visit works:**
-1. `layout.tsx` asks `shared/server/settings.ts` for the active template id.
-2. It sets `data-template="clay"` (or another id) on `<html>`.
-3. It loads that template's CSS and fonts.
+1. `proxy.ts` asks `shared/server/settings.ts` for the live template id and
+   rewrites `/` to `/clay` (or another id). The address bar still says `/`.
+2. Both copies are prerendered at build time, so switching the live template
+   needs no rebuild.
+3. `layout.tsx` reads the id from the `[template]` segment
+   (`customer/templates/current.ts`), sets `data-template="clay"` on `<html>`
+   and loads that template's CSS and fonts.
 4. `page.tsx` renders the template's sections in order and passes each one
    its part of `content/site.ts`.
 
+A layout can't read `?query` values, which is why the id travels in the
+path. Typing `/clay` or `/clean` directly redirects to `/`.
+
 While developing, `?template=clean` previews another template without
-changing the saved setting. This only works on the laptop, never on the
-live site.
+changing the saved setting. `proxy.ts` honours it only under `next dev`,
+never on the live site.
 
 **Content** (`content/site.ts`) holds every piece of text and every list as
 plain data, and each item has a stable `id`. All templates read the same

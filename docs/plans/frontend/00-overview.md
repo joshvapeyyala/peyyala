@@ -60,8 +60,8 @@ Backend work (database, sign-in, saving) comes later. Until then:
 - [x] Screenshot compared with 23
 
 ### Step 6: switching templates
-- [ ] `?template=` preview on the laptop
-- [ ] `SITE_TEMPLATE` picks the live template in a production build
+- [x] `?template=` preview on the laptop (`src/proxy.ts`, dev only)
+- [x] `SITE_TEMPLATE` picks the live template in a production build (both templates prerendered under `app/(customer)/[template]`)
 
 ### Step 7: admin portal screens
 - [ ] Admin layout and styles
