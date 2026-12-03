@@ -1,0 +1,74 @@
+# Frontend: overview
+
+Plan 2 of the rebuild. Written 2026-12-03, branch `f/joshua/new_portofolio`.
+The folders follow [../folder_structure/02-full-tree.md](../folder_structure/02-full-tree.md).
+
+## Goal
+
+Build the UI of both portals as real Next.js code:
+- the **customer portal** in both templates, Clay (design 22) and Clean
+  (design 23);
+- the **admin portal**'s screens.
+
+Backend work (database, sign-in, saving) comes later. Until then:
+
+| Needs the backend later | What the frontend does for now |
+|---|---|
+| The saved live template | `shared/server/settings.ts` returns the `SITE_TEMPLATE` env value, or `clay` if it isn't set. The database replaces this later and no page changes. |
+| Trying another template | On the laptop, `?template=clean` previews a template without saving anything. |
+| Admin sign-in | The sign-in page is built, but its button does nothing yet. |
+| Saving on Appearance | The cards and the Switch button are built, but switching doesn't save yet. |
+
+## Decisions
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Styles | Plain CSS ported from 22 and 23, almost unchanged. Each template's file is scoped to `[data-template="<id>"]`. No Tailwind. |
+| 2 | Fonts | `next/font/google`, self-hosted at build time. Clay uses Fredoka and Nunito; Clean uses Poppins and Inter. Each template loads only its own. |
+| 3 | Content | Copied exactly from the designs into `customer/content/site.ts`. Where the two designs differ only in an emoji (section labels, the header button), the data keeps the emoji in its own field, so Clay shows it and Clean hides it. |
+| 4 | Markup | One shared version of each section, with class names that both templates style. A template gets its own version only where the markup really differs: both heroes, and possibly the How I build stage. |
+| 5 | Scripts | Written once as small client components: fade-in on scroll, the How I build scroll story, the scroll stop at its end, copy email, and Clean's tap-to-open layer stack. Colours (for example the confetti) come from CSS variables, so the scripts don't change between templates. |
+| 6 | Checking | After each template, screenshot it at 1440px next to its design file and compare. |
+| 7 | Phones | Its own step at the end, for both templates. The designs were made for desktop. |
+
+## Checklist
+
+### Step 1: skeleton
+- [x] Split `src/` into `app/(customer)`, `app/(admin)/admin`, `customer/`, `admin/` and `shared/`
+- [x] `shared/templates.ts`: the list of templates (clay, clean)
+- [x] `shared/server/settings.ts`: `getActiveTemplate()` (env value, or clay)
+- [x] Lint rule: `customer/` and `admin/` can't import each other
+- [x] Build, lint and type checks pass
+
+### Step 2: content
+- [x] `customer/content/types.ts`: the shape of every section's data
+- [x] `customer/content/site.ts`: all the copy from 22 and 23
+
+### Step 3: shared sections, parts and scripts
+- [ ] Sections: header, how, work, about, services, contact, footer
+- [ ] Parts: app card, service card, skill row, timeline item, flow step
+- [ ] Scripts: reveal, how-story, scroll stop, copy email
+
+### Step 4: Clay template
+- [ ] `clay/tokens.css`, `clay/clay.css`, fonts
+- [ ] Clay hero (the clay blocks)
+- [ ] Screenshot compared with 22
+
+### Step 5: Clean template
+- [ ] `clean/tokens.css`, `clean/clean.css`, fonts
+- [ ] Clean hero (the 3D layer stack)
+- [ ] Screenshot compared with 23
+
+### Step 6: switching templates
+- [ ] `?template=` preview on the laptop
+- [ ] `SITE_TEMPLATE` picks the live template in a production build
+
+### Step 7: admin portal screens
+- [ ] Admin layout and styles
+- [ ] Sign-in page (look only)
+- [ ] Shell with the side menu (`admin/nav.ts`)
+- [ ] Appearance page: one card per template, the live one marked (no saving yet)
+
+### Step 8: phones
+- [ ] Both templates at 390px and 768px
+- [ ] The admin portal at 390px

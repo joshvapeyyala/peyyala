@@ -1,4 +1,4 @@
-// Placeholder until the Clay design is built
+// Placeholder until the templates are built
 export default function HomePage() {
   return (
     <main style={{ padding: "96px 24px", textAlign: "center" }}>

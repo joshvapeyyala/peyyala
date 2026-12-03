@@ -1,0 +1,26 @@
+// THE list of customer-portal templates. Both portals rely on it:
+// - the admin portal draws its Appearance cards and checks a save against it;
+// - the customer portal's registry must give every id here its code.
+// Add a template: add it here, then see docs/plans/folder_structure.
+export const templates = [
+  {
+    id: "clay",
+    label: "Clay",
+    description: "Soft clay shapes and pastel colours.",
+  },
+  {
+    id: "clean",
+    label: "Clean",
+    description: "White, one blue accent and hairline cards.",
+  },
+] as const;
+
+export type TemplateId = (typeof templates)[number]["id"];
+
+export const defaultTemplate: TemplateId = "clay";
+
+export const templateIds = templates.map((template) => template.id);
+
+export function isTemplateId(value: unknown): value is TemplateId {
+  return templateIds.includes(value as TemplateId);
+}
