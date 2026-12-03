@@ -1,9 +1,11 @@
-// Template "clean" (design 23). Placeholder until step 5 of
-// docs/plans/frontend: it renders the shared sections unstyled.
+// Template "clean" (design 23)
 import type { Template } from "../types";
-import { ClayHero } from "../clay/sections/hero";
+import "./tokens.css";
+import "./clean.css";
+import { fontClassName } from "./fonts";
+import { CleanHero } from "./sections/hero";
 
 export const clean: Template = {
-  fontClassName: "",
-  sections: { hero: ClayHero },
+  fontClassName,
+  sections: { hero: CleanHero },
 };

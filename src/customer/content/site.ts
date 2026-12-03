@@ -38,6 +38,7 @@ export const site: Site = {
       { id: "ui", name: "Interface", emoji: "🖥️", tools: "React · Next.js" },
       { id: "deploy", name: "Deploy", emoji: "☁️", tools: "AWS · Docker" },
     ],
+    stack: { layerLabel: "Layer", hint: "Hover (or tap) to pull the stack apart" },
   },
 
   how: {

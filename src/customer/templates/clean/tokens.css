@@ -1,0 +1,31 @@
+/* Clean's design tokens: colours, fonts and radii (design 23).
+   "ink" is the page background and "paper" the main text. */
+[data-template="clean"] {
+  --ink: #ffffff;          /* page background */
+  --ink-2: #f6f8fc;        /* alternate section background */
+  --paper: #0f1b3d;        /* headings and main text */
+  --soft: #334155;         /* body text */
+  --muted: #5b6478;        /* secondary text */
+  --line: #e6e9f0;         /* hairline borders */
+  --edge: #cbd2de;         /* stronger borders, connectors */
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --accent-soft: #eaf1fe;
+  --accent-glow: #dce8fd;
+  --on-accent: #ffffff;
+  --live: #15803d;
+  --live-soft: #e3f6ea;
+  --live-glow: #4ade80;
+  --shadow: rgba(15, 27, 61, 0.28);
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --radius: 22px;          /* cards */
+  --radius-sm: 10px;       /* buttons and inputs */
+  /* Confetti on the How I build stage */
+  --conf-1: #2563eb;
+  --conf-2: #60a5fa;
+  --conf-3: #93c5fd;
+  --conf-4: #1d4ed8;
+  --conf-5: #4ade80;
+  --conf-6: #fbbf24;
+}

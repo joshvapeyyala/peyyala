@@ -55,9 +55,9 @@ Backend work (database, sign-in, saving) comes later. Until then:
 - [x] Screenshot compared with 22
 
 ### Step 5: Clean template
-- [ ] `clean/tokens.css`, `clean/clean.css`, fonts
-- [ ] Clean hero (the 3D layer stack)
-- [ ] Screenshot compared with 23
+- [x] `clean/tokens.css`, `clean/clean.css`, fonts
+- [x] Clean hero (the 3D layer stack)
+- [x] Screenshot compared with 23
 
 ### Step 6: switching templates
 - [ ] `?template=` preview on the laptop

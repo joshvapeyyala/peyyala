@@ -33,6 +33,8 @@ export type Hero = {
   status: string;
   /** Bottom layer first */
   layers: StackLayer[];
+  /** Labels for heroes that draw the layers as an interactive stack */
+  stack: { layerLabel: string; hint: string };
 };
 
 /** A "part you don't see" inside a How I build step */
