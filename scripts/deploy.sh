@@ -6,10 +6,9 @@
 #   deploy.sh rollback   switch back to the previous release
 #
 # Each deploy gets its own folder in releases/; "current" points at the live
-# one. Until the switch (step 8) visitors see the old release, so any earlier
+# one. Until the switch (step 5) visitors see the old release, so any earlier
 # failure leaves the site untouched. After the switch, a failed health check
-# switches straight back. Rollback can't undo migrations: see
-# docs/deployment_october_2026/05-migrations.md for the rule they follow.
+# switches straight back. The site has no database, so there are no migrations.
 #
 # The server keeps its own copy at $BASE/deploy.sh and replaces it from each
 # release that goes live. Full notes: docs/deployment_october_2026/06-deploy-script.md
@@ -26,7 +25,6 @@ REPO=${DEPLOY_REPO:-https://github.com/joshvapeyyala/peyyala.git}
 BRANCH=${DEPLOY_BRANCH:-main}
 PORT=${DEPLOY_PORT:-3001}                             # must match ecosystem.config.cjs
 KEEP_RELEASES=3
-KEEP_BACKUPS=5
 HEALTH_WAIT=60                                        # seconds to wait for a healthy start
 # ----------------------------------------------------------------------------
 
@@ -87,10 +85,10 @@ healthy() {
 commit_of() { cat "$1/.commit" 2>/dev/null || echo unknown; }
 
 deploy() {
-  local previous release commit name pending
+  local previous release commit name
   previous=$(live_release)
 
-  step "1/10 Downloading $BRANCH"
+  step "1/7 Downloading $BRANCH"
   local incoming=$RELEASES/.incoming
   rm -rf "$incoming"
   git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$incoming"
@@ -102,52 +100,25 @@ deploy() {
   echo "Release $name"
   DISCARD=$release
 
-  step "2/10 Installing packages"
+  step "2/7 Installing packages"
   (cd "$release" && pnpm install --frozen-lockfile --reporter=silent)
 
-  step "3/10 Linking settings"
+  step "3/7 Linking settings"
   ln -s "$ENV_FILE" "$release/.env.local"
 
-  step "4/10 Checking for migrations"
-  local url
-  url=$(grep -m 1 '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2- | sed -e "s/^[\"']//" -e "s/[\"']\$//")
-  pending=$(cd "$release" && pnpm --silent db:migrate --pending | tail -n 1)
-  [[ $pending =~ ^[0-9]+$ ]] || fail "Couldn't count pending migrations (got: $pending)."
-  echo "$pending pending"
-
-  if ((pending > 0)); then
-    step "5/10 Saving a copy of the database first"
-    local backup
-    backup=$BACKUPS/$(date +%Y-%m-%d_%H%M%S)_before_$commit.dump
-    (umask 077 && pg_dump --format=custom --no-owner --file="$backup" "$url")
-    echo "Saved $(du -h "$backup" | cut -f1) to $backup"
-    ls -1t "$BACKUPS"/*.dump | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm --
-  else
-    step "5/10 No migrations, no copy needed"
-  fi
-
-  step "6/10 Migrating"
-  (cd "$release" && pnpm --silent db:migrate)
-  # First deploy only: the build prerenders from the database, so it needs
-  # the starting content. Never runs once there's a profile.
-  if [[ $(psql "$url" -tAc "select count(*) from profile") == 0 ]]; then
-    echo "The database is empty: loading the starting content (first deploy)"
-    (cd "$release" && pnpm --silent db:seed)
-  fi
-
-  step "7/10 Building"
+  step "4/7 Building"
   if [[ -n $previous && -d $previous/.next/cache ]]; then
     mkdir -p "$release/.next"
     cp -a "$previous/.next/cache" "$release/.next/cache"
   fi
   (cd "$release" && pnpm --silent build)
 
-  step "8/10 Going live"
+  step "5/7 Going live"
   DISCARD=""
   point_current_at "$release"
   restart_app
 
-  step "9/10 Health check"
+  step "6/7 Health check"
   if ! healthy "$commit"; then
     if [[ -n $previous ]]; then
       echo "Switching back to $(basename "$previous")" >&2
@@ -159,7 +130,7 @@ deploy() {
     fail "Release $name failed its health check and was removed. See: pm2 logs $APP"
   fi
 
-  step "10/10 Tidying up"
+  step "7/7 Tidying up"
   # Newest first by name (names start with the date); never the live one
   ls -1 "$RELEASES" | sort -r | tail -n +$((KEEP_RELEASES + 1)) | while read -r old; do
     [[ $RELEASES/$old == "$release" ]] || rm -rf "${RELEASES:?}/$old"
@@ -182,7 +153,6 @@ rollback() {
   [[ -n $target ]] || fail "There's no release older than $(basename "$live") to go back to."
 
   step "Switching back from $(basename "$live") to $target"
-  echo "Note: the database stays as it is (migrations aren't undone)."
   point_current_at "$RELEASES/$target"
   restart_app
 
@@ -194,7 +164,7 @@ rollback() {
 main() {
   [[ -f $ENV_FILE ]] || fail "$ENV_FILE is missing. Create it first (see the deploy doc)."
   mkdir -p "$RELEASES" "$BACKUPS"
-  # Database copies hold all the site's data: readable by this user only
+  # Old database copies, from when the site had a database: this user only
   chmod 700 "$BACKUPS"
   # One deploy or rollback at a time
   exec 9>"$BASE/.deploy.lock"
