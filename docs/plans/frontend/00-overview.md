@@ -45,14 +45,14 @@ Backend work (database, sign-in, saving) comes later. Until then:
 - [x] `customer/content/site.ts`: all the copy from 22 and 23
 
 ### Step 3: shared sections, parts and scripts
-- [ ] Sections: header, how, work, about, services, contact, footer
-- [ ] Parts: app card, service card, skill row, timeline item, flow step
-- [ ] Scripts: reveal, how-story, scroll stop, copy email
+- [x] Sections: header, how, work, about, services, contact, footer
+- [x] Parts: app card, service card, skill row, timeline item, flow step
+- [x] Scripts: reveal, how-story, scroll stop, copy email
 
 ### Step 4: Clay template
-- [ ] `clay/tokens.css`, `clay/clay.css`, fonts
-- [ ] Clay hero (the clay blocks)
-- [ ] Screenshot compared with 22
+- [x] `clay/tokens.css`, `clay/clay.css`, fonts
+- [x] Clay hero (the clay blocks)
+- [x] Screenshot compared with 22
 
 ### Step 5: Clean template
 - [ ] `clean/tokens.css`, `clean/clean.css`, fonts

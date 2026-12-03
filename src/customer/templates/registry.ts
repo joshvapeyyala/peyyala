@@ -1,0 +1,21 @@
+// Template id → its code. Typed against the shared list, so the build fails
+// if a template is listed in src/shared/templates.ts but has no code here.
+import { createElement } from "react";
+import type { TemplateId } from "@/shared/templates";
+import type { Site } from "../content/types";
+import { sharedSections } from "./shared/sections";
+import { clay } from "./clay";
+import { clean } from "./clean";
+import type { Section, SectionId, Template } from "./types";
+
+export const registry: Record<TemplateId, Template> = { clay, clean };
+
+/** A section of a template: its own version, or the shared one */
+function sectionOf(template: Template, id: SectionId): Section {
+  return template.sections[id] ?? sharedSections[id as Exclude<SectionId, "hero">];
+}
+
+/** Renders one section of a template with the site content */
+export function renderSection(template: Template, id: SectionId, site: Site) {
+  return createElement(sectionOf(template, id), { key: id, site });
+}

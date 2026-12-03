@@ -59,8 +59,11 @@ export type BuildStep = {
 
 export type How = SectionIntro & {
   steps: BuildStep[];
-  /** What the stage draws: database tables and API endpoints */
+  /** The small label above each extra's title */
+  extraLabel: string;
+  /** What the stage draws: database tables, API endpoints and the live badge */
   stage: {
+    live: string;
     tables: { id: string; name: string; columns: string[] }[];
     /** extra: the id of the BuildExtra whose badge sits on this endpoint */
     endpoints: { id: string; method: string; path: string; extra: string }[];
@@ -78,7 +81,11 @@ export type App = {
   image: { src: string; alt: string; width: number; height: number };
 };
 
-export type Work = SectionIntro & { apps: App[] };
+export type Work = SectionIntro & {
+  /** The badge next to each app's name */
+  liveLabel: string;
+  apps: App[];
+};
 
 export type SkillRow = {
   id: string;

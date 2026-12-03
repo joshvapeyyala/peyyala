@@ -94,7 +94,9 @@ export const site: Site = {
         ],
       },
     ],
+    extraLabel: "The part you don’t see",
     stage: {
+      live: "Live",
       tables: [
         { id: "users", name: "users", columns: ["id", "name", "email"] },
         { id: "orders", name: "orders", columns: ["id", "user_id", "total"] },
@@ -112,6 +114,7 @@ export const site: Site = {
     eyebrow: { text: "My apps", emoji: "🚀" },
     title: "Three apps, all live, all mine.",
     lead: "Each one built from the first table to the live link, by me.",
+    liveLabel: "Live",
     apps: [
       {
         id: "caredeck",
