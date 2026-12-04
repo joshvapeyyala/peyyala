@@ -11,7 +11,16 @@ function siteTemplate(): TemplateId | undefined {
   return value;
 }
 
+/** Settings that must be there; read when first used, so a page that never needs one still builds */
+function required(name: string, hint: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set. ${hint}`);
+  return value;
+}
+
 export const env = {
+  /** Postgres: docker-compose.yml locally, RDS in production */
+  databaseUrl: () => required("DATABASE_URL", "Copy it from .env.example into .env.local."),
   /** The live template until the admin saves one (optional) */
   siteTemplate: siteTemplate(),
   /** The commit this build was made from (set by next.config.ts) */

@@ -1,15 +1,12 @@
 // The shapes the admin works with. The database (docs/plans/admin/02-data.md)
 // stores the same fields, so the screens don't change when mock data goes.
 import type { TemplateId } from "@/shared/templates";
+import type { AvailabilityId, StatusId, TopicId, Via } from "@/shared/choices";
 
 export type Tone = "brand" | "subtle" | "success" | "warning" | "interview" | "danger";
 
-export type AvailabilityId = "open" | "limited" | "busy";
+export type { AvailabilityId, StatusId, TopicId, Via } from "@/shared/choices";
 export type Availability = { id: AvailabilityId; text: string };
-
-export type StatusId = "new" | "replied" | "talks" | "won" | "closed";
-export type TopicId = "app" | "fix" | "hiring" | "hi";
-export type Via = "form" | "email";
 
 export type Attachment = { name: string; size: string };
 

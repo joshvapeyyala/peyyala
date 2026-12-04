@@ -1,5 +1,10 @@
 # Deploying peyyala.com to AWS (October 2026)
 
+> **December 2026:** the servers here are being replaced by one Lightsail
+> server for all projects, to cut the cost. See
+> [../hosting_december_2026/00-overview.md](../hosting_december_2026/00-overview.md).
+> The scripts and the deploy flow below are reused.
+
 The starting point for the move to AWS. Each Phase A item has its own doc
 (why, what changed, tests, what to do). This page ties them together: the
 picture, the production settings in one place, what's left to do and the

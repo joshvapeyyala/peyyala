@@ -1,42 +1,45 @@
-// The fixed choice lists the admin draws its controls from. Each list is
-// written once; chips, menus, filters and checks all read it.
+// How the admin draws the shared choice lists (src/shared/choices.ts):
+// colours, tones and icons. The ids and wording come from the shared lists.
+import * as choices from "@/shared/choices";
 import type { AvailabilityId, Conversation, StatusId, Tone, TopicId, Via } from "./types";
 import type { IconName } from "./components/icon";
 
+/** Each id of a shared list with its shared wording and its look here */
+const withLook = <Id extends string, Shared, Look>(list: Record<Id, Shared>, looks: Record<Id, Look>) =>
+  choices.idsOf(list).map((id) => ({ id: id as Id, ...list[id as Id], ...looks[id as Id] }));
+
 /** Availability. "text" is the default wording; Settings lets you change it before saving. */
-export const AVAILABILITY: { id: AvailabilityId; label: string; hint: string; color: string; tone: Tone; text: string }[] = [
-  { id: "open", label: "Available", hint: "Taking new projects and roles", color: "#1E7B4C", tone: "success", text: "Available for projects & roles" },
-  { id: "limited", label: "Limited", hint: "Busy, but open to small jobs", color: "#D99412", tone: "warning", text: "Booked until February · open to small jobs" },
-  { id: "busy", label: "Not available", hint: "Not taking new work", color: "#A3A7B8", tone: "subtle", text: "Not taking new work right now" },
-];
+export const AVAILABILITY = withLook<AvailabilityId, { label: string; hint: string; text: string }, { color: string; tone: Tone }>(choices.AVAILABILITY, {
+  open: { color: "#1E7B4C", tone: "success" },
+  limited: { color: "#D99412", tone: "warning" },
+  busy: { color: "#A3A7B8", tone: "subtle" },
+});
 export const availabilityById = (id: AvailabilityId) => AVAILABILITY.find((a) => a.id === id)!;
-export const AVAILABILITY_MAX = 60;
+export const AVAILABILITY_MAX = choices.AVAILABILITY_MAX;
 
 /** Where a conversation stands; changed in the inbox's side panel */
-export const STATUSES: { id: StatusId; label: string; tone: Tone }[] = [
-  { id: "new", label: "New", tone: "brand" },
-  { id: "replied", label: "Replied", tone: "subtle" },
-  { id: "talks", label: "In talks", tone: "interview" },
-  { id: "won", label: "Won", tone: "success" },
-  { id: "closed", label: "Closed", tone: "danger" },
-];
+export const STATUSES = withLook<StatusId, { label: string }, { tone: Tone }>(choices.STATUSES, {
+  new: { tone: "brand" },
+  replied: { tone: "subtle" },
+  talks: { tone: "interview" },
+  won: { tone: "success" },
+  closed: { tone: "danger" },
+});
 export const statusById = (id: StatusId) => STATUSES.find((s) => s.id === id)!;
 
 /** What a visitor picks in the contact form ("What do you need?") */
-export const TOPICS: Record<TopicId, { label: string; tone: Tone }> = {
-  app: { label: "New app", tone: "brand" },
-  fix: { label: "Fix an app", tone: "warning" },
-  hiring: { label: "Hiring", tone: "interview" },
-  hi: { label: "Just saying hi", tone: "subtle" },
-};
+const TOPIC_TONES: Record<TopicId, Tone> = { app: "brand", fix: "warning", hiring: "interview", hi: "subtle" };
+export const TOPICS = Object.fromEntries(
+  choices.idsOf(choices.TOPICS).map((id) => [id, { label: choices.TOPICS[id].label, tone: TOPIC_TONES[id] }]),
+) as Record<TopicId, { label: string; tone: Tone }>;
 /** Emails carry no topic */
 export const topicOf = (topic: TopicId | null) => (topic ? TOPICS[topic] : { label: "Email", tone: "subtle" as Tone });
 
 /** How a conversation started */
-export const VIA: Record<Via, { label: string; icon: IconName }> = {
-  form: { label: "Contact form", icon: "form" },
-  email: { label: "Email", icon: "mail" },
-};
+const VIA_ICONS: Record<Via, IconName> = { form: "form", email: "mail" };
+export const VIA = Object.fromEntries(
+  choices.idsOf(choices.VIA).map((id) => [id, { label: choices.VIA[id].label, icon: VIA_ICONS[id] }]),
+) as Record<Via, { label: string; icon: IconName }>;
 
 export type FolderId = "all" | "unread" | "starred" | "archived" | "spam";
 /** Inbox folders (the tabs above the list). Spam never shows in the others. */
@@ -56,5 +59,4 @@ export const FILE_TYPES: Record<string, string> = {
 /** Avatar colours for new people, in order */
 export const AVATAR_COLORS = ["#275DF5", "#0E7490", "#1E7B4C", "#5B32B4", "#E8590C"];
 
-/** The domain set up for sending and receiving mail */
-export const MAIL_DOMAIN = "@peyyala.com";
+export const MAIL_DOMAIN = choices.MAIL_DOMAIN;

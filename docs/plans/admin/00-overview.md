@@ -15,6 +15,9 @@ Three modules:
 | **Inbox** | Every message to you in one place: the site's contact form **and** any email sent to `hello@peyyala.com`. You read, reply, send new emails, add notes and track each lead. |
 | **Settings** | **Template**: preview and make one live. **Availability**: Available / Limited / Not available plus the wording shown at the top of the site. **Email address**: the address on `peyyala.com` (default `hello@`) and the name on your emails. |
 
+The backend work (database, sign-in, saving, email code, go-live) is planned in
+[../backend/00-overview.md](../backend/00-overview.md); its checklist is the one to tick.
+
 Sign-in: Google, and only your account gets in (the sign-in and wrong-account
 screens are in 25).
 

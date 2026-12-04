@@ -95,7 +95,7 @@ the same conversation.
 
 | Field | How we get it |
 |---|---|
-| Approx. location | From the IP at the moment they submit, with the free DB-IP Lite or MaxMind GeoLite2 file and the `maxmind` npm package. Store "City, Country"; drop the IP. Behind Nginx, trust `X-Forwarded-For` only from our own proxy. City is often wrong for Indian mobile networks. |
+| Approx. location | From the IP at the moment they submit, with the free DB-IP Lite or MaxMind GeoLite2 file and the `maxmind` npm package. Store "City, Country"; drop the IP. Behind Caddy, trust `X-Forwarded-For` only from our own proxy. City is often wrong for Indian mobile networks. |
 | Their time | `Intl.DateTimeFormat().resolvedOptions().timeZone`, sent in a hidden field |
 | Found you via | `document.referrer` and `utm_source`, sent in a hidden field |
 | Device | From the user-agent, simplified to "Phone · Chrome" |

@@ -35,7 +35,6 @@ peyyala/
 │
 ├─ scripts/
 │  ├─ deploy.sh                                      (exists) Runs on the server: build, switch, health check
-│  ├─ no-migrations.mjs                              (exists) Temporary: replaced by real migrations later
 │  └─ server/                                        (exists) One-time server setup scripts (c1–c7, env-set, f1)
 │
 ├─ src/
@@ -132,12 +131,15 @@ peyyala/
 │     │  ├─ types.ts                            [S]  because the admin dashboard shows projects, services
 │     │  └─ site.ts                             [S]  and the current job too
 │     ├─ templates.ts                           [S]  THE list of templates: id, label, description, preview
+│     ├─ choices.ts                             [S]  Shared choice lists: availability, statuses, topics, folders…
 │     ├─ env.ts                                 [S]  One typed object for all environment settings
 │     └─ server/                                [S]  Server only (never sent to the browser)
 │        ├─ db/
 │        │  ├─ client.ts                        [S]  Database connection
-│        │  ├─ schema.ts                        [S]  site_settings (template id), sign-in tables
-│        │  ├─ migrate.ts                       [S]  Applies migrations (replaces scripts/no-migrations.mjs)
+│        │  ├─ schema.ts                        [S]  Every table (docs/plans/backend/01-database.md)
+│        │  ├─ migrate.ts                       [S]  Applies migrations
+│        │  ├─ seed.ts                          [S]  Default settings rows
+│        │  ├─ script.ts                        [S]  Shared runner for the db scripts
 │        │  └─ migrations/                      [S]  Generated migration files
 │        ├─ settings.ts                         [S]  getActiveTemplate() / setActiveTemplate()
 │        └─ auth.ts                             [S]  Google sign-in, admin email check
