@@ -27,7 +27,7 @@ Backend work (database, sign-in, saving) comes later. Until then:
 | 2 | Fonts | `next/font/google`, self-hosted at build time. Clay uses Fredoka and Nunito; Clean uses Poppins and Inter. Each template loads only its own. |
 | 3 | Content | Copied exactly from the designs into `shared/content/site.ts` (first in `customer/content/`, moved when the admin started reading it). Where the two designs differ only in an emoji (section labels, the header button), the data keeps the emoji in its own field, so Clay shows it and Clean hides it. |
 | 4 | Markup | One shared version of each section, with class names that both templates style. A template gets its own version only where the markup really differs: both heroes, and possibly the How I build stage. |
-| 5 | Scripts | Written once as small client components: fade-in on scroll, the How I build scroll story, the scroll stop at its end, copy email, and Clean's tap-to-open layer stack. Colours (for example the confetti) come from CSS variables, so the scripts don't change between templates. |
+| 5 | Scripts | Written once as small client components: fade-in on scroll, the How I build scroll story, copy email, and Clean's tap-to-open layer stack. Colours (for example the confetti) come from CSS variables, so the scripts don't change between templates. |
 | 6 | Checking | After each template, screenshot it at 1440px next to its design file and compare. |
 | 7 | Phones | Its own step at the end, for both templates. The designs were made for desktop. |
 
@@ -47,7 +47,7 @@ Backend work (database, sign-in, saving) comes later. Until then:
 ### Step 3: shared sections, parts and scripts
 - [x] Sections: header, how, work, about, services, contact, footer
 - [x] Parts: app card, service card, skill row, timeline item, flow step
-- [x] Scripts: reveal, how-story, scroll stop, copy email
+- [x] Scripts: reveal, how-story, copy email
 
 ### Step 4: Clay template
 - [x] `clay/tokens.css`, `clay/clay.css`, fonts

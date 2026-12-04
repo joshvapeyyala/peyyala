@@ -1,6 +1,5 @@
 import type { SectionProps } from "../../types";
 import { HowStory } from "../behaviour/how-story";
-import { ScrollStop } from "../behaviour/scroll-stop";
 import { Chips } from "../parts/chips";
 import { SectionIntro } from "../parts/section-intro";
 
@@ -129,7 +128,6 @@ export function How({ site }: SectionProps) {
         </div>
       </div>
       <HowStory urls={how.steps.map((step) => step.url)} captions={how.steps.map((step) => step.caption)} />
-      <ScrollStop sectionId="how" />
     </section>
   );
 }
