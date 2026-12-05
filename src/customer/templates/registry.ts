@@ -6,9 +6,10 @@ import type { Site } from "@/shared/content/types";
 import { sharedSections } from "./shared/sections";
 import { clay } from "./clay";
 import { clean } from "./clean";
+import { volt } from "./volt";
 import type { Section, SectionId, Template } from "./types";
 
-export const registry: Record<TemplateId, Template> = { clay, clean };
+export const registry: Record<TemplateId, Template> = { clay, clean, volt };
 
 /** A section of a template: its own version, or the shared one */
 function sectionOf(template: Template, id: SectionId): Section {

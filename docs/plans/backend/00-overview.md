@@ -108,7 +108,7 @@ Step 0 starts first because AWS approval can take a day or more.
 - [ ] `SITE_TEMPLATE` kept only as the first value before anything is saved
 
 ### Step 4: contact form
-- [ ] Form in "Say hi!" in both templates (fields, hidden extras, thank-you state, errors)
+- [ ] Form in "Say hi!" in every template (fields, hidden extras, thank-you state, errors)
 - [ ] Server action: zod check, honeypot, rate limit, location lookup, saves contact + conversation + message
 - [ ] Works without JavaScript; keyboard and screen-reader friendly
 - [ ] Checked: valid, invalid, honeypot, too many tries

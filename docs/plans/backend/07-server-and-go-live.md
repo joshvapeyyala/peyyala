@@ -54,7 +54,7 @@ Do it on a day with time to watch it. In order:
 2. Check every `.env` value is set (names only, no values shown).
 3. Merge the branch to `main`. GitHub Actions runs the checks and deploys.
 4. `pnpm db:seed` once on the server.
-5. Open `https://peyyala.com`: both templates, phone and desktop.
+5. Open `https://peyyala.com`: every template (Clay, Clean, Volt), phone and desktop.
 6. Sign in at `/admin`. Change availability; check the site shows it.
 7. Send the contact form from a phone; it's in the Inbox; reply; the reply arrives.
 8. Note the current MX record in the log, then switch it to SES. Wait for it to spread (check with `nslookup -type=mx peyyala.com`).

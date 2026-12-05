@@ -1,5 +1,5 @@
 import type { SectionProps } from "../../types";
-import { IsoStack } from "./iso-stack";
+import { IsoStack } from "../../shared/parts/iso-stack";
 
 // Clean's hero: text with an underline swoosh on the left, the 3D layer stack on the right
 export function CleanHero({ site }: SectionProps) {

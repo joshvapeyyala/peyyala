@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { StackLayer } from "@/shared/content/types";
 
-// The 3D layer stack. Hover pulls it apart on desktop; a tap does it on phones.
+// The 3D layer stack (Clean and Volt heroes). Hover pulls it apart on desktop; a tap does it on phones.
 export function IsoStack({ layers, layerLabel, hint }: { layers: StackLayer[]; layerLabel: string; hint: string }) {
   const [open, setOpen] = useState(false);
   const topFirst = [...layers].reverse();

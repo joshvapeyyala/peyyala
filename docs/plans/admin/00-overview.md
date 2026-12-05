@@ -85,7 +85,7 @@ screens are in 25).
 - [x] Screenshots compared with 25 at 1440px and 390px
 - [ ] Visitor counting on the site (the dashboard shows sample numbers until then)
 
-### Step 3: contact form on the site (both templates)
+### Step 3: contact form on the site (every template)
 - [ ] Form in the "Say hi!" section: name, email, what you need, subject (optional), message
 - [ ] Hidden: browser time zone, referrer / `utm_source`, page and template
 - [ ] Spam guard: a hidden honeypot field and a rate limit per IP

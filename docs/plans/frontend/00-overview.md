@@ -75,3 +75,12 @@ Backend work (database, sign-in, saving) comes later. Until then:
 ### Step 8: phones
 - [x] Both templates at 390px and 768px (How I build becomes a plain list below 900px)
 - [x] The admin portal at 390px (built with step 7)
+
+### Step 9: Volt template (added 2026-12-05)
+A third template, modelled on a friend's Behance portfolio: lime on black,
+diagonal cuts between sections, heavy italic headings and a squared label font.
+- [x] Design: `C:\Users\J\source\design\26-volt.html` (23's content; the loud version was picked over a calmer, mostly black one)
+- [x] `volt/tokens.css`, `volt/volt.css`, fonts (Poppins, Chakra Petch, Inter)
+- [x] Two surfaces share the token names: black (the page) and lime (How I build, the app slides, Experience, the start card), so one stylesheet styles both
+- [x] Volt hero (lime wedge and the 3D layer stack); the stack moved to `shared/parts/iso-stack.tsx`, as Clean uses it too
+- [x] Checked at 1440px, 768px and 390px against 26

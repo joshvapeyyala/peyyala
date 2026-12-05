@@ -13,6 +13,11 @@ export const templates = [
     label: "Clean",
     description: "White, one blue accent and hairline cards.",
   },
+  {
+    id: "volt",
+    label: "Volt",
+    description: "Electric lime on black, bold italic headings and diagonal cuts.",
+  },
 ] as const;
 
 export type TemplateId = (typeof templates)[number]["id"];

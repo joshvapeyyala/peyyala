@@ -4,7 +4,7 @@ Part of the [backend plan](00-overview.md), Step 4.
 
 ## On the site
 
-In the "Say hi!" section, in both templates (one shared component, styled by
+In the "Say hi!" section, in every template (one shared component, styled by
 each template's CSS).
 
 | Field | Required | Check |
@@ -52,4 +52,4 @@ A server action in `shared/server/contact.ts`:
 | Honeypot filled | Thank-you; nothing saved |
 | 6th try within an hour | "Too many messages, try again later" |
 | JavaScript off | Still sends |
-| Phone at 390px, both templates | Readable, usable, no zoom on focus (16px inputs) |
+| Phone at 390px, every template | Readable, usable, no zoom on focus (16px inputs) |
