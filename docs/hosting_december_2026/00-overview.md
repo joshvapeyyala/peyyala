@@ -70,6 +70,7 @@ account is upgraded to the paid plan before that date. Details:
 | [08-logs-and-monitoring.md](08-logs-and-monitoring.md) | App, web, database and system logs; uptime, disk and memory alerts |
 | [09-costs-and-cleanup.md](09-costs-and-cleanup.md) | Cost alerts, tags, monthly routine, cleanup rules |
 | [10-the-move.md](10-the-move.md) | Week by week: new server, move projects, delete the old ones, upgrade |
+| [11-cleanup.md](11-cleanup.md) | Everything to delete, in AWS and outside it, and how to prove nothing is left |
 | [logs/](logs/) | Work log, one file per day |
 | [`scripts/aws/inventory.sh`](../../scripts/aws/inventory.sh) | Read-only list of everything in the account that can cost money, for CloudShell |
 
@@ -102,14 +103,15 @@ checklist below says *what* is done; the log says *how* and *when*.
 - [ ] Others that should be online now (Xpensefy, Bytenote, Onefold, Lineage): decide per project
 - [ ] Every project's DNS points at the new IP; old servers get no traffic for 3 days
 
-### Phase 4: clean up (week of 21 Dec)
-- [ ] Final copies of every database on the old servers (S3 + laptop)
-- [ ] Delete `shared-web-1`, `caredeck-prod`, `shared-db-1`, both Elastic IPs, leftover disks and snapshots
-- [ ] Remove the unused services found in Phase 1
-- [ ] Run the inventory again: only the new server and the S3 buckets remain
+### Phase 4: clean up (week of 21 Dec), full list in [11](11-cleanup.md)
+- [ ] Final copies of every database and server file (S3 + laptop)
+- [ ] AWS: old servers, Elastic IPs, RDS (no kept backups), disks, snapshots, AMIs, secrets, keys, unused services, log groups, IAM keys
+- [ ] Outside AWS: Cloudflare records, Brevo, GitHub secrets and deploy keys, healthchecks.io, laptop leftovers
+- [ ] Inventory again, every region: only the "Keep" list remains
 
 ### Phase 5: costs under control (by 31 Dec)
 - [ ] Upgrade the account to the paid plan **before 3 January**
 - [ ] Budget lowered to $20 with alerts; Cost Anomaly Detection on ([09](09-costs-and-cleanup.md))
 - [ ] `project` tags on every resource; cost allocation tag turned on
 - [ ] First monthly check done (early January bill)
+- [ ] Early February: the January bill shows only Lightsail, S3 and SES

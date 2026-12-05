@@ -62,19 +62,10 @@ online. Same steps, ports from [03](03-projects.md#the-list).
 
 ## Week 3 (by 27 Dec): clean up
 
-After 3 days with no traffic on the old servers (check their Caddy logs):
-
-1. Final dumps of every database still on the old servers → S3 **and** the
-   laptop (`C:/Users/J/source/backups/`). Log the file names.
-2. Delete `caredeck-prod`, then release its Elastic IP `15.206.77.80`.
-3. Delete `shared-web-1`, then release its Elastic IP `52.66.16.188`.
-4. Delete `shared-db-1` **without** a final RDS snapshot (the dumps are the
-   copy; a snapshot would keep billing). Its Secrets Manager secret goes with it.
-5. Delete leftover EC2 disks and snapshots, and the unused services from Week 1.
-6. Review the IAM users and buckets: delete what no project uses.
-7. Run `scripts/aws/inventory.sh` again. Only `shared-1`, its static IP, its
-   snapshots and the S3 buckets should be left. Paste it into the log.
-8. Retire Brevo when SES sends for peyyala.com (or keep it until then).
+Work through **[11-cleanup.md](11-cleanup.md)**: final dumps, every AWS
+leftover in every region, and everything outside AWS (Cloudflare, Brevo,
+GitHub, healthchecks.io, the laptop). Done when the inventory shows only the
+"Keep" list.
 
 ## By 31 Dec: costs under control
 
@@ -83,7 +74,8 @@ After 3 days with no traffic on the old servers (check their Caddy logs):
 2. Budget to $20 with alerts; Cost Anomaly Detection on; `project` cost
    allocation tag on ([09](09-costs-and-cleanup.md)).
 3. Update `docs/deployment_october_2026/README.md` to point here.
-4. Early January: first monthly check against ≈ $14–15
+4. Early January: first monthly check against ≈ $14–15; early February:
+   the January bill shows only Lightsail, S3 and SES ([11](11-cleanup.md#proof-it-worked))
    ([09](09-costs-and-cleanup.md#monthly-check)).
 
 ## If something goes wrong
