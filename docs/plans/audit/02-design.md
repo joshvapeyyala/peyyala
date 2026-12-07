@@ -139,19 +139,28 @@ show a lock and a one-line reason instead of a control.
 
 ### Retention
 
-Dropdown "Product" (All products = the default, then each). One row per kind the product has (Bytenote has no
-platform changes, so that row is left out and a line says so). Each row: the kind in plain words ("What you and
-clinic staff do in admin portals: …", not event keys) · **Kept for** (30 days · 90 days · 180 days · 1 year ·
-2 years · 5 years · Forever) · **Own value in** (All products only: "Bytenote: 90 days", linking to it) · **Events
-now** · **Space** (about 1.2 KB an event) · **First removed on** (the night the job starts deleting under this value:
-oldest event + kept for, after any 7-day wait; "every night now" once it has started) · Last changed.
+Every product has its own value for each kind it has; there is no all-products default, so one change can't
+overwrite every product. New products start from the starting values in [00](00-overview.md#settings).
 
-On a product, a row with its own value shows "its own" and "use the default (180 days)", which drops its own value
-on Save.
+Top strip, following the Product dropdown: Events kept · Space · Removed last night (from the nightly
+`audit.retention_run`) · Deleted next (count and when) · Shortest (value, and whose).
 
-Waiting changes (shortened in the last 7 days) sit on top, one per change: "Bytenote · Customer accounts: 180 days
-→ 90 days. Takes effect on 11 Dec 2026 (in 4 days). That night it deletes about N events" (or "Nothing is old
-enough to delete then; removing starts on 14 Dec"), with Undo.
+Dropdown "Product":
+- **All products (view only):** a table with **one row per product** and one column per kind (Admin actions ·
+  Customer accounts · Platform changes · Server events), so more products just mean more rows. Each cell is that
+  product's value ("—" where it doesn't have that kind; amber with a clock while a shortening waits), then Events
+  now, Space and Deleted next ("17 tomorrow at 3 AM"). A search box finds a product; 20 a page. Clicking a row
+  opens that product. Nothing can be changed here.
+- **A product:** a row per kind it has (Bytenote has no platform changes, and a line says so). Each row: the kind
+  in plain words · **Kept for** (30 days · 90 days · 180 days · 1 year · 2 years · 5 years · Forever) · Events now ·
+  Space (about 1.2 KB an event) · **First removed on** (oldest event + kept for, after any 7-day wait; "every night
+  now" once started) · Last changed. "Other products aren't touched."
+
+**Coming deletions** sit on top, one line per product whose events the nightly job will delete in the next 7
+nights: "Xpensefy: about 17 events will be deleted permanently tomorrow at 3 AM · customer accounts older than 180
+days; then every night" with **Change** (opens the product). A shortened value that's still in its 7-day wait shows
+the same way from the night it takes effect ("Bytenote: about 10 events … on Mon 14 Dec at 3 AM · … you shortened it
+on 4 Dec") with **Undo**. The strip's fourth card is **Deleted next** (count and when).
 
 ### What to record
 

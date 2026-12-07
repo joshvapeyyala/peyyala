@@ -61,7 +61,7 @@ code. Each table has `changed_at` and `changed_by`.
 
 | Table | One row per | Columns |
 |---|---|---|
-| `audit_retention` | kind, and optionally kind + product | `kind`, `product` (null = all products), `keep_days` (null = forever), `pending_from` (when a shortened value takes effect), `previous_days` (for Undo) |
+| `audit_retention` | kind + product (every product has its own row; no all-products value, so one change can't overwrite the others) | `kind`, `product` (required), `keep_days` (null = forever), `pending_from` (when a shortened value takes effect), `previous_days` (for Undo) |
 | `audit_event_rule` | action key, and optionally action + product | `action`, `product` (null = all), `kind`, `sentence`, `recorded` (bool), `severity`, `email` (`off`, `each`, `hourly`, `daily`), `locked` (bool: can't be turned off) |
 | `audit_privacy` | setting | `key` (`ip_parts`, `client`, `deleted_customer`), `value` |
 | `audit_alert_to` | address | `email` |
@@ -183,7 +183,7 @@ to shared-1 the same login works locally.
 ## Retention job
 
 `audit-retention`, nightly, as `audit_retention`: for each row of
-`audit_retention` (product rows before all-products rows), delete events of
+`audit_retention` (one per kind and product), delete events of
 that kind older than `keep_days`, skipping any value still inside its 7-day
 `pending_from` wait. It writes one `audit.retention_run` event with the
 counts. Deleted customers: replace `actor_name` with "Deleted user …" as
