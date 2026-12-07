@@ -92,12 +92,12 @@ writes an `audit.exported` event.
 
 ## People
 
-Who did things. One card like Events: a full-width table, a side panel per person.
+Who did things in the products. One card like Events: a full-width table, a side panel per person. Scripts, outside services and server events (deploys, backups, SSH) aren't here: they're on the Server page.
 
 - KPIs: people and systems · seen today · new this week (first seen in 7 days) · with problems (failed or refused, 30 days).
-- Dropdowns: **Product** (the same list as Events, portals included) and **Side**: Everyone · Admin side (you, Onefold's support team) · Customer side (customers, clinic staff, organisation admins) · Systems. Plus a search box (name, email, role, CU-…). 20 a page, most recently seen first.
+- Dropdowns: **Product** (the same list as Events, portals included) without the Server entries and Shared, and **Side**: Everyone · Admin side (you, Onefold's support team) · Customer side (customers, clinic staff, organisation admins). Plus a search box (name, email, role, CU-…). 20 a page, most recently seen first.
 - Columns: Person · Role · Product · portal (the one they use most, "+N more") · Last seen · 30 days · Problems.
-- Side panel (`#people/<id>`): role and side, first and last seen, events, where they signed in from; **Where**: each product and portal with its count; failed or refused in 30 days; the latest events (each opens it). Footer: "All N events in Events" (Events filtered to them) · Copy link.
+- Side panel (`#people/<id>`): role and side, first and last seen, events, where they signed in from; **Where**: each product and portal with its count; failed or refused in 30 days; the latest events (each opens it). Footer: "Everything they did, in Events" (Events filtered to them, server events included) · Copy link.
 
 ## Server
 
