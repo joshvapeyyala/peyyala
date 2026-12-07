@@ -30,7 +30,7 @@ served by `peyyala`).
 | `action` | text | The key, e.g. `account.suspended` ([01](01-events.md)) |
 | `outcome` | text | `ok`, `failed`, `refused` |
 | `severity` | text | `info`, `notice`, `warning`, `critical` (from the action, [01](01-events.md#severity)) |
-| `actor_type` | text | `admin`, `customer`, `staff`, `platform`, `system` |
+| `actor_type` | text | `admin`, `customer`, `staff`, `platform`, `system`, `anonymous` (not signed in, e.g. the contact form; never listed in People) |
 | `actor_id` | text | The product's user id (e.g. `US-00000123`), or the script name |
 | `actor_name` | text | Name or email at the time; removed when the customer is deleted |
 | `target_type`, `target_id`, `target_name` | text | What it was done to |

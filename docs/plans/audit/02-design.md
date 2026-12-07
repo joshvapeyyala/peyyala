@@ -92,15 +92,12 @@ writes an `audit.exported` event.
 
 ## People
 
-Who did things. One card, cards for browsing (like Topics), a table inside.
+Who did things. One card like Events: a full-width table, a side panel per person.
 
-- Dropdown "Who": Admins and staff (default) · Platform team · Customers ·
-  Systems.
-- A card per person: name, role(s), products, last seen, events this
-  month, anything refused or failed. Customers are searched, not listed (there
-  are too many and it isn't their page).
-- Click → that person's timeline: the Events table locked to them, with a
-  short header (first seen, last seen, products, sign-in places).
+- KPIs: people and systems · seen today · new this week (first seen in 7 days) · with problems (failed or refused, 30 days).
+- Dropdowns: **Product** (the same list as Events, portals included) and **Side**: Everyone · Admin side (you, Onefold's support team) · Customer side (customers, clinic staff, organisation admins) · Systems. Plus a search box (name, email, role, CU-…). 20 a page, most recently seen first.
+- Columns: Person · Role · Product · portal (the one they use most, "+N more") · Last seen · 30 days · Problems.
+- Side panel (`#people/<id>`): role and side, first and last seen, events, where they signed in from; **Where**: each product and portal with its count; failed or refused in 30 days; the latest events (each opens it). Footer: "All N events in Events" (Events filtered to them) · Copy link.
 
 ## Server
 
