@@ -139,14 +139,19 @@ show a lock and a one-line reason instead of a control.
 
 ### Retention
 
-Dropdown "Product" (All products, then each). Rows: Admin actions ·
-Customer accounts · Platform changes · Server events. Columns: Kept for
-(30 days · 90 days · 180 days · 1 year · 2 years · 5 years · Forever) ·
-Events now · Oldest event · Last changed. A product row that differs from
-"All products" shows "custom" and a "Use the default" link.
+Dropdown "Product" (All products = the default, then each). One row per kind the product has (Bytenote has no
+platform changes, so that row is left out and a line says so). Each row: the kind in plain words ("What you and
+clinic staff do in admin portals: …", not event keys) · **Kept for** (30 days · 90 days · 180 days · 1 year ·
+2 years · 5 years · Forever) · **Own value in** (All products only: "Bytenote: 90 days", linking to it) · **Events
+now** · **Space** (about 1.2 KB an event) · **First removed on** (the night the job starts deleting under this value:
+oldest event + kept for, after any 7-day wait; "every night now" once it has started) · Last changed.
 
-Pending deletions (shortened in the last 7 days) are listed on top, each
-with "Undo" and the date it will run.
+On a product, a row with its own value shows "its own" and "use the default (180 days)", which drops its own value
+on Save.
+
+Waiting changes (shortened in the last 7 days) sit on top, one per change: "Bytenote · Customer accounts: 180 days
+→ 90 days. Takes effect on 11 Dec 2026 (in 4 days). That night it deletes about N events" (or "Nothing is old
+enough to delete then; removing starts on 14 Dec"), with Undo.
 
 ### What to record
 
