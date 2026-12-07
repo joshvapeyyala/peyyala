@@ -60,7 +60,7 @@ One card. The table of everything, newest first, 20 rows a page.
 
 | Dropdown | Choices |
 |---|---|
-| Product | All products · peyyala.com · CareDeck · Xpensefy · Lineage · Bytenote · Onefold (organisations indented under it) · Shared (server, AWS, Cloudflare, GitHub, Vercel) |
+| Product | All products, then each product with its portals indented: “CareDeck: Customer portal”, “CareDeck: Admin portal”, “CareDeck: Server” (deploys, backups). B2B products (CareDeck, Onefold) have two portals, B2C ones (Xpensefy, Lineage, Bytenote) one; peyyala.com has Website and Admin portal. Onefold's organisations sit under its Customer portal. Shared (server, AWS, Cloudflare, GitHub, Vercel) has none |
 | Kind | All · Admin actions · Customer accounts · Platform changes · Server events |
 | Outcome | Any · Worked · Failed · Refused |
 | When | Today · Last 7 days · Last 30 days · This year · Pick dates |

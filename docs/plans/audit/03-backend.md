@@ -25,6 +25,7 @@ served by `peyyala`).
 | `occurred_at` | timestamptz | When it happened (UTC) |
 | `received_at` | timestamptz | When the collector copied it |
 | `product` | text | `peyyala`, `caredeck`, `xpensefy`, `lineage`, `bytenote`, `onefold`, `shared` |
+| `portal` | text | Where in the product it happened: `customer`, `admin` (B2B products: CareDeck, Onefold; and peyyala's admin apps), `site` (peyyala.com); null for server events. Set by the source's mapper |
 | `kind` | text | `admin`, `customer`, `platform`, `server` |
 | `action` | text | The key, e.g. `account.suspended` ([01](01-events.md)) |
 | `outcome` | text | `ok`, `failed`, `refused` |
