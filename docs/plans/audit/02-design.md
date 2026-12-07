@@ -101,15 +101,25 @@ Who did things in the products. One card like Events: a full-width table, a side
 
 ## Server
 
-Deploys, backups and the machines. One card with a **Show** dropdown:
+Deploys, backups and the machines. One card with dropdowns **Show** (the view), **For** (All products, each product,
+"Every product (shared)") and, where a view has types, **Type**. Each view has a summary on top and the list of its
+events below.
 
-| Show | What |
-|---|---|
-| Deploys | Per project: last deploy, commit, who, how long, ok/failed; then the timeline |
-| Backups | Per database: last night, size trend, S3 key, last restore test; missed nights in red |
-| Access | SSH sign-ins, sudo, AWS console sign-ins, new keys |
-| Changes | Settings (`env.changed`), Caddy, projects added/removed, DNS, AWS |
-| Alerts | Fired and cleared, with how long each lasted |
+The list has its own columns, not Events': Time · **Where** (shared-1, AWS, Cloudflare, Vercel: the machine or
+service it happened on) · **For** (the product, or "Every product") · Who · What happened · **Result** · "…".
+Alerts show Open, "Cleared after 30 min" or "Lasted 30 min" as their result, not "Worked".
+
+| Show | Summary | Type |
+|---|---|---|
+| Deploys | Per project: runs on, last deploy and commit, by, how long, result | |
+| Backups | Per database: last night (re-runs noted), size, 14-night size line, last restore test, next run | |
+| Access | Each way in (SSH key, AWS console user, access keys): where, last used, from, uses in 30 days, note (MFA, read-only) | SSH · AWS console · Access keys |
+| Changes | Per type: 7 days, 30 days, last, latest; security updates as "7 runs, 17 packages this week" | All but security updates (default) · Settings (.env) · DNS · Migrations · Security updates |
+| Alerts | Each alert: where, for, fired, how long it lasted (or "so far"), Open / Cleared; open ones first | |
+
+A backup or restore test belongs to the product whose database it is (`audit_prod` is shared).
+Where comes from the source (CloudTrail → AWS, Cloudflare → Cloudflare, Vercel → Vercel, server scripts →
+shared-1), so it needs no column of its own; an alert can name it in `detail.at`.
 
 ## Settings
 
