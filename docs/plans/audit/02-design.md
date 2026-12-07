@@ -142,16 +142,18 @@ show a lock and a one-line reason instead of a control.
 Every product has its own value for each kind it has; there is no all-products default, so one change can't
 overwrite every product. New products start from the starting values in [00](00-overview.md#settings).
 
-Top strip, following the Product dropdown: Events kept · Space · Removed last night (from the nightly
+Top strip (all products, or the open product): Events kept · Space · Removed last night (from the nightly
 `audit.retention_run`) · Deleted next (count and when) · Shortest (value, and whose).
 
-Dropdown "Product":
-- **All products (view only):** a table with **one row per product** and one column per kind (Admin actions ·
+No Product dropdown. `#retention` is the overview; clicking a product opens `#retention/<product>`, which has an
+"← All products" button and the product's name in place of the dropdown.
+
+- **All products (`#retention`, view only):** a table with **one row per product** and one column per kind (Admin actions ·
   Customer accounts · Platform changes · Server events), so more products just mean more rows. Each cell is that
   product's value ("—" where it doesn't have that kind; amber with a clock while a shortening waits), then Events
   now, Space and Deleted next ("17 tomorrow at 3 AM"). A search box finds a product; 20 a page. Clicking a row
   opens that product. Nothing can be changed here.
-- **A product:** a row per kind it has (Bytenote has no platform changes, and a line says so). Each row: the kind
+- **A product (`#retention/<product>`):** a row per kind it has (Bytenote has no platform changes, and a line says so). Each row: the kind
   in plain words · **Kept for** (30 days · 90 days · 180 days · 1 year · 2 years · 5 years · Forever) · Events now ·
   Space (about 1.2 KB an event) · **First removed on** (oldest event + kept for, after any 7-day wait; "every night
   now" once started) · Last changed. "Other products aren't touched."
@@ -164,35 +166,69 @@ on 4 Dec") with **Undo**. The strip's fourth card is **Deleted next** (count and
 
 ### What to record
 
-Dropdowns "Product" and "Kind". One row per event key ([01](01-events.md)):
-Event · Sentence · Kind · How often (per day, last 30 days) · Recorded
-(on/off switch) · Last changed. Locked rows for admin, platform and server
-events that can't be turned off.
+Works like Retention: every product has its own switches; there is no all-products value, so turning an event off in
+one product never touches another. No Product dropdown.
+
+Top strip: Event types · Recorded (switched on) · Turned off (in how many products) · Always on (admin, platform,
+server) · Events a day (and about how many a day aren't recorded).
+
+- **All products (`#record`, view only):** one row per product: Recorded ("25 of 27") · Turned off · Which (the
+  event keys turned off, first three) · How often (events a day) · Last changed. A search box finds a product; 20 a
+  page. Clicking a row opens the product.
+- **A product (`#record/<product>`):** "← All products" and the product name; a Kind dropdown and an event search.
+  One row per event key the product has ([01](01-events.md)): Event · What it says · Kind · How often (last 30
+  days) · Recorded (switch, or a lock for admin, platform and server events, except noisy nightly jobs) · Last
+  changed. On a phone each row shows the event and its switch.
 
 ### Severity and alerts
 
-Dropdowns "Product" and "Severity". One row per event key: Event · Severity
-(info / notice / warning / critical) · Email me (off / every time / at most
-once an hour / daily summary) · Last fired. At the top: where alert emails go
-(your address), and a "Send a test" button.
+Works like Retention and What to record: each product has its own severity and "Email me" for every event; there is
+no all-products value. No Product dropdown. The note on top says alert emails go to the owner through SES, with
+"Send a test".
+
+Top strip: Event types · Needs a look (warning or critical) · Critical · Email you (event types) · Emails, 7 days
+(and how many alerts reached Needs a look).
+
+- **All products (`#alerts`, view only):** one row per product: Needs a look ("10 of 27") · Critical · Email you ·
+  Alerts, 7 days · Emails, 7 days · Last changed. A search box finds a product; 20 a page. Clicking a row opens
+  the product.
+- **A product (`#alerts/<product>`):** "← All products" and the product name; a Severity dropdown and an event
+  search. One row per event key: Event (with its severity dot) · What it says · Severity (Info, Notice, Warning,
+  Critical) · Email me (Off, Every time, At most hourly, Daily summary) · Last happened · Last changed. On a phone
+  the event sits on its own line with both dropdowns below.
 
 ### Privacy
 
-A short list, not a table: IP addresses (keep 3 parts / keep none) ·
-browser (name only / none) · deleted customers ("Deleted user CU-123" /
-remove their events too) · and a fixed, locked list "Never stored"
-(passwords, tokens, keys, message bodies, journal text, vault data, patient
-notes, prayer requests) with no controls.
+Works like the other settings pages: each product has its own choices; no all-products value and no Product
+dropdown. Changes apply to new events; past events keep what they had.
+
+Top strip: Events with an IP · With a browser · Not keeping IPs (which products) · Never stored (how many things) ·
+Changed (from the starting choice).
+
+- **All products (`#privacy`, view only):** one row per product: IP addresses ("first three parts" / "not kept") ·
+  Browser ("name only" / "not kept") · When a customer deletes their account ("kept, anonymised" / "removed too";
+  "—" for products without customer accounts) · Never stored ("5 things, incl. patient notes") · Last changed. A
+  value that differs from the starting choice is amber. Search box, 20 a page; a row opens the product.
+- **A product (`#privacy/<product>`):** "← All products" and the product name; the short list of choices as radio
+  buttons (IP addresses: keep 3 parts / keep none · Browser: name only / none · deleted customers: "Deleted user
+  CU-123" / remove their events too, only in CareDeck, Xpensefy, Lineage and Bytenote), then the locked "Never
+  stored" list with no controls: the shared items (passwords, tokens and keys, secret values, email and message
+  bodies) plus the product's own private content, highlighted (CareDeck: patient notes · Xpensefy: expenses and
+  amounts · Bytenote: journal and note text, vault contents · Onefold: prayer requests).
 
 ### Sources
 
-Can the log be trusted, and what's switched on. One row per source:
+Same layout as the settings pages. Each source belongs to one product (server-wide ones to Shared).
 
-Source · Product · Kind · Last event · Last read (e.g. "40 s ago") · Behind
-by · Errors · Status chip (Healthy / Slow / Failing / Off / Not set up) ·
-Read every (1 min / 5 min / 15 min / 1 hour) · On/off.
-Sources still to build show "Not set up" with what's missing (CareDeck,
-Lineage: "code not on this laptop").
+Top strip: Sources · Healthy · Failing · Slow · Off or not set up. Note: each product keeps its own log too, so a
+source that falls behind catches up when it's read again; turning one off loses nothing at the product.
+
+- **All products (`#sources`, view only):** one row per product: Sources · Healthy · Needs attention (each source
+  that isn't healthy, with its status) · Last event · Worst status. Search box, 20 a page; a row opens the product.
+- **A product (`#sources/<product>`):** "← All products" and the product name; one row per source: Source (and
+  how it's read: read-only database login / insert-only from scripts / read-only API token) · Kind · Last event ·
+  Last read · Errors · Status (Healthy, Slow, Failing, Off, Not set up) · Read (every minute / 5 min / 15 min /
+  hour) · On. On a phone each row shows the source, its status and its switch.
 
 ## Sample data
 

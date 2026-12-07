@@ -62,8 +62,8 @@ code. Each table has `changed_at` and `changed_by`.
 | Table | One row per | Columns |
 |---|---|---|
 | `audit_retention` | kind + product (every product has its own row; no all-products value, so one change can't overwrite the others) | `kind`, `product` (required), `keep_days` (null = forever), `pending_from` (when a shortened value takes effect), `previous_days` (for Undo) |
-| `audit_event_rule` | action key, and optionally action + product | `action`, `product` (null = all), `kind`, `sentence`, `recorded` (bool), `severity`, `email` (`off`, `each`, `hourly`, `daily`), `locked` (bool: can't be turned off) |
-| `audit_privacy` | setting | `key` (`ip_parts`, `client`, `deleted_customer`), `value` |
+| `audit_event_rule` | action + product (one row per product; no all-products value) | `action`, `product` (required), `kind`, `sentence`, `recorded` (bool), `severity`, `email` (`off`, `each`, `hourly`, `daily`), `locked` (bool: can't be turned off) |
+| `audit_privacy` | setting + product (one row per product) | `key` (`ip_parts`, `client`, `deleted_customer`), `product` (required), `value` |
 | `audit_alert_to` | address | `email` |
 
 `audit_event_rule` **replaces the fixed severity table**: the collector looks
@@ -97,9 +97,9 @@ Every minute, for each enabled source:
 1. Skip it if it's off, or if it was read less than `read_every` ago.
 2. Read rows newer than its `cursor` (max 500).
 3. Turn each into the shared shape with that source's **mapper**, then look
-   up `audit_event_rule` (product row first, then the all-products row) for
+   up the product's `audit_event_rule` row for
    kind, sentence and severity. If `recorded` is off, drop it.
-4. Apply the privacy settings (IP parts, browser name).
+4. Apply the event's product's privacy settings (IP parts, browser name).
 5. `INSERT … ON CONFLICT (source_id, source_ref) DO NOTHING`.
 6. Move the cursor; record `last_read_at`, or `last_error` if it failed.
 
