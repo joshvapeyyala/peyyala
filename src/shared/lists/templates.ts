@@ -1,7 +1,8 @@
 // THE list of customer-portal templates. Both portals rely on it:
 // - the admin portal draws its Appearance cards and checks a save against it;
 // - the customer portal's registry must give every id here its code.
-// Add a template: add it here, then see docs/plans/folder_structure.
+// Add a template: add it here, then give it a folder in
+//   src/customer/src/frontend/templates and a line in its registry.ts.
 export const templates = [
   {
     id: "clay",

@@ -1,5 +1,8 @@
 # Portals: the public site and the admin
 
+> **The old site.** Still what runs on peyyala.com, but not the code in this
+> branch. Delete this page once the new portals are live.
+
 peyyala.com has two portals in one Next.js app. Each has its own root layout,
 look and audience.
 

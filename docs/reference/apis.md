@@ -1,5 +1,8 @@
 # APIs
 
+> **The old site.** Still what runs on peyyala.com, but not the code in this
+> branch. Delete this page once the new portals are live.
+
 The app exposes **16 server-side endpoints**:
 
 - **2 API routes** under `src/app/api/` (normal URLs you can call)

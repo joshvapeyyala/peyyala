@@ -1,5 +1,8 @@
 # Database tables and columns
 
+> **The old site.** Still what runs on peyyala.com, but not the code in this
+> branch. Delete this page once the new portals are live.
+
 PostgreSQL, managed with Drizzle. The source of truth is
 `src/server/db/schema.ts`. Migrations are in `src/server/db/migrations/`.
 

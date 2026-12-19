@@ -19,5 +19,3 @@ export function connect(url: string) {
   }
   return { pool, db: drizzle({ client: pool, schema, casing: "snake_case" }) };
 }
-
-export type Db = ReturnType<typeof connect>["db"];

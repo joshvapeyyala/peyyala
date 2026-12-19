@@ -1,7 +1,7 @@
 // The fixed choice lists both portals and the database share. Each list is
 // written once: the database's allowed values, the input checks, the site's
 // contact form and the admin's controls all come from here. How the admin
-// draws them (colours, icons) stays in src/admin/options.ts.
+// draws them (colours, icons) belongs in the admin.
 
 /** Availability shown at the top of the site. `text` is the default wording. */
 export const AVAILABILITY = {
