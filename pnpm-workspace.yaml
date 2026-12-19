@@ -1,8 +1,26 @@
-# Each portal is its own app with its own packages; so is each shared folder.
-# src/admin joins when the new admin portal is built.
+# Each portal is its own app with its own packages; so is each shared folder
 packages:
+  - src/admin
   - src/customer
-  - src/shared/lists
+  - src/shared/*
+
+# Versions, each written once. A package.json says "catalog:" to use one, so
+# both portals always upgrade together.
+catalog:
+  "@types/node": ^20
+  "@types/pg": ^8.23.1
+  "@types/react": ^19
+  "@types/react-dom": ^19
+  better-auth: ^1.7.31
+  drizzle-kit: ^0.31.11
+  drizzle-orm: ^0.45.4
+  next: 16.5.0
+  pg: ^8.23.1
+  react: 19.3.0
+  react-dom: 19.3.0
+  tsx: ^4.23.15
+  typescript: ^5
+  zod: ^4.6.7
 
 allowBuilds:
   esbuild: false

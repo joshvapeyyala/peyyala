@@ -1,0 +1,39 @@
+/* Colours, fonts and shadows, light and dark. html has class "dark" in dark
+   mode (components/ui/theme.ts). */
+:root {
+  --page: #f7f6f1;
+  --card: #fff;
+  --ink: #1f2421;
+  --soft: #4f5751;
+  /* Darker than the mock's #8b928c, which is too faint to read as small text */
+  --muted: #6a716b;
+  --line: #e4e3dc;
+  --grid: #f0efe9;
+  --brand: #2f7a55;
+  --brand-soft: #e3f1e8;
+  --bad: #b3093c;
+  --bad-bg: #ffe7f2;
+  --shadow: 0 1px 2px rgb(10 37 64 / 5%), 0 2px 10px -3px rgb(10 37 64 / 9%);
+  --shadow-pop: 0 14px 36px rgb(0 0 0 / 16%);
+  --sans: var(--font-inter), system-ui, sans-serif;
+  --serif: var(--font-fraunces), Georgia, serif;
+  --code: var(--font-mono), ui-monospace, monospace;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #131614;
+  --card: #1b1f1c;
+  --ink: #e7ebe8;
+  --soft: #b8c0ba;
+  --muted: #929b94;
+  --line: #2c322e;
+  --grid: #222723;
+  --brand: #6cc495;
+  --brand-soft: rgb(108 196 149 / 14%);
+  --bad: #ff8fa3;
+  --bad-bg: rgb(229 72 77 / 18%);
+  --shadow: 0 0 0 1px rgb(255 255 255 / 6%);
+  --shadow-pop: 0 14px 36px rgb(0 0 0 / 60%);
+  color-scheme: dark;
+}

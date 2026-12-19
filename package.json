@@ -4,37 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @peyyala/customer dev",
-    "dev:admin": "next dev --port 3100",
+    "dev:admin": "pnpm --filter @peyyala/admin dev",
     "build": "pnpm --filter @peyyala/customer build",
-    "build:admin": "next build",
+    "build:admin": "pnpm --filter @peyyala/admin build",
     "start": "pnpm --filter @peyyala/customer start",
+    "start:admin": "pnpm --filter @peyyala/admin start",
     "lint": "eslint",
-    "typecheck": "pnpm --filter @peyyala/customer typecheck && next typegen && tsc --noEmit",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit -p src/shared",
     "db:up": "docker compose up -d --wait",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/shared/server/db/migrate.ts",
-    "db:seed": "tsx src/shared/server/db/seed.ts",
-    "db:studio": "drizzle-kit studio"
-  },
-  "dependencies": {
-    "drizzle-orm": "^0.45.4",
-    "next": "16.5.0",
-    "pg": "^8.23.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "^4.6.7"
+    "db:generate": "pnpm --filter @peyyala/db generate",
+    "db:migrate": "pnpm --filter @peyyala/db migrate",
+    "db:seed": "pnpm --filter @peyyala/db seed",
+    "db:studio": "pnpm --filter @peyyala/db studio"
   },
   "devDependencies": {
-    "@next/env": "16.5.0",
-    "@types/node": "^20",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "drizzle-kit": "^0.31.11",
+    "typescript": "catalog:",
     "eslint": "^9",
-    "eslint-config-next": "16.5.0",
-    "tsx": "^4.23.15",
-    "typescript": "^5"
+    "eslint-config-next": "16.5.0"
   },
   "packageManager": "pnpm@11.5.2"
 }

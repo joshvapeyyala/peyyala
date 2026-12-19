@@ -10,14 +10,14 @@
   },
   "dependencies": {
     "@peyyala/lists": "workspace:*",
-    "next": "16.5.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "typescript": "^5"
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:"
   }
 }

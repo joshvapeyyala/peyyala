@@ -5,13 +5,17 @@ import nextTs from "eslint-config-next/typescript";
 // Who may import what. The two portals never import each other's code; both
 // may use src/shared. Inside a portal, screens reach the backend only through
 // its actions.ts files, and the backend never imports screens.
+const portals = [
+  { name: "customer", other: "admin" },
+  { name: "admin", other: "customer" },
+];
 const importRules = [
-  { files: "src/customer/**", forbidden: "(^|/)admin(/|$)", message: "The customer portal can't import from the admin portal. Move what both need into src/shared." },
-  { files: "src/customer/src/frontend/**", forbidden: "(^|/)backend/(?!(.*/)?actions$)", message: "frontend/ may only import actions.ts files from backend/." },
-  { files: "src/customer/src/backend/**", forbidden: "(^|/)frontend/", message: "backend/ can't import from frontend/." },
-  // Until the new admin is built, the old one still reads the site's content
-  { files: "src/{admin,app}/**", forbidden: "(^|/)customer/(?!src/frontend/content/)", message: "The admin portal can't import from the customer portal. Move what both need into src/shared." },
-  { files: "src/shared/**", forbidden: "(^|/)(admin|customer/(?!src/frontend/content/))", message: "src/shared can't import from a portal." },
+  ...portals.flatMap(({ name, other }) => [
+    { files: `src/${name}/**`, forbidden: `(^|/)${other}(/|$)`, message: `The ${name} portal can't import from the ${other} portal. Move what both need into src/shared.` },
+    { files: `src/${name}/src/frontend/**`, forbidden: "(^|/)backend/(?!(.*/)?actions$)", message: "frontend/ may only import actions.ts files from backend/." },
+    { files: `src/${name}/src/backend/**`, forbidden: "(^|/)frontend/", message: "backend/ can't import from frontend/." },
+  ]),
+  { files: "src/shared/**", forbidden: "(^|/)(admin|customer)(/|$)", message: "src/shared can't import from a portal." },
 ];
 
 // For one file, ESLint keeps only the last setting of a rule, so each block
@@ -33,7 +37,7 @@ const importBoundaries = importRules.map(({ files }) => ({
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  { settings: { next: { rootDir: ["src/customer/", "./"] } } },
+  { settings: { next: { rootDir: ["src/customer/", "src/admin/"] } } },
   ...importBoundaries,
   // Override default ignores of eslint-config-next.
   globalIgnores([
