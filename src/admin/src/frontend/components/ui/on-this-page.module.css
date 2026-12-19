@@ -1,0 +1,48 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 56px;
+  align-items: start;
+}
+
+.parts {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  border-left: 1px solid var(--line);
+}
+
+.parts b {
+  margin: 0 0 6px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.parts a {
+  margin-left: -1px;
+  padding: 6px 0 6px 15px;
+  border-left: 2px solid transparent;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.parts a:hover {
+  color: var(--ink);
+}
+
+.parts a[aria-current] {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parts {
+    display: none;
+  }
+}

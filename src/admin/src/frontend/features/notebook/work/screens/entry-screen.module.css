@@ -1,0 +1,14 @@
+.facts {
+  display: flex;
+  margin-bottom: 26px;
+}
+
+.words {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.todo:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}

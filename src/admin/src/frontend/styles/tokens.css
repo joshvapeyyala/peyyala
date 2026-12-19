@@ -11,8 +11,12 @@
   --grid: #f0efe9;
   --brand: #2f7a55;
   --brand-soft: #e3f1e8;
-  --bad: #b3093c;
-  --bad-bg: #ffe7f2;
+  --bad: #b42318;
+  --bad-bg: #fdecec;
+  --warn: #8a5100;
+  --warn-bg: #fff4e0;
+  --info: #1d4ed8;
+  --info-bg: #e8effd;
   --shadow: 0 1px 2px rgb(10 37 64 / 5%), 0 2px 10px -3px rgb(10 37 64 / 9%);
   --shadow-pop: 0 14px 36px rgb(0 0 0 / 16%);
   --sans: var(--font-inter), system-ui, sans-serif;
@@ -33,6 +37,10 @@
   --brand-soft: rgb(108 196 149 / 14%);
   --bad: #ff8fa3;
   --bad-bg: rgb(229 72 77 / 18%);
+  --warn: #f2c14e;
+  --warn-bg: rgb(242 193 78 / 15%);
+  --info: #93b4ff;
+  --info-bg: rgb(96 140 255 / 18%);
   --shadow: 0 0 0 1px rgb(255 255 255 / 6%);
   --shadow-pop: 0 14px 36px rgb(0 0 0 / 60%);
   color-scheme: dark;

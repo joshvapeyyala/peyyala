@@ -29,11 +29,13 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .crumbs a {
+  flex: none;
   margin: 0 -4px;
   padding: 2px 4px;
   border-radius: 6px;

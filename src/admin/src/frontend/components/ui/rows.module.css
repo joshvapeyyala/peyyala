@@ -1,0 +1,126 @@
+.rows {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--grid) 55%, transparent);
+}
+
+.row:first-child {
+  border-radius: 11px 11px 0 0;
+}
+
+.row:last-child {
+  border-radius: 0 0 11px 11px;
+}
+
+.row:only-child {
+  border-radius: 11px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.number {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font: 600 15px var(--serif);
+  text-align: center;
+}
+
+.code {
+  flex: none;
+  width: 56px;
+  color: var(--muted);
+  font: 600 12px var(--code);
+  white-space: nowrap;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text a {
+  font-weight: 500;
+}
+
+/* The whole row opens it; links at the end stay on top */
+.text a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .text a {
+  color: var(--brand);
+}
+
+.text p {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.end a {
+  position: relative;
+  color: var(--brand);
+}
+
+.end a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .row {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+
+  .number {
+    display: none;
+  }
+
+  .text {
+    flex-basis: calc(100% - 70px);
+  }
+
+  .text p {
+    white-space: normal;
+  }
+
+  /* Under the title, in line with it */
+  .end {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-left: 66px;
+  }
+}

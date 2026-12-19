@@ -5,16 +5,17 @@ import { Crumbs } from "./crumbs";
 import styles from "./frame.module.css";
 import { Jump } from "./jump";
 import { ProfileMenu } from "./profile-menu";
+import { TrailProvider } from "./trail";
 
 export function Frame({ user, children }: { user: { name: string; email: string }; children: ReactNode }) {
   return (
-    <>
+    <TrailProvider>
       <header className={styles.bar}>
         <Crumbs />
         <Jump />
         <ProfileMenu user={user} />
       </header>
       <main className={styles.page}>{children}</main>
-    </>
+    </TrailProvider>
   );
 }

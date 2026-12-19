@@ -38,7 +38,67 @@
   line-height: 19px;
 }
 
+.item {
+  position: relative;
+}
+
+.fold {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+
+.fold:hover {
+  color: var(--brand);
+}
+
+.fold svg {
+  transition: transform 0.15s;
+}
+
+.fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.groups {
+  display: grid;
+  margin: 2px 0 6px 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.groups a {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.groups a:hover {
+  background: var(--grid);
+}
+
+.groups a[aria-current] {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.groups span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .page {
+  display: block;
   padding: 7px 12px;
   border-radius: 10px;
   color: var(--soft);
@@ -103,7 +163,7 @@
     transition: opacity 0.12s ease 0.28s;
   }
 
-  .inside a:focus-visible {
+  .inside :focus-visible {
     outline-offset: -2px;
   }
 
@@ -129,7 +189,9 @@
 /* A phone: a row to swipe, above the page */
 @media (max-width: 820px) {
   .folded,
-  .section {
+  .section,
+  .fold,
+  .groups {
     display: none;
   }
 

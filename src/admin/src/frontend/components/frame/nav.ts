@@ -16,9 +16,14 @@ export type NavSection = {
 
 export const sectionHref = (base: string, section: NavSection, page?: NavPage) => [base, section.id, page?.id].filter(Boolean).join("/");
 
-/** The section an address is in, and its page there (none, if it's a deeper one) */
+/** What's under a page in the side list, with how many are in it */
+export type NavGroup = { name: string; href: string; count: number };
+
+/** The section an address is in, and its page there. A deeper address is in the
+ *  page it's under, but isn't that page: "exact" is false. */
 export function findPlace(base: string, sections: NavSection[], pathname: string) {
   const [sectionId, ...rest] = pathname.slice(base.length + 1).split("/");
   const section = sections.find(({ id }) => id === sectionId);
-  return { section, page: section?.pages.find(({ id }) => id === rest.join("/")) };
+  const page = section?.pages.find(({ id }) => id === (rest[0] ?? ""));
+  return { section, page, exact: Boolean(page) && rest.length < 2 };
 }

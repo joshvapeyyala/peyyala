@@ -8,10 +8,11 @@ import { features, type Feature } from "../../feature-list";
 import { Icon } from "../ui/icon";
 import styles from "./crumbs.module.css";
 import { findPlace, sectionHref } from "./nav";
+import { useTrail, type Step } from "./trail";
 
-function trail(feature: Feature, pathname: string) {
+function toPage(feature: Feature, pathname: string) {
   const base = `/${feature.id}`;
-  const crumbs = [{ name: feature.name, href: base }];
+  const crumbs: Step[] = [{ name: feature.name, href: base }];
   if (!feature.sections) return crumbs;
   crumbs.push({ name: "Sections", href: base });
   const { section, page } = findPlace(base, feature.sections, pathname);
@@ -24,7 +25,8 @@ function trail(feature: Feature, pathname: string) {
 export function Crumbs() {
   const pathname = usePathname();
   const feature = features.find(({ id }) => id === pathname.split("/")[1]);
-  const crumbs = feature ? trail(feature, pathname) : [{ name: "Admin", href: "/" }];
+  const deeper = useTrail();
+  const crumbs: Step[] = feature ? [...toPage(feature, pathname), ...deeper] : [{ name: "Admin", href: "/" }];
   const last = crumbs.length - 1;
 
   return (
@@ -37,9 +39,9 @@ export function Crumbs() {
       )}
       <nav className={styles.crumbs} aria-label="Breadcrumb">
         {crumbs.map(({ name, href }, i) => (
-          <Fragment key={name}>
+          <Fragment key={i}>
             {i > 0 && <i aria-hidden="true">›</i>}
-            {i === last && i > 0 ? (
+            {!href || (i === last && i > 0) ? (
               <span aria-current="page">{name}</span>
             ) : (
               <Link href={href} aria-current={i === last ? "page" : undefined}>

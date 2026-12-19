@@ -12,15 +12,15 @@ export const instant = false;
 type Props = PageProps<"/notebook/[...page]">;
 
 async function pageName({ params }: Props) {
-  const { section, page } = findPlace("/notebook", sections, `/notebook/${(await params).page.join("/")}`);
-  return section && page && (page.id ? page.name : section.name);
+  const { section, page, exact } = findPlace("/notebook", sections, `/notebook/${(await params).page.join("/")}`);
+  return section && page && exact && (page.id ? page.name : section.name);
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  return { title: (await pageName(props)) ?? "Not found" };
+  return { title: (await pageName(props)) || "Not found" };
 }
 
 export default async function NotBuiltPage(props: Props) {
   await requireAdmin();
-  return <NotBuiltScreen name={(await pageName(props)) ?? notFound()} />;
+  return <NotBuiltScreen name={(await pageName(props)) || notFound()} />;
 }

@@ -5,13 +5,17 @@
 // phone it's a row above the page.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "../ui/icon";
-import { findPlace, sectionHref, type NavSection } from "./nav";
+import { findPlace, sectionHref, type NavGroup, type NavSection } from "./nav";
 import styles from "./side-list.module.css";
 
-export function WithSideList({ base, sections, children }: { base: string; sections: NavSection[]; children: ReactNode }) {
-  const { section, page } = findPlace(base, sections, usePathname());
+type SideListProps = { base: string; sections: NavSection[]; /** By the address of the page they're under */ groups?: Record<string, NavGroup[]>; children: ReactNode };
+
+export function WithSideList({ base, sections, groups = {}, children }: SideListProps) {
+  const pathname = usePathname();
+  const { section, page, exact } = findPlace(base, sections, pathname);
+  const [folded, setFolded] = useState<string[]>([]);
   // Nothing to list: the page gets the whole width
   if (!section || section.pages.length < 2) return children;
 
@@ -29,11 +33,35 @@ export function WithSideList({ base, sections, children }: { base: string; secti
             <small>Section</small>
             <b>{section.name}</b>
           </Link>
-          {section.pages.map((item) => (
-            <Link key={item.id} href={sectionHref(base, section, item)} className={styles.page} aria-current={item === page ? "page" : undefined}>
-              {item.name}
-            </Link>
-          ))}
+          {section.pages.map((item) => {
+            const href = sectionHref(base, section, item);
+            const under = groups[href];
+            const open = !folded.includes(href);
+            return (
+              <div key={item.id} className={styles.item}>
+                <Link href={href} className={styles.page} aria-current={item === page ? (exact ? "page" : "true") : undefined}>
+                  {item.name}
+                </Link>
+                {under && (
+                  <>
+                    <button type="button" className={styles.fold} aria-expanded={open} aria-label={`What's in ${item.name}`} onClick={() => setFolded(open ? [...folded, href] : folded.filter((id) => id !== href))}>
+                      <Icon name="open" size={14} />
+                    </button>
+                    {open && (
+                      <div className={styles.groups}>
+                        {under.map((group) => (
+                          <Link key={group.href} href={group.href} aria-current={group.href === pathname ? "page" : undefined}>
+                            {group.name}
+                            <span>{group.count}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
       </nav>
       <div className={styles.content}>{children}</div>

@@ -1,0 +1,33 @@
+.pill {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.plain {
+  background: var(--grid);
+  color: var(--soft);
+}
+
+.good {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.bad {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.info {
+  background: var(--info-bg);
+  color: var(--info);
+}
