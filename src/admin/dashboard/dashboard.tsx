@@ -3,11 +3,11 @@
 // The dashboard: visitors, the site at a glance (each setting with
 // "Change"), the inbox, and the projects and services the site shows.
 import Link from "next/link";
-import { site } from "@/shared/content/site";
-import type { JobEntry } from "@/shared/content/types";
-import { templates } from "@/shared/templates";
+import { site } from "@/customer/src/frontend/content/site";
+import type { JobEntry } from "@/customer/src/frontend/content/types";
+import { templates } from "@/shared/lists/templates";
 import { Avatar, Chip, Count } from "../components/bits";
-import { STATUSES, availabilityById } from "../options";
+import { SITE_ADDRESS, STATUSES, availabilityById } from "../options";
 import { unreadCount, useAdmin } from "../state/admin-store";
 import { VisitorsCard } from "./visitors-card";
 
@@ -28,7 +28,7 @@ export function Dashboard({ buildCommit }: { buildCommit: string }) {
 
   const rows: { id: string; label: string; value: React.ReactNode; change?: string; link?: { href: string; label: string; external?: boolean } }[] = [
     { id: "site", label: "Site", value: <Chip tone="success" dot>Online</Chip> },
-    { id: "address", label: "Address", value: "peyyala.com", link: { href: "/", label: "Open", external: true } },
+    { id: "address", label: "Address", value: "peyyala.com", link: { href: SITE_ADDRESS, label: "Open", external: true } },
     { id: "template", label: "Template", value: liveTemplate.label, change: "tpl" },
     { id: "availability", label: "Availability", value: <Chip tone={availability.tone} dot>{availability.label}</Chip>, change: "avail" },
     {

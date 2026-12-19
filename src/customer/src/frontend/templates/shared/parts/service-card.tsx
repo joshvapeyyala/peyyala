@@ -1,4 +1,4 @@
-import type { Service } from "@/shared/content/types";
+import type { Service } from "@/frontend/content/types";
 
 // One service in Work with me
 export function ServiceCard({ service }: { service: Service }) {

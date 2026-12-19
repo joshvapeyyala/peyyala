@@ -1,4 +1,4 @@
-import type { SkillRow as Row } from "@/shared/content/types";
+import type { SkillRow as Row } from "@/frontend/content/types";
 import { Chips } from "./chips";
 import { Emoji } from "./emoji";
 

@@ -1,8 +1,11 @@
-// How the admin draws the shared choice lists (src/shared/choices.ts):
+// How the admin draws the shared choice lists (src/shared/lists/choices.ts):
 // colours, tones and icons. The ids and wording come from the shared lists.
-import * as choices from "@/shared/choices";
+import * as choices from "@/shared/lists/choices";
 import type { AvailabilityId, Conversation, StatusId, Tone, TopicId, Via } from "./types";
 import type { IconName } from "./components/icon";
+
+/** Where the public site runs: its own app, apart from the admin */
+export const SITE_ADDRESS = process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://peyyala.com";
 
 /** Each id of a shared list with its shared wording and its look here */
 const withLook = <Id extends string, Shared, Look>(list: Record<Id, Shared>, looks: Record<Id, Look>) =>

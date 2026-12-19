@@ -1,5 +1,5 @@
 // Picks which template "/" shows. Every template is prerendered at
-// /<id> (app/(customer)/[template]); this rewrites "/" to the live one, so
+// /<id> (app/[template]); this rewrites "/" to the live one, so
 // the address bar keeps saying "/".
 // - On the laptop (next dev), "/?template=clean" previews another template.
 //   Nothing is saved. A production build ignores it.
@@ -7,9 +7,9 @@
 //   the admin shows templates that aren't live there. It's the same public
 //   content in another look, kept out of search results.
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/shared/env";
-import { getActiveTemplate } from "@/shared/server/settings";
-import { PREVIEW_PARAM, isTemplateId } from "@/shared/templates";
+import { env } from "@/backend/env";
+import { getActiveTemplate } from "@/backend/settings";
+import { PREVIEW_PARAM, isTemplateId } from "@peyyala/lists/templates";
 
 export async function proxy(request: NextRequest) {
   const url = request.nextUrl;

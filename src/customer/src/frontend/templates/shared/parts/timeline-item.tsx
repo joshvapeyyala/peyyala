@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import type { App, JobEntry, Role, TimelineEntry } from "@/shared/content/types";
+import type { App, JobEntry, Role, TimelineEntry } from "@/frontend/content/types";
 import { TextLink } from "./text-link";
 
 function RoleBlock({ role }: { role: Role }) {

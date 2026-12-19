@@ -5,7 +5,7 @@
 // items, Escape closes it and returns to the button.
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AVAILABILITY, availabilityById } from "../../options";
+import { AVAILABILITY, SITE_ADDRESS, availabilityById } from "../../options";
 import { unreadCount, useAdmin } from "../../state/admin-store";
 import { Count } from "../bits";
 import { GoogleLogo, Icon, type IconName } from "../icon";
@@ -16,7 +16,7 @@ const SITE_URL = "https://peyyala.com";
 
 /** The plain links in the middle of the menu */
 const LINKS: { id: string; label: string; icon: IconName; href?: string; external?: boolean; copy?: string; count?: boolean }[] = [
-  { id: "site", label: "View peyyala.com", icon: "external", href: "/", external: true },
+  { id: "site", label: "View peyyala.com", icon: "external", href: SITE_ADDRESS, external: true },
   { id: "copy", label: "Copy site link", icon: "copy", copy: SITE_URL },
   { id: "inbox", label: "Inbox", icon: "inbox", href: "/admin/inbox", count: true },
   { id: "settings", label: "Settings", icon: "settings", href: "/admin/settings" },

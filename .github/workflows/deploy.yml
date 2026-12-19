@@ -39,9 +39,8 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      # Route types (PageProps, RouteContext...) that next build would make
-      - run: pnpm exec next typegen
-      - run: pnpm exec tsc --noEmit
+      # Each app: the route types next build would make, then TypeScript
+      - run: pnpm typecheck
 
   deploy:
     name: Deploy to peyyala.com

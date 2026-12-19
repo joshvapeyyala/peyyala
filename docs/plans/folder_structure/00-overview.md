@@ -1,5 +1,9 @@
 # Folder structure: overview
 
+> **Replaced on 2026-12-20.** The two portals are now separate Next.js apps,
+> each with its own `src/` (`app/`, `frontend/`, `backend/`). See "Where things are"
+> in the [README](../../../README.md).
+
 Plan 1 of the rebuild. Written 2026-12-03, branch `f/joshua/new_portofolio`.
 
 ## What we're building

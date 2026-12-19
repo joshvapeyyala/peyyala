@@ -30,6 +30,6 @@ export function isTemplateId(value: unknown): value is TemplateId {
   return templateIds.includes(value as TemplateId);
 }
 
-/** Where the admin previews a template, live or not (src/proxy.ts lets it through) */
+/** Where the admin previews a template, live or not (src/customer/src/proxy.ts lets it through) */
 export const PREVIEW_PARAM = "preview";
 export const templatePreviewPath = (id: TemplateId) => `/${id}?${PREVIEW_PARAM}`;

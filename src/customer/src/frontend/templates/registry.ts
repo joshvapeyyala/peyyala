@@ -1,8 +1,8 @@
 // Template id → its code. Typed against the shared list, so the build fails
-// if a template is listed in src/shared/templates.ts but has no code here.
+// if a template is listed in src/shared/lists/templates.ts but has no code here.
 import { createElement } from "react";
-import type { TemplateId } from "@/shared/templates";
-import type { Site } from "@/shared/content/types";
+import type { TemplateId } from "@peyyala/lists/templates";
+import type { Site } from "@/frontend/content/types";
 import { sharedSections } from "./shared/sections";
 import { clay } from "./clay";
 import { clean } from "./clean";

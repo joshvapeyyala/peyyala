@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GoogleLogo } from "../components/icon";
+import { SITE_ADDRESS } from "../options";
 
 export function SignInCard({ denied }: { denied: boolean }) {
   return (
@@ -23,7 +24,7 @@ export function SignInCard({ denied }: { denied: boolean }) {
           <GoogleLogo />
           Continue with Google
         </Link>
-        <Link className="link back" href="/">Back to peyyala.com</Link>
+        <Link className="link back" href={SITE_ADDRESS}>Back to peyyala.com</Link>
       </div>
     </main>
   );

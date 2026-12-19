@@ -1,6 +1,6 @@
 // The template contract: what each template folder exports.
 import type { ComponentType } from "react";
-import type { Site } from "@/shared/content/types";
+import type { Site } from "@/frontend/content/types";
 
 /** Every section gets the whole site content and picks its own part */
 export type SectionProps = { site: Site };

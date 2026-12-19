@@ -5,7 +5,7 @@
 // when the database arrives (docs/plans/admin/00-overview.md, step 7); the
 // screens keep calling the same names.
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import type { TemplateId } from "@/shared/templates";
+import type { TemplateId } from "@/shared/lists/templates";
 import { AVATAR_COLORS, FOLDERS, MAIL_DOMAIN, availabilityById, type FolderId } from "../options";
 import type { AdminSettings, Attachment, AvailabilityId, Availability, Conversation, StatusId } from "../types";
 

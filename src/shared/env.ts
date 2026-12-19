@@ -1,6 +1,6 @@
 // Every environment setting, read and checked once. No other file reads
 // process.env directly.
-import { isTemplateId, templateIds, type TemplateId } from "./templates";
+import { isTemplateId, templateIds, type TemplateId } from "./lists/templates";
 
 function siteTemplate(): TemplateId | undefined {
   const value = process.env.SITE_TEMPLATE;

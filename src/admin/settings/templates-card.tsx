@@ -4,9 +4,10 @@
 // appears here on its own), each with a live thumbnail, Preview and
 // "Make live". Preview opens the full page, desktop or phone width.
 import { useEffect, useRef, useState } from "react";
-import { templatePreviewPath, templates, type TemplateId } from "@/shared/templates";
+import { templatePreviewPath, templates, type TemplateId } from "@/shared/lists/templates";
 import { Chip } from "../components/bits";
 import { Icon } from "../components/icon";
+import { SITE_ADDRESS } from "../options";
 import { useAdmin } from "../state/admin-store";
 
 const label = (id: TemplateId) => templates.find((t) => t.id === id)!.label;
@@ -22,7 +23,7 @@ function Thumbnail({ id }: { id: TemplateId }) {
   }, []);
   return (
     <div className="shot" ref={box}>
-      <iframe src={templatePreviewPath(id)} title={`${label(id)} template`} tabIndex={-1} loading="lazy" scrolling="no" aria-hidden="true" />
+      <iframe src={SITE_ADDRESS + templatePreviewPath(id)} title={`${label(id)} template`} tabIndex={-1} loading="lazy" scrolling="no" aria-hidden="true" />
     </div>
   );
 }
@@ -98,7 +99,7 @@ function Preview({ id, isLive, onClose, onMakeLive }: { id: TemplateId; isLive: 
         {!isLive && <button className="btn primary" type="button" onClick={onMakeLive}>Make live</button>}
       </div>
       <div className={size === "phone" ? "pv-stage phone" : "pv-stage"}>
-        <iframe title="Template preview" src={templatePreviewPath(id)} />
+        <iframe title="Template preview" src={SITE_ADDRESS + templatePreviewPath(id)} />
       </div>
     </div>
   );

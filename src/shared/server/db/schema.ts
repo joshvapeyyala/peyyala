@@ -4,7 +4,7 @@
 // Sign-in tables come with better-auth in Step 2.
 import { sql } from "drizzle-orm";
 import { bigserial, boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { DELIVERY, DEVICES, FOLDERS, STATUSES, TOPICS, VIA, idsOf } from "../../choices";
+import { DELIVERY, DEVICES, FOLDERS, STATUSES, TOPICS, VIA, idsOf } from "../../lists/choices";
 
 // Allowed values, from the shared choice lists
 export const viaEnum = pgEnum("via", idsOf(VIA));

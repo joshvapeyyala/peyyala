@@ -4,10 +4,10 @@
 // For now the live template still comes from SITE_TEMPLATE (or the default);
 // Step 3 of docs/plans/backend switches the reads to the database.
 import { z } from "zod";
-import { AVAILABILITY, AVAILABILITY_MAX, MAIL_DOMAIN, idsOf } from "../choices";
-import { site } from "../content/site";
+import { AVAILABILITY, AVAILABILITY_MAX, MAIL_DOMAIN, idsOf } from "../lists/choices";
+import { site } from "@/customer/src/frontend/content/site";
 import { env } from "../env";
-import { defaultTemplate, templateIds, type TemplateId } from "../templates";
+import { defaultTemplate, templateIds, type TemplateId } from "../lists/templates";
 
 const peyyalaAddress = z.email().refine((value) => value.endsWith(MAIL_DOMAIN), `Must end with ${MAIL_DOMAIN}`);
 

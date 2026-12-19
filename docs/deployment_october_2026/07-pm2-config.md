@@ -14,10 +14,10 @@ this site.
 | Setting                         | Value                                  | Why |
 | ------------------------------- | -------------------------------------- | --- |
 | `name`                          | `peyyala-prod`                         | how you and `deploy.sh` refer to it |
-| `cwd`                           | `/srv/peyyala/prod/current`            | always the live release; a restart picks up the new one |
-| `script` + `args`               | `next start --port 3001 --hostname 127.0.0.1` | port 3001 is where Caddy sends peyyala.com; `127.0.0.1` means only the server itself (Caddy) can reach it |
+| `cwd`                           | `/srv/peyyala/prod/current/src/customer` | the customer portal in the live release; a restart picks up the new one |
+| `script` + `args`               | `next start --port 3001 --hostname localhost` | port 3001 is where Caddy sends peyyala.com; `localhost` means only the server itself (Caddy) can reach it. Not `127.0.0.1`: the home page then answers 500 |
 | `exec_mode`, `instances`        | `fork`, `1`                            | exactly one copy: Next.js keeps its page cache in memory and an admin save refreshes only the copy that handled it |
-| `env`                           | `NODE_ENV=production`                  | |
+| `env`                           | `NODE_ENV=production`, `NODE_OPTIONS=--dns-result-order=ipv4first` | the second makes `localhost` mean 127.0.0.1, the address Caddy calls |
 | `max_memory_restart`            | `1G`                                   | normally ~130–400 MB; above 1 GB something is wrong, so restart instead of slowing the other projects |
 | `kill_timeout`                  | `5000`                                 | on stop/restart, 5 seconds for open requests to finish |
 | `exp_backoff_restart_delay`     | `200`                                  | crashing repeatedly: wait longer between restarts each time |
@@ -27,7 +27,7 @@ Port 3001 is also set in `scripts/deploy.sh` (`PORT`) and in the Caddy site
 (Phase C). Change all three together.
 
 The site's settings (database, S3, Brevo...) are not here: they're in
-`/srv/peyyala/prod/.env`, which each release links as `.env.local`.
+`/srv/peyyala/prod/.env`, which each release links as `src/customer/.env.local`.
 
 ## Tested (2026-10-25)
 

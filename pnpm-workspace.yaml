@@ -1,3 +1,9 @@
+# Each portal is its own app with its own packages; so is each shared folder.
+# src/admin joins when the new admin portal is built.
+packages:
+  - src/customer
+  - src/shared/lists
+
 allowBuilds:
   esbuild: false
   sharp: false

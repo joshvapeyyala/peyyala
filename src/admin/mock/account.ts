@@ -1,6 +1,6 @@
 // SAMPLE account and settings until sign-in (step 6) and the settings table
 // (step 4) exist. The site's current wording is the starting availability.
-import { site } from "@/shared/content/site";
+import { site } from "@/customer/src/frontend/content/site";
 import type { Availability, MailSettings } from "../types";
 
 /** The Google account allowed in, and its last sign-in */

@@ -1,5 +1,9 @@
 # peyyala.com
 
+> **December 2026:** this branch is being rebuilt as two separate apps: the
+> customer portal (`src/customer`, done) and a new admin portal (next). "What it
+> does" and "Built with" below still describe the old site, which is the one live.
+
 The portfolio of **Joshva Peyyala**, a backend-focused full-stack developer.
 It covers his projects with case studies, the services he offers and his
 resume, plus a contact form. Everything on it is edited from a private admin,
@@ -58,11 +62,14 @@ You need **Node 22**, **pnpm** (`corepack enable` sets it up) and **Docker**.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill it in, see below
+pnpm dev                     # the customer portal: http://localhost:3000
+pnpm dev:admin               # the old admin: http://localhost:3100/admin
+
+# only for work on the database
+cp .env.example .env.local   # then fill in DATABASE_URL
 pnpm db:up                   # Postgres 18 in Docker
 pnpm db:migrate              # create the tables
-pnpm db:seed                 # load the starting content
-pnpm dev                     # http://localhost:3000, admin at /admin
+pnpm db:seed                 # load the starting settings
 ```
 
 In `.env.local` (each setting is explained in `.env.example`):
@@ -82,10 +89,12 @@ In `.env.local` (each setting is explained in `.env.example`):
 
 | Command                    | What it does                                                       |
 | -------------------------- | ------------------------------------------------------------------ |
-| `pnpm dev`                 | development server                                                 |
-| `pnpm build`               | checks the database is reachable and seeded, then builds           |
-| `pnpm start`               | runs a production build                                            |
-| `pnpm lint`                | ESLint                                                             |
+| `pnpm dev`                 | the customer portal's development server, on port 3000             |
+| `pnpm dev:admin`           | the old admin's development server, on port 3100                   |
+| `pnpm build`               | builds the customer portal                                         |
+| `pnpm start`               | runs the customer portal's production build                        |
+| `pnpm lint`                | ESLint, with the rules on which folder may import which            |
+| `pnpm typecheck`           | TypeScript, for every app                                          |
 | `pnpm db:up`               | starts the local Postgres (Docker)                                 |
 | `pnpm db:generate`         | writes a migration from changes to `src/server/db/schema.ts`       |
 | `pnpm db:migrate`          | applies pending migrations, all or nothing                         |
@@ -101,14 +110,14 @@ the new code goes live. Add first, remove in a later deploy:
 
 ```
 src/
-  app/(site)/        public pages
-  app/admin/         admin pages and their server actions
-  app/api/           auth and the /api/health check
-  components/        site and admin components
-  content/           designs, palettes and content types
-  lib/               content queries (cached), schemas, link-preview helpers
-  server/            database, auth, storage (S3), mail, upload checks
-  server/db/         schema, migrations, migrate and seed scripts
+  customer/          CUSTOMER PORTAL, peyyala.com: its own Next.js app
+    src/app/         addresses only
+    src/frontend/    what visitors see: templates and content
+    src/backend/     what runs on the server
+    public/          resume and screenshots
+  shared/lists/      plain lists both portals use
+  shared/server/     database code, moves with the new admin
+  app/, admin/       the OLD admin, until the new one replaces it
 scripts/deploy.sh    deploy and rollback, run on the server
 ecosystem.config.cjs PM2 config for the server
 docs/                deployment notes

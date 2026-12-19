@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { StackLayer } from "@/shared/content/types";
+import type { StackLayer } from "@/frontend/content/types";
 
 // The 3D layer stack (Clean and Volt heroes). Hover pulls it apart on desktop; a tap does it on phones.
 export function IsoStack({ layers, layerLabel, hint }: { layers: StackLayer[]; layerLabel: string; hint: string }) {

@@ -20,6 +20,7 @@ set -Eeuo pipefail
 
 # --- This project. For another project, copy the file and change these. ---
 APP=peyyala-prod                                      # PM2 process name
+PORTAL=src/customer                                   # the Next.js app this puts live; must match ecosystem.config.cjs
 BASE=${DEPLOY_BASE:-/srv/peyyala/prod}                # releases/, current, .env, backups/
 REPO=${DEPLOY_REPO:-https://github.com/joshvapeyyala/peyyala.git}
 BRANCH=${DEPLOY_BRANCH:-main}
@@ -66,15 +67,20 @@ restart_app() {
   pm2 save >/dev/null
 }
 
-# Waits until /api/health says ok for the given commit
+# Waits until /api/health says ok for the given commit, then checks the home
+# page too: it goes through proxy.ts, which /api/health doesn't
 healthy() {
-  local commit=$1 answer=""
+  local commit=$1 answer="" page=""
   for ((i = 0; i < HEALTH_WAIT; i += 2)); do
     # Not -f: a 503's body says what's wrong
     answer=$(curl -sS --max-time 5 "http://127.0.0.1:$PORT/api/health" 2>/dev/null || true)
     if [[ $answer == *'"ok":true'* && $answer == *"\"commit\":\"$commit\""* ]]; then
-      echo "Healthy: $answer"
-      return 0
+      page=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$PORT/" 2>/dev/null || true)
+      if [[ $page == 200 ]]; then
+        echo "Healthy: $answer, home page $page"
+        return 0
+      fi
+      answer="$answer, but the home page answered ${page:-nothing}"
     fi
     sleep 2
   done
@@ -104,14 +110,14 @@ deploy() {
   (cd "$release" && pnpm install --frozen-lockfile --reporter=silent)
 
   step "3/7 Linking settings"
-  ln -s "$ENV_FILE" "$release/.env.local"
+  ln -s "$ENV_FILE" "$release/$PORTAL/.env.local"
 
   step "4/7 Building"
-  if [[ -n $previous && -d $previous/.next/cache ]]; then
-    mkdir -p "$release/.next"
-    cp -a "$previous/.next/cache" "$release/.next/cache"
+  if [[ -n $previous && -d $previous/$PORTAL/.next/cache ]]; then
+    mkdir -p "$release/$PORTAL/.next"
+    cp -a "$previous/$PORTAL/.next/cache" "$release/$PORTAL/.next/cache"
   fi
-  (cd "$release" && pnpm --silent build)
+  (cd "$release/$PORTAL" && pnpm --silent build)
 
   step "5/7 Going live"
   DISCARD=""

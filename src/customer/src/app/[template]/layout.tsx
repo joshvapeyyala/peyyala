@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { currentTemplate, templateParams } from "@/customer/templates/current";
+import { currentTemplate, templateParams } from "@/frontend/templates/current";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://peyyala.com"),
@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export const generateStaticParams = templateParams;
 
-// Root layout of the customer portal; the admin portal has its own.
+// Root layout of the customer portal.
 // data-template scopes the template's CSS; its fonts come with it.
-// Visitors never see /clay or /clean: src/proxy.ts rewrites "/" here.
+// Visitors never see /clay or /clean: proxy.ts rewrites "/" here.
 export default async function CustomerLayout({ children }: LayoutProps<"/[template]">) {
   const { id, template } = await currentTemplate();
 

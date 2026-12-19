@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-// Any URL no route matches. With two root layouts (customer and admin) there's
-// no single layout to wrap a 404, so this page is a whole document itself.
+// Any URL no route matches. The root layout belongs to a template,
+// so there's none to wrap a 404: this page is a whole document itself.
 export const metadata: Metadata = {
   title: "Page not found · Joshva Peyyala",
 };
