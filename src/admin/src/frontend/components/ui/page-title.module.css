@@ -1,0 +1,12 @@
+.title {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.title p {
+  max-width: 600px;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.6;
+}

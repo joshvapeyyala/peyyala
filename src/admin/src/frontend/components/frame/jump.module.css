@@ -1,0 +1,147 @@
+.find {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 320px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--grid);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.find:hover {
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+}
+
+.find kbd,
+.input kbd {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--soft);
+  font: 600 11px/1.5 var(--sans);
+}
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: 12vh auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(10 20 20 / 35%);
+  backdrop-filter: blur(2px);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.input {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.input input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  /* Below 16px, iPhones zoom in on the page */
+  font: 500 16px var(--sans);
+}
+
+.input input::placeholder {
+  color: var(--muted);
+}
+
+.list {
+  overflow: auto;
+  padding: 6px;
+}
+
+.list p {
+  padding: 10px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--soft);
+  text-align: left;
+}
+
+.list b {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.list span {
+  overflow: hidden;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list button[aria-selected="true"] {
+  background: var(--brand-soft);
+}
+
+.list button[aria-selected="true"] :is(svg, b) {
+  color: var(--brand);
+}
+
+.none {
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .find {
+    justify-content: center;
+    width: 36px;
+    padding: 0;
+  }
+
+  .find :is(span, kbd) {
+    display: none;
+  }
+}

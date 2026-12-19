@@ -21,7 +21,7 @@ p {
 }
 
 h1 {
-  font: 500 32px/1.15 var(--serif);
+  font: 500 clamp(30px, 4vw, 44px) / 1.12 var(--serif);
   letter-spacing: -0.02em;
 }
 
