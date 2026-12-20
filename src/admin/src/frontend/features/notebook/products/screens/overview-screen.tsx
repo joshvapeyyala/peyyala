@@ -12,11 +12,11 @@ import { plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Checks } from "../components/checks";
 import { EditChecks, EditProduct, EditSay } from "../components/product-forms";
-import { productHref, stackHref, topicsHref, workflowsHref } from "../links";
+import { productHref, questionsHref, stackHref, topicsHref, workflowsHref } from "../links";
 import { AUDIENCE, STATUS, type Product } from "../product";
 import styles from "./overview-screen.module.css";
 
-type OverviewScreenProps = { product: Product; topics: Counts; workflows: Counts; stack: Counts; note: string; previous?: Product; next?: Product };
+type OverviewScreenProps = { product: Product; topics: Counts; workflows: Counts; stack: Counts; questions: Counts; note: string; previous?: Product; next?: Product };
 
 type Counts = { all: number; written: number; gaps: number };
 
@@ -49,10 +49,10 @@ function factsOf({ category, audience, address, url, later, tools }: Product) {
   return facts.filter(({ value }) => value);
 }
 
-export function OverviewScreen({ product, topics, workflows, stack, note, previous, next }: OverviewScreenProps) {
+export function OverviewScreen({ product, topics, workflows, stack, questions, note, previous, next }: OverviewScreenProps) {
   const { id, slug, name, emoji, status, oneLine, say, checks } = product;
   const facts = factsOf(product);
-  const parts = [partCard("Topics", topicsHref(slug), "written", topics), partCard("Workflows", workflowsHref(slug), "explained", workflows), partCard("Stack", stackHref(slug), "in use", stack)];
+  const parts = [partCard("Topics", topicsHref(slug), "written", topics), partCard("Workflows", workflowsHref(slug), "explained", workflows), partCard("Stack", stackHref(slug), "in use", stack), partCard("Questions", questionsHref(slug), "you can answer", questions)];
   return (
     <>
       <Trail steps={[{ name }]} />

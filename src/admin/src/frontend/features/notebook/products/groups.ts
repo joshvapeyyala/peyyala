@@ -1,11 +1,12 @@
 // The groups a product's guide is sorted into: Topics' categories, Workflows'
-// groups and Stack's groups. They work the same way; what differs is here.
+// groups, Stack's groups and who asks Questions. They work the same way; what differs is here.
 import type { Tone } from "../../../components/ui/pill";
 import type { CategoryCard } from "../components/category-cards";
 import { plural } from "../../../lib/format";
-import { categoryHref, serviceGroupHref, serviceHref, stackHref, topicHref, topicsHref, workflowGroupHref, workflowHref, workflowsHref } from "./links";
+import { askerHref, categoryHref, questionHref, questionsHref, serviceGroupHref, serviceHref, stackHref, topicHref, topicsHref, workflowGroupHref, workflowHref, workflowsHref } from "./links";
+import { RESULT } from "../learn/states";
 import { serviceLook, type Service } from "./stack";
-import { itemOf, type Named } from "./topics";
+import { itemOf, type Named, type QuestionLine } from "./topics";
 
 const TONES = { empty: "plain", gaps: "warn", written: "good" } as const;
 
@@ -52,7 +53,26 @@ export const GROUP_KINDS = {
     groupHref: serviceGroupHref,
     itemHref: serviceHref,
   },
+  askers: {
+    part: "Questions",
+    one: "group",
+    many: "groups",
+    item: "question",
+    items: "questions",
+    example: "e.g. Clinic owners",
+    hintExample: "e.g. People who'd pay for it",
+    first: "Customers",
+    done: "you can answer",
+    partHref: questionsHref,
+    groupHref: askerHref,
+    itemHref: questionHref,
+  },
 };
+
+function questionLook({ state, gaps, answer, topic }: QuestionLine) {
+  const { name, tone } = RESULT[state];
+  return { name, tone, text: gaps ? plural(gaps, "gap") : answer ? topic.name : "no answer", needsYou: Boolean(gaps || !answer) };
+}
 export type GroupKind = keyof typeof GROUP_KINDS;
 
 /** What a topic or workflow is called when it's done, or has nothing in it */
@@ -81,6 +101,7 @@ const LOOK_OF: Record<GroupKind, (item: Item) => Look> = {
   categories: (item) => guideLook("categories", item as Item & Stands),
   workflowGroups: (item) => guideLook("workflowGroups", item as Item & Stands),
   serviceGroups: (item) => serviceLook(item as unknown as Service),
+  askers: (item) => questionLook(item as QuestionLine),
 };
 export const lookOf = (kind: GroupKind, item: Item) => LOOK_OF[kind](item);
 

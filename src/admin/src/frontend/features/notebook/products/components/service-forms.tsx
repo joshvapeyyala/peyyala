@@ -36,7 +36,7 @@ const read = (form: FormData): Facts => ({
 });
 
 /** groups: where it can go. groupId: the one picked when it opens. */
-export function AddService({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string }) {
+export function AddService({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string; topics?: Named[] }) {
   const added = useAdded();
 
   async function add(form: FormData) {

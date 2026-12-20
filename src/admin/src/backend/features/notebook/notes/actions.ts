@@ -9,7 +9,7 @@ import { db } from "@/backend/lib/db";
 import { LONG } from "@/backend/lib/inputs";
 
 const noteInput = z.object({
-  key: z.string().regex(/^(focus|goal|work|learn|(todo|log|topic|product)\/[0-9a-f-]{36}|product\/[0-9a-f-]{36}\/(topic|workflow|service)\/[a-z0-9-]{1,80})$/, "There's no note with that name"),
+  key: z.string().regex(/^(focus|goal|work|learn|(todo|log|topic|product)\/[0-9a-f-]{36}|product\/[0-9a-f-]{36}\/(topic|workflow|service)\/[a-z0-9-]{1,80}|product\/[0-9a-f-]{36}\/question\/[a-z0-9-]{1,80}\/[a-z0-9-]{1,80})$/, "There's no note with that name"),
   body: z.string().trim().max(LONG, `Keep it under ${LONG} characters`),
 });
 

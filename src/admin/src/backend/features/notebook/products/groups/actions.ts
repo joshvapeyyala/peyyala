@@ -1,7 +1,7 @@
 "use server";
 
 // Saves for the groups a product's guide is sorted into: Topics' categories,
-// Workflows' groups and Stack's groups. list says which.
+// Workflows' groups, Stack's groups and who asks Questions. list says which.
 import { randomUUID } from "node:crypto";
 import { failure } from "@peyyala/api/response";
 import { z } from "zod";
@@ -15,6 +15,7 @@ const LISTS = {
   categories: { name: "Category", one: "category", items: (guide: FullGuide) => guide.topics.map(({ categoryId }) => categoryId) },
   workflowGroups: { name: "Group", one: "group", items: (guide: FullGuide) => guide.workflows.map(({ groupId }) => groupId) },
   serviceGroups: { name: "Group", one: "group", items: (guide: FullGuide) => guide.services.map(({ groupId }) => groupId) },
+  askers: { name: "Group", one: "group", items: (guide: FullGuide) => guide.topics.flatMap(({ questions }) => questions.map(({ asker }) => asker)) },
 };
 const list = z.enum(Object.keys(LISTS) as [keyof typeof LISTS]);
 

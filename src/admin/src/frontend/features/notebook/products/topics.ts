@@ -18,5 +18,7 @@ export type Look = keyof typeof LOOK;
 export type Section = { id: string; title: string; look: Look; text: string };
 export type Question = { id: string; asker: string | null; question: string; answer: string | null; knew: boolean | null; result: Result };
 export type Named = { id: string; name: string };
+/** A question as Questions lists it. id: its topic's, then its own, as topic/id. */
+export type QuestionLine = Named & { oneLine: string | null; state: Result; gaps: number; answer: string | null; asker: string | null; topic: Named };
 export type Topic = Named & Stands & { categoryId: string; oneLine: string | null; sections: Section[]; questions: Question[] };
 export type Category = Group<Topic>;

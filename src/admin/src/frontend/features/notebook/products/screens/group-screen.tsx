@@ -7,6 +7,7 @@ import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { EditGroup } from "../components/group-forms";
 import { AddTopic } from "../components/topic-forms";
+import { AddQuestionTo } from "../components/questions";
 import { AddService } from "../components/service-forms";
 import { AddWorkflow } from "../components/workflow-forms";
 import { GROUP_KINDS, lookOf, type Group, type GroupKind } from "../groups";
@@ -15,11 +16,11 @@ import type { Product } from "../product";
 import { itemOf, type Named } from "../topics";
 
 /** What adds an item to a group of each kind */
-const ADD = { categories: AddTopic, workflowGroups: AddWorkflow, serviceGroups: AddService };
+const ADD = { categories: AddTopic, workflowGroups: AddWorkflow, serviceGroups: AddService, askers: AddQuestionTo };
 
-type GroupScreenProps = { product: Product; kind: GroupKind; group: Group; choices: Named[]; previous?: Named; next?: Named };
+type GroupScreenProps = { product: Product; kind: GroupKind; group: Group; choices: Named[]; /** For a question: the topics it can go in */ topics: Named[]; previous?: Named; next?: Named };
 
-export function GroupScreen({ product, kind, group, choices, previous, next }: GroupScreenProps) {
+export function GroupScreen({ product, kind, group, choices, topics, previous, next }: GroupScreenProps) {
   const { slug } = product;
   const { part, items: itemsWord, done: doneWord, partHref, groupHref, itemHref } = GROUP_KINDS[kind];
   const { id, name, hint, items, done } = group;
@@ -29,7 +30,7 @@ export function GroupScreen({ product, kind, group, choices, previous, next }: G
   const action = (
     <>
       <EditGroup product={place} kind={kind} group={group} />
-      <Add product={place} groups={choices} groupId={id} />
+      <Add product={place} groups={choices} groupId={id} topics={topics} />
     </>
   );
   return (

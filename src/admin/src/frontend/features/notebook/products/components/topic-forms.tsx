@@ -24,7 +24,7 @@ const topicFields = ({ name, oneLine, categoryId }: TopicFacts, categories: Name
 const topicOf = (form: FormData): TopicFacts => ({ name: textOf(form, "name"), oneLine: textOf(form, "oneLine"), categoryId: textOf(form, "categoryId") });
 
 /** groups: its categories. groupId: the one picked when it opens. */
-export function AddTopic({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string }) {
+export function AddTopic({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string; topics?: Named[] }) {
   const added = useAdded();
 
   async function add(form: FormData) {

@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { failure, success } from "@peyyala/api/response";
 import { notes } from "@peyyala/db/peyyala/schema/index";
-import { eq } from "drizzle-orm";
+import { eq, like, or } from "drizzle-orm";
 import { z } from "zod";
 import { runAction } from "@/backend/lib/action";
 import { db } from "@/backend/lib/db";
@@ -42,7 +42,7 @@ export async function deleteProductTopic(input: z.input<typeof inProduct>) {
       for (const workflow of workflows) workflow.topics = workflow.topics.filter((topic) => topic !== id);
       return take(topics, id, "Topic");
     });
-    if (!deleted.hasError) await db().delete(notes).where(eq(notes.key, `product/${product}/topic/${id}`));
+    if (!deleted.hasError) await db().delete(notes).where(or(eq(notes.key, `product/${product}/topic/${id}`), like(notes.key, `product/${product}/question/${id}/%`)));
     return deleted;
   });
 }
@@ -77,25 +77,46 @@ const questionInput = z.object({
   product,
   topic,
   id: id.optional(),
-  asker: id.or(z.literal("").transform(() => null)).nullish(),
+  asker: id.optional(),
   question: z.string().trim().min(1, "Write the question").max(200, "Keep it under 200 characters").optional(),
   answer: textOrNothing(LONG).optional(),
+  /** Another topic to move it to */
+  moveTo: id.optional(),
 });
 
+/** Where your notes on a question are kept */
+const noteKey = (product: string, topic: string, id: string) => `product/${product}/question/${topic}/${id}`;
+
+/** Adds a question to a topic, or changes one. With moveTo, it goes to that topic, under a new id if
+ *  its own is taken there; the answer gives the id it has now. */
 export async function saveProductQuestion(input: z.input<typeof questionInput>) {
-  return runAction(questionInput, input, ({ product, topic, id, asker, question, answer }) =>
-    changeGuide(product, (guide) =>
+  return runAction(questionInput, input, async ({ product, topic, id, asker, question, answer, moveTo }) => {
+    const result = await changeGuide(product, (guide) =>
       inTopic(guide, topic, ({ questions }) => {
         if (!id && !question) return failure(400, "Write the question", { field: "question" });
-        if (asker && !guide.askers.some((other) => other.id === asker)) return failure(400, "Pick who asks it", { field: "asker" });
-        return put(questions, id, { asker, question, answer }, () => ({ id: randomUUID(), asker: null, question: question!, answer: null, knew: null, answeredOn: null }), "Question");
+        if ((!id || asker) && !guide.askers.some((other) => other.id === asker)) return failure(400, "Pick who asks it", { field: "asker" });
+        const target = moveTo && moveTo !== topic ? guide.topics.find((other) => other.id === moveTo) : undefined;
+        if (moveTo && moveTo !== topic && !target) return failure(400, "Pick a topic", { field: "moveTo" });
+        const saved = put(questions, id, { asker, question, answer }, () => ({ id: randomUUID(), asker: asker!, question: question!, answer: null, knew: null, answeredOn: null }), "Question");
+        if (saved.hasError || !target) return saved;
+        const [moved] = questions.splice(questions.findIndex((other) => other.id === saved.data.id), 1);
+        if (target.questions.some((other) => other.id === moved.id)) moved.id = randomUUID();
+        target.questions.push(moved);
+        return { ...saved, data: { id: moved.id } };
       }),
-    ),
-  );
+    );
+    // Your notes on it go with it
+    if (!result.hasError && id && moveTo && moveTo !== topic) await db().update(notes).set({ key: noteKey(product, moveTo, result.data.id) }).where(eq(notes.key, noteKey(product, topic, id)));
+    return result;
+  });
 }
 
 export async function deleteProductQuestion(input: z.input<typeof onTopic>) {
-  return runAction(onTopic, input, ({ product, topic, id }) => changeGuide(product, (guide) => inTopic(guide, topic, ({ questions }) => take(questions, id, "Question"))));
+  return runAction(onTopic, input, async ({ product, topic, id }) => {
+    const deleted = await changeGuide(product, (guide) => inTopic(guide, topic, ({ questions }) => take(questions, id, "Question")));
+    if (!deleted.hasError) await db().delete(notes).where(eq(notes.key, noteKey(product, topic, id)));
+    return deleted;
+  });
 }
 
 const answerInput = onTopic.extend({ knew: z.boolean() });

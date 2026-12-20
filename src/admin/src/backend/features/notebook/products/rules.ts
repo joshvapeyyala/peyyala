@@ -71,6 +71,8 @@ export function topicGaps({ sections, questions }: Pick<ProductTopic, "sections"
   return sum([...sections.map(({ text }) => (text ? gapsIn(text) : 1)), ...questions.map(({ answer }) => gapsIn(answer))]);
 }
 
+export const questionGaps = ({ answer }: { answer: string | null }) => gapsIn(answer);
+
 export function workflowGaps({ oneLine, start, end, steps, fails }: ProductWorkflow) {
   const texts = [oneLine, start, end, ...fails, ...steps.flatMap(({ does, how, fails }) => [does, how, ...fails])];
   return sum(texts.map(gapsIn));

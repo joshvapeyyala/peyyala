@@ -25,7 +25,7 @@ const nameFields = ({ name, oneLine, groupId }: Facts, groups: Named[]): Field[]
 const readNames = (form: FormData): Facts => ({ name: textOf(form, "name"), oneLine: textOf(form, "oneLine"), groupId: textOf(form, "groupId") });
 
 /** groups: where it can go. groupId: the one picked when it opens. */
-export function AddWorkflow({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string }) {
+export function AddWorkflow({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string; topics?: Named[] }) {
   const added = useAdded();
 
   async function add(form: FormData) {

@@ -9,7 +9,7 @@ import { today as dayToday } from "@/backend/lib/today";
 import { beside } from "../learn/data";
 import { resultOf } from "../learn/rules";
 import { getNote } from "../notes/data";
-import { fullGuide, serviceGaps, stateOf, topicGaps, workflowGaps } from "./rules";
+import { fullGuide, questionGaps, serviceGaps, stateOf, topicGaps, workflowGaps } from "./rules";
 
 type Group = { id: string; name: string; hint: string | null };
 type Stands = { state: string };
@@ -22,6 +22,21 @@ const sorted = <T extends Stands>(groups: Group[], items: T[], groupOf: (item: T
     const own = items.filter((item) => groupOf(item) === group.id);
     return { ...group, items: own, done: own.filter(isDone).length };
   });
+
+/** Every topic's questions, as one list. A question's id is its topic's, then its own. */
+const questionsOf = <T extends { id: string; name: string; questions: { id: string; asker: string | null; question: string; answer: string | null; knew: boolean | null; result: ReturnType<typeof resultOf> }[] }>(topics: T[]) =>
+  topics.flatMap((topic) =>
+    topic.questions.map((question) => ({
+      ...question,
+      id: `${topic.id}/${question.id}`,
+      ownId: question.id,
+      name: question.question,
+      oneLine: question.answer && question.answer.replace(/[[\]]/g, "").slice(0, 140),
+      state: question.result,
+      gaps: questionGaps(question),
+      topic: { id: topic.id, name: topic.name },
+    })),
+  );
 
 /** Every product once per request, however many parts of the page ask */
 const loadProducts = cache(async () => {
@@ -49,7 +64,7 @@ const loadProducts = cache(async () => {
       categories: sorted(categories, topicsNow, ({ categoryId }) => categoryId),
       workflowGroups: sorted(workflowGroups, workflowsNow, ({ groupId }) => groupId),
       serviceGroups: sorted(serviceGroups, servicesNow, ({ groupId }) => groupId, ({ state }) => state === "now"),
-      askers,
+      askers: sorted(askers, questionsOf(topicsNow), ({ asker }) => asker ?? "", ({ state }) => state === "knew"),
       actors,
     };
   });
@@ -57,13 +72,14 @@ const loadProducts = cache(async () => {
 });
 
 type Loaded = Awaited<ReturnType<typeof loadProducts>>["products"][number];
-type Part = "categories" | "workflowGroups" | "serviceGroups";
+type Part = "categories" | "workflowGroups" | "serviceGroups" | "askers";
 
 const loadAll = async () => (await loadProducts()).products;
 const findProduct = async (slug: string) => (await loadAll()).find(({ product }) => product.slug === slug);
 const topicsOf = (found: Loaded) => found.categories.flatMap(({ items }) => items);
 const workflowsOf = (found: Loaded) => found.workflowGroups.flatMap(({ items }) => items);
 const servicesOf = (found: Loaded) => found.serviceGroups.flatMap(({ items }) => items);
+const allQuestionsOf = (found: Loaded) => found.askers.flatMap(({ items }) => items);
 const namesOf = (list: { id: string; name: string }[]) => list.map(({ id, name }) => ({ id, name }));
 
 /** How far a part of the guide has got */
@@ -73,6 +89,16 @@ function countsOf(items: { state: string; gaps: number }[]) {
 const topicCounts = (found: Loaded) => {
   const topics = topicsOf(found);
   return { ...countsOf(topics), questions: topics.reduce((sum, { questions }) => sum + questions.length, 0) };
+};
+const questionCounts = (found: Loaded) => {
+  const questions = allQuestionsOf(found);
+  return {
+    all: questions.length,
+    groups: found.askers.filter(({ items }) => items.length).length,
+    answered: questions.filter(({ answer, gaps }) => answer && !gaps).length,
+    gaps: questions.reduce((sum, { gaps }) => sum + gaps, 0),
+    written: questions.filter(({ state }) => state === "knew").length,
+  };
 };
 const serviceCounts = (found: Loaded) => {
   const services = servicesOf(found);
@@ -95,7 +121,7 @@ export const getProducts = async () => (await loadAll()).map(({ product }) => pr
 export async function getProduct(slug: string) {
   const found = await findProduct(slug);
   const groups = (part: Part) => found![part].map(({ id, name, items }) => ({ id, name, count: items.length }));
-  return found && { product: found.product, categories: groups("categories"), workflowGroups: groups("workflowGroups"), serviceGroups: groups("serviceGroups") };
+  return found && { product: found.product, categories: groups("categories"), workflowGroups: groups("workflowGroups"), serviceGroups: groups("serviceGroups"), askers: groups("askers") };
 }
 
 export async function getProductOverview(slug: string) {
@@ -104,7 +130,7 @@ export async function getProductOverview(slug: string) {
   if (index < 0) return;
   const { product } = all[index];
   const { previous, next } = beside(all, index);
-  return { product, topics: topicCounts(all[index]), workflows: workflowCounts(all[index]), stack: serviceCounts(all[index]), note: await getNote(`product/${product.id}`), previous: previous?.product, next: next?.product };
+  return { product, topics: topicCounts(all[index]), workflows: workflowCounts(all[index]), stack: serviceCounts(all[index]), questions: questionCounts(all[index]), note: await getNote(`product/${product.id}`), previous: previous?.product, next: next?.product };
 }
 
 export async function getProductTopics(slug: string) {
@@ -123,7 +149,7 @@ export async function getProductGroup(slug: string, part: Part, id: string) {
   const groups = found?.[part] ?? [];
   const index = groups.findIndex((group) => group.id === id);
   if (!found || index < 0) return;
-  return { product: found.product, group: groups[index], choices: namesOf(groups), ...beside(namesOf(groups), index) };
+  return { product: found.product, group: groups[index], choices: namesOf(groups), topics: namesOf(topicsOf(found)), ...beside(namesOf(groups), index) };
 }
 
 export async function getProductTopic(slug: string, id: string) {
@@ -141,6 +167,32 @@ export async function getProductTopic(slug: string, id: string) {
     note: await getNote(`product/${product.id}/topic/${id}`),
     choices: { categories: namesOf(categories), askers: namesOf(askers) },
     ...beside(namesOf(topics), index),
+  };
+}
+
+export async function getProductQuestions(slug: string) {
+  const found = await findProduct(slug);
+  return found && { product: found.product, groups: found.askers, counts: questionCounts(found), topics: namesOf(topicsOf(found)) };
+}
+
+export async function getProductQuestion(slug: string, topicId: string, id: string) {
+  const found = await findProduct(slug);
+  if (!found) return;
+  const questions = allQuestionsOf(found);
+  const index = questions.findIndex((question) => question.id === `${topicId}/${id}`);
+  if (index < 0) return;
+  const { product, askers } = found;
+  const question = questions[index];
+  const askerName = (asker: string | null) => askers.find((group) => group.id === asker)?.name ?? "Anyone";
+  return {
+    product,
+    question,
+    asker: { id: question.asker ?? "", name: askerName(question.asker) },
+    /** The other questions on its topic */
+    same: questions.filter((other) => other.topic.id === topicId && other !== question).map(({ id, name, asker }) => ({ id, name, asker: askerName(asker) })),
+    note: await getNote(`product/${product.id}/question/${topicId}/${id}`),
+    choices: { askers: namesOf(askers), topics: namesOf(topicsOf(found)) },
+    ...beside(namesOf(questions), index),
   };
 }
 
