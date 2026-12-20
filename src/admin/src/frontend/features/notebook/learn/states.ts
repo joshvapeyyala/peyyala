@@ -8,6 +8,9 @@ export const RESULT = {
   new: { name: "Not tried", tone: "plain" },
 } satisfies Record<string, { name: string; tone: Tone }>;
 export type Result = keyof typeof RESULT;
+/** In the order they're shown */
+export const RESULTS: Result[] = ["knew", "miss", "due", "new"];
+export type ResultCounts = { all: number } & Record<Result, number>;
 
 export const TOPIC_STATE = {
   done: { name: "You can answer them all", tone: "good" },

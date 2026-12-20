@@ -11,14 +11,14 @@ import { beside, countUp, loadLearn } from "./data";
 import { cardsFor, isRound, resultOf, ROUND_IDS } from "./rules";
 
 /** Every card there is, once per request */
-const loadCards = cache(async () => {
+export const loadCards = cache(async () => {
   await requireAdmin();
   const [{ categories }, entries] = await Promise.all([loadLearn(), db().select().from(logEntries).where(isNotNull(logEntries.why)).orderBy(desc(logEntries.day))]);
   const today = dayToday();
 
   const questions = categories.flatMap((category) =>
     category.topics.flatMap((topic) =>
-      topic.questions.map(({ id, question, answer, result }) => ({ kind: "question" as const, id, question, answer, result, categoryId: category.id, from: { id: topic.id, name: topic.name } })),
+      topic.questions.map(({ id, question, answer, result, answeredOn }) => ({ kind: "question" as const, id, question, answer, result, answeredOn, categoryId: category.id, from: { id: topic.id, name: topic.name } })),
     ),
   );
   const decisions = entries.map((entry) => ({
@@ -27,6 +27,7 @@ const loadCards = cache(async () => {
     question: `“${entry.title}”. Why did you do it that way?`,
     answer: [entry.why, entry.instead && `What else we looked at: ${entry.instead}`].filter(Boolean).join("\n\n"),
     result: resultOf(entry, today),
+    answeredOn: entry.answeredOn,
     categoryId: undefined,
     from: { id: entry.id, name: entry.title },
   }));
@@ -35,7 +36,7 @@ const loadCards = cache(async () => {
 
 type Card = Awaited<ReturnType<typeof loadCards>>["all"][number];
 
-const countsOf = (cards: Card[]) => countUp(cards.map(({ result }) => result));
+export const countsOf = (cards: Card[]) => countUp(cards.map(({ result }) => result));
 const roundsOf = (cards: Card[]) => ROUND_IDS.map((id) => ({ id, count: cardsFor(id, cards).length }));
 
 export async function getPractice() {

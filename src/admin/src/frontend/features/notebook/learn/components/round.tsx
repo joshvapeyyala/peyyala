@@ -12,13 +12,12 @@ import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty } from "../../../../components/ui/section";
 import { useSave } from "../../../../components/ui/use-save";
 import { Words } from "../../../../components/ui/words";
-import { entryHref } from "../../work/links";
-import { topicHref } from "../links";
+import { sourceHref, sourceName, topicHref, type Source } from "../links";
 import { RESULT, type Result } from "../states";
 import { ResultBar } from "./result-bar";
 import styles from "./round.module.css";
 
-export type Card = { kind: "question" | "entry"; id: string; question: string; answer: string | null; result: Result; /** Its topic, or the log entry itself */ from: { id: string; name: string } };
+export type Card = Source & { id: string; question: string; answer: string | null; result: Result };
 
 /** How a card went in this round */
 const WENT = {
@@ -28,11 +27,7 @@ const WENT = {
 } satisfies Record<string, { name: string; tone: Tone }>;
 type Went = keyof typeof WENT;
 
-const FROM = {
-  question: { href: topicHref, read: "Read the topic" },
-  entry: { href: entryHref, read: "Read the log entry" },
-};
-const hrefOf = ({ kind, from }: Card) => FROM[kind].href(from.id);
+const READ = { question: "Read the topic", entry: "Read the log entry" };
 
 /** For what just appeared, so the keyboard and screen readers follow along */
 const focusOn = (element: HTMLElement | null) => element?.focus({ preventScroll: true });
@@ -126,7 +121,7 @@ function CardToAnswer({ card, answer }: { card: Card; answer: (how: Went) => voi
       <div className={styles.card} ref={bringIn}>
         <div className={styles.from}>
           {/* Its topic only: a log entry's page has the answer on it, and the question names it */}
-          <span>{card.kind === "question" ? card.from.name : "Your decision"}</span>
+          <span>{sourceName(card)}</span>
           <Pill tone={RESULT[card.result].tone}>{RESULT[card.result].name}</Pill>
         </div>
         <h2 ref={focusOn} tabIndex={-1}>
@@ -148,7 +143,7 @@ function CardToAnswer({ card, answer }: { card: Card; answer: (how: Went) => voi
             </div>
             <div className={styles.buttons} ref={bringIn}>
               <span>Did you know it?</span>
-              <Link href={hrefOf(card)}>{FROM[card.kind].read} ›</Link>
+              <Link href={sourceHref(card)}>{READ[card.kind]} ›</Link>
               <Button look="main" onClick={() => answer("knew")}>
                 Knew it <kbd>1</kbd>
               </Button>
@@ -225,7 +220,7 @@ function Summary({ cards, went, back, again }: { cards: Card[]; went: Went[]; ba
       </div>
       <Rows>
         {cards.map((card, i) => (
-          <Row key={card.id} title={card.question} note={card.kind === "question" ? card.from.name : "Your decision"} href={hrefOf(card)}>
+          <Row key={card.id} title={card.question} note={sourceName(card)} href={sourceHref(card)}>
             <Pill tone={WENT[went[i]].tone}>{WENT[went[i]].name}</Pill>
           </Row>
         ))}

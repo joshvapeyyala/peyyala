@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
+import { SideBySide } from "../../../../components/ui/side-by-side";
+import { SummaryCards, type SummaryCard } from "../../../../components/ui/summary-cards";
 import { formatDay, plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import type { Choices } from "../choices";
@@ -10,7 +12,6 @@ import { AddEntry } from "../components/entry-forms";
 import { EntryRows, type EntryLine } from "../components/entry-rows";
 import { TodoRows, type TodoLine } from "../components/todo-rows";
 import { entryHref, LOG_PAGE, statusHref, TODO_PAGE, todoCode, todoHref } from "../links";
-import styles from "./overview-screen.module.css";
 
 const COMING = { due: "due", back: "back from snooze", start: "can start" };
 
@@ -31,8 +32,7 @@ type Overview = {
   log: EntryLine[];
 };
 
-/** needsYou: shown in amber, instead of the green line */
-function cardsOf(work: Overview) {
+function cardsOf(work: Overview): SummaryCard[] {
   const newest = work.log[0];
   return [
     { name: "To do", href: TODO_PAGE, count: work.canStart, of: "you can start", needsYou: work.urgent > 0 && `${work.urgent} urgent`, fine: "Nothing urgent" },
@@ -48,19 +48,9 @@ export function OverviewScreen({ work }: { work: Overview }) {
       <PageTitle title="Work">
         <Note name="focus" label="Your focus" body={work.focus} example="Write what you're focused on right now" plain />
       </PageTitle>
-      <div className={styles.cards}>
-        {cardsOf(work).map(({ name, href, count, of, needsYou, fine }) => (
-          <Link key={name} href={href}>
-            <h2>{name}</h2>
-            <p>
-              <b>{count}</b> {of}
-            </p>
-            <small className={needsYou ? styles.needsYou : undefined}>{needsYou || fine}</small>
-          </Link>
-        ))}
-      </div>
+      <SummaryCards cards={cardsOf(work)} />
 
-      <div className={styles.two}>
+      <SideBySide>
         <Section title="Up next" aside={<Link href={TODO_PAGE}>See all ›</Link>}>
           {work.upNext.length ? <TodoRows todos={work.upNext} numbered /> : <Empty>Nothing to do. Nice.</Empty>}
         </Section>
@@ -75,7 +65,7 @@ export function OverviewScreen({ work }: { work: Overview }) {
             <Empty>Nothing with a date.</Empty>
           )}
         </Section>
-      </div>
+      </SideBySide>
 
       <Section title="Done lately">
         {work.done.length ? (
