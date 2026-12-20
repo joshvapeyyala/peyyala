@@ -9,6 +9,8 @@ export type NavSection = {
   name: string;
   about: string;
   icon: IconName;
+  /** Shown instead of the icon */
+  emoji?: string;
   pages: NavPage[];
   /** What its card lists */
   inside: string[];

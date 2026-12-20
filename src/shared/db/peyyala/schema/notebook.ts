@@ -1,5 +1,5 @@
 // The Notebook, so far: Learn's categories, topics and questions, Work's to-dos
-// and log, and notes. Days are dates with no time, in your time zone.
+// and log, products, and notes. Days are dates with no time, in your time zone.
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { createdAt, updatedAt } from "../columns";
 
@@ -121,6 +121,38 @@ export const logEntries = pgTable(
   },
   (table) => [index().on(table.day), index().on(table.categoryId), index().on(table.todoId)],
 );
+
+export const productStatusEnum = pgEnum("product_status", ["live", "built", "building", "idea"]);
+
+/** Everything written about a product, kept in its row. A part nobody has written is left out. */
+export type ProductGuide = {
+  category?: string | null;
+  audience?: "businesses" | "people" | null;
+  /** Where people find it, as you'd say it: caredeck.in */
+  address?: string | null;
+  url?: string | null;
+  /** A move that's planned */
+  later?: string | null;
+  tools?: string[];
+  /** How you'd describe it out loud */
+  say?: string | null;
+  /** Facts to check before you say them */
+  checks?: string[];
+};
+
+export const products = pgTable("products", {
+  id: uuid().primaryKey().defaultRandom(),
+  /** In its address: /notebook/products/caredeck. Stays the same when it's renamed. */
+  slug: text().notNull().unique(),
+  position: integer().notNull(),
+  name: text().notNull(),
+  emoji: text().notNull(),
+  status: productStatusEnum().notNull().default("building"),
+  oneLine: text(),
+  guide: jsonb().$type<ProductGuide>().notNull().default({}),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
 
 /** My notes on any page. The key is the page (todo/<id>), or "focus". */
 export const notes = pgTable("notes", {

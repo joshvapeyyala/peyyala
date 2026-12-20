@@ -1,0 +1,91 @@
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px 26px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.head {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 10px;
+}
+
+.head > [aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+  font-size: 30px;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.card dt {
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.card dd a {
+  color: var(--brand);
+}
+
+.card dd a:hover {
+  text-decoration: underline;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tools i {
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.parts {
+  margin: 30px 0;
+}
+
+.say {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--brand);
+  border-radius: 0 12px 12px 0;
+  background: var(--brand-soft);
+}
+
+@media (max-width: 700px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .head {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+  }
+}

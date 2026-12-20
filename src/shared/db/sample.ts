@@ -2,11 +2,13 @@
 // laptop. Never run by the deploy. A section with anything in it is left alone.
 //   pnpm db:sample learn    Learn's categories, topics and questions
 //   pnpm db:sample work     Work's to-dos and log, which point at Learn's topics
+//   pnpm db:sample products What's known about each product
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import * as learn from "./peyyala/sample/learn";
+import { products as sampleProducts } from "./peyyala/sample/products";
 import * as work from "./peyyala/sample/work";
-import { learnCategories, learnQuestions, learnTopics, logEntries, notes, todos } from "./peyyala/schema";
+import { learnCategories, learnQuestions, learnTopics, logEntries, notes, products, todos } from "./peyyala/schema";
 import { runDbScript } from "./script";
 
 type Db = Parameters<Parameters<typeof runDbScript>[1]>[0]["db"];
@@ -63,7 +65,13 @@ async function fillWork(db: Db) {
   return `${work.todos.length} to-dos and ${work.logEntries.length} log entries`;
 }
 
-const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork };
+async function fillProducts(db: Db) {
+  if (await db.$count(products)) return;
+  await db.insert(products).values(sampleProducts.map((row, i) => ({ ...row, position: i + 1 })));
+  return `${sampleProducts.length} products`;
+}
+
+const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork, products: fillProducts };
 
 runDbScript("Nothing was added", async ({ db }) => {
   const section = process.argv[2];

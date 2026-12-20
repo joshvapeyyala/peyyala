@@ -10,9 +10,9 @@ import { Icon } from "../ui/icon";
 import { findPlace, sectionHref, type NavGroup, type NavSection } from "./nav";
 import styles from "./side-list.module.css";
 
-type SideListProps = { base: string; sections: NavSection[]; /** By the address of the page they're under */ groups?: Record<string, NavGroup[]>; children: ReactNode };
+type SideListProps = { base: string; sections: NavSection[]; /** By the address of the page they're under */ groups?: Record<string, NavGroup[]>; /** What it's a list for, and where its name goes: all of them */ kind?: { name: string; all: string }; children: ReactNode };
 
-export function WithSideList({ base, sections, groups = {}, children }: SideListProps) {
+export function WithSideList({ base, sections, groups = {}, kind = { name: "Section", all: "All sections" }, children }: SideListProps) {
   const pathname = usePathname();
   const { section, page, exact } = findPlace(base, sections, pathname);
   const [folded, setFolded] = useState<string[]>([]);
@@ -26,11 +26,9 @@ export function WithSideList({ base, sections, groups = {}, children }: SideList
           <Icon name="menu" size={20} />
         </span>
         <div className={styles.inside}>
-          <Link href={base} className={styles.section} title="All sections">
-            <span>
-              <Icon name={section.icon} size={18} />
-            </span>
-            <small>Section</small>
+          <Link href={base} className={styles.section} title={kind.all}>
+            <span aria-hidden="true">{section.emoji ?? <Icon name={section.icon} size={18} />}</span>
+            <small>{kind.name}</small>
             <b>{section.name}</b>
           </Link>
           {section.pages.map((item) => {
