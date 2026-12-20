@@ -15,7 +15,7 @@ async function find({ params }: Props) {
   const { plan, page } = await params;
   const found = await getPlan(plan);
   const place = findPlanPage(page);
-  return found && place && { plan: found, page: place };
+  return found && place && { plan: found.plan, page: place };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

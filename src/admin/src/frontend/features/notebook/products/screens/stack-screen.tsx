@@ -7,7 +7,7 @@ import { plural } from "../../../../lib/format";
 import { CategoryCards } from "../../components/category-cards";
 import { AddGroup } from "../components/group-forms";
 import { AddService } from "../components/service-forms";
-import { toCards, type Group } from "../groups";
+import { GROUP_KINDS, toCards, type Group } from "../groups";
 import { productHref } from "../links";
 import type { Product } from "../product";
 
@@ -37,7 +37,7 @@ export function StackScreen({ product, groups, counts }: StackScreenProps) {
       </PageTitle>
       <Counts counts={numbers} />
       <Section title="Groups" aside={groups.length ? plural(groups.length, "group") : undefined}>
-        {groups.length ? <CategoryCards categories={toCards("serviceGroups", place, groups)} done="in use" /> : <Empty>Nothing yet. Add the first group, like Email.</Empty>}
+        {groups.length ? <CategoryCards categories={toCards("serviceGroups", place, groups)} done="in use" items={GROUP_KINDS.serviceGroups.items} /> : <Empty>Nothing yet. Add the first group, like Email.</Empty>}
       </Section>
     </>
   );

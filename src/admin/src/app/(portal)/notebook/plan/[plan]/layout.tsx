@@ -2,14 +2,14 @@
 import { notFound } from "next/navigation";
 import { getPlan } from "@/backend/features/notebook/plans/data";
 import { WithSideList } from "@/frontend/components/frame/side-list";
-import { planSection, PLANS_PAGE } from "@/frontend/features/notebook/plan/links";
+import { planGroups, planSection, PLANS_PAGE } from "@/frontend/features/notebook/plan/links";
 
 export const instant = false;
 
 export default async function PlanLayout({ params, children }: LayoutProps<"/notebook/plan/[plan]">) {
-  const plan = (await getPlan((await params).plan)) ?? notFound();
+  const { plan, ...groups } = (await getPlan((await params).plan)) ?? notFound();
   return (
-    <WithSideList base={PLANS_PAGE} sections={[planSection(plan)]} kind={{ name: "Plan", all: "All plans" }}>
+    <WithSideList base={PLANS_PAGE} sections={[planSection(plan)]} groups={planGroups(plan.slug, groups)} kind={{ name: "Plan", all: "All plans" }}>
       {children}
     </WithSideList>
   );

@@ -8,7 +8,7 @@ import { CategoryCards } from "../../components/category-cards";
 import { AddGroup } from "../components/group-forms";
 import { AddQuestionTo } from "../components/questions";
 import { QuestionSearch } from "../components/question-search";
-import { toCards, type Group } from "../groups";
+import { GROUP_KINDS, toCards, type Group } from "../groups";
 import { productHref } from "../links";
 import type { Product } from "../product";
 import type { Named, QuestionLine } from "../topics";
@@ -46,7 +46,7 @@ export function QuestionsScreen({ product, groups, counts, topics }: QuestionsSc
       <Counts counts={numbers} />
       <QuestionSearch slug={slug} questions={lines}>
         <Section title="Who asks" aside={groups.length ? plural(groups.length, "group") : undefined}>
-          {groups.length ? <CategoryCards categories={toCards("askers", place, groups)} done="you can answer" /> : <Empty>Nothing yet. Add the first group, like Customers.</Empty>}
+          {groups.length ? <CategoryCards categories={toCards("askers", place, groups)} done="you can answer" items={GROUP_KINDS.askers.items} /> : <Empty>Nothing yet. Add the first group, like Customers.</Empty>}
         </Section>
       </QuestionSearch>
       {!topics.length && <Empty>Every question belongs to a topic. Add a topic first, in Topics.</Empty>}

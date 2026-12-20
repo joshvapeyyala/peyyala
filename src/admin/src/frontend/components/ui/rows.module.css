@@ -60,6 +60,11 @@
   font-weight: 500;
 }
 
+/* A row with no page of its own */
+.text b {
+  font-weight: 500;
+}
+
 /* The whole row opens it; links at the end stay on top */
 .text a::after {
   content: "";

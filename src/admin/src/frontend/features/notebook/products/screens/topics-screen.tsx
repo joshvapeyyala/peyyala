@@ -7,7 +7,7 @@ import { plural } from "../../../../lib/format";
 import { CategoryCards } from "../../components/category-cards";
 import { AddGroup } from "../components/group-forms";
 import { AddTopic } from "../components/topic-forms";
-import { toCards } from "../groups";
+import { GROUP_KINDS, toCards } from "../groups";
 import { productHref } from "../links";
 import type { Product } from "../product";
 import type { Category } from "../topics";
@@ -38,7 +38,7 @@ export function TopicsScreen({ product, categories, counts }: TopicsScreenProps)
       </PageTitle>
       <Counts counts={numbers} />
       <Section title="Categories" aside={categories.length ? plural(categories.length, "category", "categories") : undefined}>
-        {categories.length ? <CategoryCards categories={toCards("categories", place, categories)} done="written" /> : <Empty>Nothing yet. Add the first category, like Basics.</Empty>}
+        {categories.length ? <CategoryCards categories={toCards("categories", place, categories)} done="written" items={GROUP_KINDS.categories.items} /> : <Empty>Nothing yet. Add the first category, like Basics.</Empty>}
       </Section>
     </>
   );

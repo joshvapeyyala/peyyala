@@ -203,6 +203,23 @@ export const products = pgTable("products", {
   updatedAt: updatedAt(),
 });
 
+/** A part of what a plan builds, like a screen: its features are sorted into these */
+export type PlanArea = { id: string; name: string };
+/** Who can do something */
+export type PlanWho = "public" | "member" | "admin" | "you" | "service";
+/** Something someone can do with what the plan builds, in one line */
+export type PlanFeature = {
+  id: string;
+  areaId: string;
+  /** Starts with a verb: Add a to-do */
+  name: string;
+  who: PlanWho;
+  live: boolean;
+  /** The plan's APIs that build it */
+  apis: string[];
+  note: string | null;
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -215,6 +232,9 @@ export type PlanContent = {
   about?: string | null;
   /** Not doing, for now: so nobody builds it by mistake */
   not?: string | null;
+  /** In order */
+  areas?: PlanArea[];
+  features?: PlanFeature[];
 };
 
 /** One thing you're about to build, and everything written down about it */

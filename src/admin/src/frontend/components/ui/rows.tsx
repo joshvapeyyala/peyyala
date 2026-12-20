@@ -8,15 +8,15 @@ export function Rows({ children }: { children: ReactNode }) {
   return <ul className={styles.rows}>{children}</ul>;
 }
 
-type RowProps = { code?: string; title: string; href: string; note?: string | null; number?: number; /** Its id, so it can be hidden while a delete waits for Undo */ item?: string; children?: ReactNode };
+type RowProps = { code?: string; title: string; /** Left out when it has no page */ href?: string; /** To link to it on the page */ anchor?: string; note?: string | null; number?: number; /** Its id, so it can be hidden while a delete waits for Undo */ item?: string; children?: ReactNode };
 
-export function Row({ code, title, href, note, number, item, children }: RowProps) {
+export function Row({ code, title, href, anchor, note, number, item, children }: RowProps) {
   return (
-    <li className={styles.row} data-item={item}>
+    <li className={styles.row} data-item={item} id={anchor}>
       {number && <b className={styles.number}>{number}</b>}
       {code && <span className={styles.code}>{code}</span>}
       <div className={styles.text}>
-        <Link href={href}>{title}</Link>
+        {href ? <Link href={href}>{title}</Link> : <b>{title}</b>}
         {note && <p>{note}</p>}
       </div>
       {children && <div className={styles.end}>{children}</div>}

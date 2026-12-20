@@ -8,8 +8,8 @@ import { StateDot } from "./state-dot";
 type Topic = { id: string; name: string; href: string; state: { name: string; tone: Tone }; /** At the end of its line */ text: string; /** Shown in amber */ needsYou: boolean };
 export type CategoryCard = { id: string; name: string; hint: string | null; href: string; done: number; topics: Topic[] };
 
-/** done: what being done is called, e.g. "written" */
-export function CategoryCards({ categories, done: doneWord }: { categories: CategoryCard[]; done: string }) {
+/** done: what being done is called, e.g. "written". items: what's in them, e.g. "workflows". max: how many each shows; the rest are on its page. */
+export function CategoryCards({ categories, done: doneWord, items = "topics", max = Infinity }: { categories: CategoryCard[]; done: string; items?: string; max?: number }) {
   return (
     <ul className={styles.cards}>
       {categories.map(({ id, name, hint, href, done, topics }) => (
@@ -25,10 +25,10 @@ export function CategoryCards({ categories, done: doneWord }: { categories: Cate
             )}
           </header>
           {hint && <p>{hint}</p>}
-          <progress value={done} max={topics.length || 1} aria-label={`Topics ${doneWord} in ${name}`} />
+          <progress value={done} max={topics.length || 1} aria-label={`${items[0].toUpperCase()}${items.slice(1)} ${doneWord} in ${name}`} />
           {topics.length ? (
             <ul>
-              {topics.map((topic) => (
+              {topics.slice(0, max).map((topic) => (
                 <li key={topic.id} data-item={topic.id}>
                   <Link href={topic.href}>
                     <StateDot state={topic.state} />
@@ -37,9 +37,14 @@ export function CategoryCards({ categories, done: doneWord }: { categories: Cate
                   </Link>
                 </li>
               ))}
+              {topics.length > max && (
+                <li className={styles.more}>
+                  <Link href={href}>And {topics.length - max} more</Link>
+                </li>
+              )}
             </ul>
           ) : (
-            <Empty>No topics yet.</Empty>
+            <Empty>No {items} yet.</Empty>
           )}
         </li>
       ))}

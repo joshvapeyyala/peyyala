@@ -8,7 +8,7 @@ export const instant = false;
 type Props = PageProps<"/notebook/plan/[plan]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await getPlan((await params).plan))?.name ?? "Not found" };
+  return { title: (await getPlan((await params).plan))?.plan.name ?? "Not found" };
 }
 
 export default async function PlanPage({ params }: Props) {

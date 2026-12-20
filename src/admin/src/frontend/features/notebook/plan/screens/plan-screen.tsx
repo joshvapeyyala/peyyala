@@ -4,11 +4,12 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
+import { SummaryCards } from "../../../../components/ui/summary-cards";
 import { Words } from "../../../../components/ui/words";
 // The same card as a product's Overview
 import styles from "../../products/screens/overview-screen.module.css";
 import { EditPlan } from "../components/plan-forms";
-import { planHref } from "../links";
+import { featuresHref, planHref } from "../links";
 import { linkOf, statusOf, type Plan } from "../plan";
 
 const beside = (plan?: Plan) => plan && { name: plan.name, href: planHref(plan.slug) };
@@ -22,9 +23,13 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-export function PlanScreen({ plan, previous, next }: { plan: Plan; previous?: Plan; next?: Plan }) {
-  const { name, emoji, live, about, not } = plan;
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; previous?: Plan; next?: Plan };
+
+export function PlanScreen({ plan, features, previous, next }: PlanScreenProps) {
+  const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
+  /** How far each page has got. More come as they're built. */
+  const parts = [{ name: "Features", href: featuresHref(slug), count: features.live, of: `of ${features.all} live`, needsYou: false as const, fine: features.all ? `in ${features.areas} areas` : "None yet" }];
   return (
     <>
       <Trail steps={[{ name }]} />
@@ -58,6 +63,10 @@ export function PlanScreen({ plan, previous, next }: { plan: Plan; previous?: Pl
           })}
         </dl>
       </div>
+
+      <Section title="Part by part">
+        <SummaryCards cards={parts} />
+      </Section>
 
       <Section title="Not doing, for now" aside="so nobody builds it by mistake">
         {not ? <Words>{not}</Words> : <Empty>Nothing ruled out yet.</Empty>}

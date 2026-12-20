@@ -104,3 +104,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The ones it doesn't show */
+.card li.more a {
+  color: var(--muted);
+  font-size: 13px;
+}

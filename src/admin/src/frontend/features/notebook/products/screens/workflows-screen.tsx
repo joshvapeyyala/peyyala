@@ -7,7 +7,7 @@ import { plural } from "../../../../lib/format";
 import { CategoryCards } from "../../components/category-cards";
 import { AddGroup } from "../components/group-forms";
 import { AddWorkflow } from "../components/workflow-forms";
-import { toCards, type Group } from "../groups";
+import { GROUP_KINDS, toCards, type Group } from "../groups";
 import { productHref } from "../links";
 import type { Product } from "../product";
 
@@ -36,7 +36,7 @@ export function WorkflowsScreen({ product, groups, counts }: WorkflowsScreenProp
       </PageTitle>
       <Counts counts={numbers} />
       <Section title="Groups" aside={groups.length ? plural(groups.length, "group") : undefined}>
-        {groups.length ? <CategoryCards categories={toCards("workflowGroups", place, groups)} done="explained" /> : <Empty>Nothing yet. Add the first group, like Accounts.</Empty>}
+        {groups.length ? <CategoryCards categories={toCards("workflowGroups", place, groups)} done="explained" items={GROUP_KINDS.workflowGroups.items} /> : <Empty>Nothing yet. Add the first group, like Accounts.</Empty>}
       </Section>
     </>
   );
