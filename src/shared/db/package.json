@@ -10,6 +10,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "tsx migrate.ts",
     "seed": "tsx seed.ts",
+    "sample": "tsx sample.ts",
     "studio": "drizzle-kit studio"
   },
   "dependencies": {

@@ -1,0 +1,103 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.steps li + li {
+  border-top: 1px dashed var(--line);
+}
+
+.steps label {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+/* Still there for the keyboard and screen readers; the number is what you see */
+.steps input {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.steps i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.steps label:hover i {
+  border-color: var(--brand);
+}
+
+.steps input:focus-visible + i {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.steps span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.done i {
+  border-color: var(--brand-fill);
+  background: var(--brand-fill);
+  color: #fff;
+}
+
+.done span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.move {
+  display: flex;
+  gap: 3px;
+}
+
+.move button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--soft);
+}
+
+.move button:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.move button:disabled {
+  opacity: 0.35;
+}

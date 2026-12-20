@@ -18,3 +18,4 @@ export const URGENCY = {
   soon: { name: "Soon", tone: "warn" },
   whenever: { name: "When you can", tone: "plain" },
 } satisfies Record<string, { name: string; tone: Tone }>;
+export type Urgency = keyof typeof URGENCY;

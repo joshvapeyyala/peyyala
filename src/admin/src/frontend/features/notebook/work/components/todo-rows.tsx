@@ -2,22 +2,24 @@
 import { Pill } from "../../../../components/ui/pill";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { formatDay, plural } from "../../../../lib/format";
+import { MoveButtons, YourOrder } from "./todo-actions";
 import { todoCode, todoHref } from "../links";
 import { URGENCY, type Status } from "../statuses";
 
 export type TodoLine = {
+  id: string;
   no: number;
   title: string;
-  note?: string;
+  note?: string | null;
   urgency: keyof typeof URGENCY;
   status: Status;
   /** Why it's waiting */
-  startsOn?: string;
-  needsFirst?: string;
-  dueOn?: string;
+  startsOn?: string | null;
+  needsFirst?: string | null;
+  dueOn?: string | null;
   dueInDays?: number;
-  snoozedUntil?: string;
-  doneOn?: string;
+  snoozedUntil?: string | null;
+  doneOn?: string | null;
 };
 
 /** Why it can't start yet */
@@ -36,15 +38,17 @@ function stands(todo: TodoLine) {
   return waitingFor(todo) || dueText(todo) || (todo.status === "progress" && "in progress");
 }
 
-export function TodoRows({ todos, numbered }: { todos: TodoLine[]; /** For a list in your order */ numbered?: boolean }) {
-  return (
+export function TodoRows({ todos, numbered, movable }: { todos: TodoLine[]; /** For a list in your order */ numbered?: boolean; /** Only for the whole order */ movable?: boolean }) {
+  const rows = (
     <Rows>
       {todos.map((todo, i) => (
-        <Row key={todo.no} code={todoCode(todo.no)} title={todo.title} note={todo.note} href={todoHref(todo.no)} number={numbered ? i + 1 : undefined}>
+        <Row key={todo.no} item={todo.id} code={todoCode(todo.no)} title={todo.title} note={todo.note} href={todoHref(todo.no)} number={numbered ? i + 1 : undefined}>
           {todo.status !== "done" && <Pill tone={URGENCY[todo.urgency].tone}>{URGENCY[todo.urgency].name}</Pill>}
           {stands(todo)}
+          {movable && <MoveButtons id={todo.id} title={todo.title} />}
         </Row>
       ))}
     </Rows>
   );
+  return movable ? <YourOrder ids={todos.map(({ id }) => id)}>{rows}</YourOrder> : rows;
 }

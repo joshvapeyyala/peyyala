@@ -6,7 +6,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "./backend/lib/env";
 
 export function proxy(request: NextRequest) {
-  if (getSessionCookie(request)) return NextResponse.next();
+  // A save answers "Please sign in" itself, so a form keeps what you wrote
+  const isSave = request.method === "POST" && request.headers.has("next-action");
+  if (isSave || getSessionCookie(request)) return NextResponse.next();
   // Not request.url: behind Caddy that can say localhost
   return NextResponse.redirect(new URL("/login", env.authUrl()));
 }

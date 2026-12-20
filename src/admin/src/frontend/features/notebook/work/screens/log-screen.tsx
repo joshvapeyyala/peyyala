@@ -5,6 +5,8 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { formatMonth, plural } from "../../../../lib/format";
+import type { Choices } from "../choices";
+import { AddEntry } from "../components/entry-forms";
 import { EntryRows, type EntryLine } from "../components/entry-rows";
 import { monthHref, todoHref } from "../links";
 import styles from "./log-screen.module.css";
@@ -16,10 +18,12 @@ const NAMED = 3;
 
 const beside = (found?: Month) => found && { name: formatMonth(found.month), href: monthHref(found.month) };
 
-export function LogScreen({ months, withoutWhy }: { months: Month[]; withoutWhy: { no: number; title: string }[] }) {
+export function LogScreen({ months, withoutWhy, choices }: { months: Month[]; choices: Choices; withoutWhy: { no: number; title: string }[] }) {
   return (
     <>
-      <PageTitle title="Log">What you did, why, and what else you looked at. Newest first.</PageTitle>
+      <PageTitle title="Log" action={<AddEntry choices={choices} />}>
+        What you did, why, and what else you looked at. Newest first.
+      </PageTitle>
       {withoutWhy.length > 0 && (
         <p className={styles.nudge}>
           {plural(withoutWhy.length, "to-do")} done without a why:{" "}

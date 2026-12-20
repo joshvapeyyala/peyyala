@@ -6,21 +6,28 @@ import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { formatDay, plural } from "../../../../lib/format";
+import { Note } from "../../components/note";
+import type { TodoChoices } from "../choices";
+import { AddEntry } from "../components/entry-forms";
 import { EntryRows, type EntryLine } from "../components/entry-rows";
+import { Steps, TodoActions } from "../components/todo-actions";
+import { EditTodo, EditTodoPart, type EditableTodo } from "../components/todo-forms";
 import { dueText, TodoRows, waitingFor, type TodoLine } from "../components/todo-rows";
 import { Topics } from "../components/topics";
 import { statusHref, todoCode, todoHref } from "../links";
 import { STATUS, URGENCY } from "../statuses";
 import styles from "./todo-screen.module.css";
 
-type Todo = TodoLine & { category: string; source: string; why?: string; steps?: { text: string; done: boolean }[]; topics?: string[] };
+type Todo = TodoLine & EditableTodo & { category?: string; topicNames: string[]; state: "open" | "done" | "snoozed"; started: boolean; doneAt: Date | null; snoozedUntil: string | null; doneOn: string | null };
 type TodoScreenProps = {
   todo: Todo;
+  note: string;
   /** In your order, from 1 */
   place: number;
   needs: TodoLine[];
   unblocks: TodoLine[];
   entries: EntryLine[];
+  choices: TodoChoices;
   previous?: TodoLine;
   next?: TodoLine;
 };
@@ -40,52 +47,54 @@ function stands(todo: Todo, place: number) {
   return `${said} ${sentence(dueText(todo))}`;
 }
 
-function Steps({ steps }: { steps: { text: string; done: boolean }[] }) {
-  return (
-    <ol className={styles.steps}>
-      {steps.map(({ text, done }) => (
-        <li key={text} className={done ? styles.done : undefined}>
-          {text}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export function TodoScreen({ todo, place, needs, unblocks, entries, previous, next }: TodoScreenProps) {
-  const { no, title, note, status, urgency, category, source, why, steps = [], topics = [] } = todo;
+export function TodoScreen({ todo, note, place, needs, unblocks, entries, choices, previous, next }: TodoScreenProps) {
+  const { id, no, title, status, urgency, category, source, why, steps, topicNames } = todo;
+  const edit = (part: "why" | "steps" | "needs" | "topics") => <EditTodoPart todo={todo} part={part} choices={choices} />;
   const stepsDone = steps.filter(({ done }) => done).length;
   const parts = [
-    why && { id: "why", title: "Why it matters", body: <p className={styles.words}>{why}</p> },
-    steps.length && { id: "steps", title: "Steps", aside: `${stepsDone} of ${steps.length} done`, body: <Steps steps={steps} /> },
-    { id: "needs", title: "Needs first", body: needs.length ? <TodoRows todos={needs} /> : <Empty>Nothing.</Empty> },
-    unblocks.length && { id: "unblocks", title: "Unblocks", body: <TodoRows todos={unblocks} /> },
-    { id: "topics", title: "Read first", body: topics.length ? <Topics topics={topics} /> : <Empty>No topics to read first.</Empty> },
+    { id: "why", title: "Why it matters", action: edit("why"), body: why ? <p className={styles.words}>{why}</p> : <Empty>Not written yet.</Empty> },
+    {
+      id: "steps",
+      title: "Steps",
+      aside: steps.length ? `${stepsDone} of ${steps.length} done` : undefined,
+      action: edit("steps"),
+      body: steps.length ? <Steps id={id} steps={steps} /> : <Empty>None yet.</Empty>,
+    },
+    { id: "needs", title: "Needs first", action: edit("needs"), body: needs.length ? <TodoRows todos={needs} /> : <Empty>Nothing.</Empty> },
+    ...(unblocks.length ? [{ id: "unblocks", title: "Unblocks", body: <TodoRows todos={unblocks} /> }] : []),
+    { id: "topics", title: "Read first", action: edit("topics"), body: topicNames.length ? <Topics topics={topicNames} /> : <Empty>No topics to read first.</Empty> },
     {
       id: "log",
       title: "In the log",
       aside: entries.length ? plural(entries.length, "entry", "entries") : undefined,
+      action: <AddEntry todo={todo} choices={choices} />,
       body: entries.length ? <EntryRows entries={entries} /> : <Empty>{status === "done" ? "Done, but not written up yet." : "Nothing yet."}</Empty>,
     },
-  ].filter((part) => part !== undefined && part !== "" && part !== 0);
+    { id: "notes", title: "My notes", body: <Note key={id} name={`todo/${id}`} label="My notes" body={note} example="What you tried, what's left, who to ask…" /> },
+  ];
 
   return (
     <>
       <Trail steps={[{ name: STATUS[status].name, href: statusHref(status) }, { name: title }]} />
-      <PageTitle title={title}>{note}</PageTitle>
+      <PageTitle title={title} action={<EditTodo todo={todo} choices={choices} />}>
+        {todo.note}
+      </PageTitle>
       <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>
         <div className={styles.facts}>
           <code>{todoCode(no)}</code>
           {status !== "done" && <Pill tone={URGENCY[urgency].tone}>{URGENCY[urgency].name}</Pill>}
-          <Pill>{category}</Pill>
-          <span>From {source}</span>
+          {category && <Pill>{category}</Pill>}
+          {source && <span>From {source}</span>}
         </div>
-        <p className={styles.now}>
-          <Pill tone={STATUS[status].tone}>{STATUS[status].name}</Pill>
-          <span>{stands(todo, place)}</span>
-        </p>
-        {parts.map(({ id, title, aside, body }) => (
-          <Section key={id} id={id} title={title} aside={aside}>
+        <div className={styles.now}>
+          <p>
+            <Pill tone={STATUS[status].tone}>{STATUS[status].name}</Pill>
+            <span>{stands(todo, place)}</span>
+          </p>
+          <TodoActions todo={todo} today={choices.today} />
+        </div>
+        {parts.map(({ id, title, aside, action, body }) => (
+          <Section key={id} id={id} title={title} aside={aside} action={action}>
             {body}
           </Section>
         ))}

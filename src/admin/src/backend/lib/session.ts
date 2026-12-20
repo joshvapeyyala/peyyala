@@ -1,4 +1,5 @@
-// Checks it's you. Every data.ts and actions.ts calls requireAdmin() first:
+// Checks it's you. Every data.ts calls requireAdmin() first, and every save
+// goes through runAction(), which answers 401:
 // the layout's check isn't enough, since a save can be called without opening
 // the page.
 import "server-only";

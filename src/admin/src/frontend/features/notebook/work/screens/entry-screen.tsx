@@ -7,28 +7,35 @@ import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { formatDate, formatMonth } from "../../../../lib/format";
+import { Note } from "../../components/note";
+import type { Choices } from "../choices";
+import { EditEntry, EditEntryPart, EditEntryTopics, type EditableEntry } from "../components/entry-forms";
 import type { EntryLine } from "../components/entry-rows";
 import { Topics } from "../components/topics";
+import { ENTRY_PARTS } from "../entry-parts";
 import { entryHref, monthHref, todoCode, todoHref } from "../links";
 import styles from "./entry-screen.module.css";
 
-type Entry = Omit<EntryLine, "todo"> & { category: string; todo?: { no: number; title: string }; what?: string; instead?: string; topics?: string[] };
-
-const PARTS = [
-  { id: "what", title: "What we did" },
-  { id: "why", title: "Why" },
-  { id: "instead", title: "What else we looked at" },
-] as const;
+type Entry = EditableEntry & { category?: string; topicNames: string[]; todo?: { no: number; title: string } };
 
 const beside = (entry?: EntryLine) => entry && { name: entry.title, href: entryHref(entry.id) };
 
-export function EntryScreen({ entry, newer, older }: { entry: Entry; newer?: EntryLine; older?: EntryLine }) {
-  const { day, title, category, todo, topics = [] } = entry;
-  const written = PARTS.filter(({ id }) => entry[id]);
+export function EntryScreen({ entry, note, choices, newer, older }: { entry: Entry; note: string; choices: Choices; newer?: EntryLine; older?: EntryLine }) {
+  const { id, day, title, category, todo, topicNames } = entry;
+  const parts = [
+    ...ENTRY_PARTS.map((part) => ({
+      id: part.id,
+      title: part.title,
+      action: <EditEntryPart entry={entry} part={part.id} />,
+      body: entry[part.id] ? <p className={styles.words}>{entry[part.id]}</p> : <Empty>Not written yet.</Empty>,
+    })),
+    { id: "topics", title: "Topics", action: <EditEntryTopics entry={entry} choices={choices} />, body: topicNames.length ? <Topics topics={topicNames} /> : <Empty>No topics yet.</Empty> },
+    { id: "notes", title: "My notes", action: undefined, body: <Note key={id} name={`log/${id}`} label="My notes" body={note} example="What you'd say about it, what you'd do differently…" /> },
+  ];
   return (
     <>
       <Trail steps={[{ name: formatMonth(day), href: monthHref(day.slice(0, 7)) }, { name: title }]} />
-      <PageTitle title={title}>
+      <PageTitle title={title} action={<EditEntry entry={entry} choices={choices} />}>
         {formatDate(day)}
         {todo && (
           <>
@@ -39,18 +46,17 @@ export function EntryScreen({ entry, newer, older }: { entry: Entry; newer?: Ent
           </>
         )}
       </PageTitle>
-      <OnThisPage parts={[...written, { id: "topics", title: "Topics" }]}>
-        <div className={styles.facts}>
-          <Pill>{category}</Pill>
-        </div>
-        {written.map(({ id, title }) => (
-          <Section key={id} id={id} title={title}>
-            <p className={styles.words}>{entry[id]}</p>
+      <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>
+        {category && (
+          <div className={styles.facts}>
+            <Pill>{category}</Pill>
+          </div>
+        )}
+        {parts.map(({ id, title, action, body }) => (
+          <Section key={id} id={id} title={title} action={action}>
+            {body}
           </Section>
         ))}
-        <Section id="topics" title="Topics">
-          {topics.length ? <Topics topics={topics} /> : <Empty>No topics yet.</Empty>}
-        </Section>
         <PreviousNext previous={beside(older)} next={beside(newer)} />
       </OnThisPage>
     </>

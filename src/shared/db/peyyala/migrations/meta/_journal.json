@@ -15,6 +15,13 @@
       "when": 1797721841076,
       "tag": "0001_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797724601957,
+      "tag": "0002_notebook_work",
+      "breakpoints": true
     }
   ]
 }

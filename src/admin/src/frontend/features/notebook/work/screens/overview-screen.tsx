@@ -4,6 +4,9 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { formatDay, plural } from "../../../../lib/format";
+import { Note } from "../../components/note";
+import type { Choices } from "../choices";
+import { AddEntry } from "../components/entry-forms";
 import { EntryRows, type EntryLine } from "../components/entry-rows";
 import { TodoRows, type TodoLine } from "../components/todo-rows";
 import { entryHref, LOG_PAGE, statusHref, TODO_PAGE, todoCode, todoHref } from "../links";
@@ -13,16 +16,18 @@ const COMING = { due: "due", back: "back from snooze", start: "can start" };
 
 type Overview = {
   focus: string;
+  note: string;
+  choices: Choices;
   canStart: number;
   urgent: number;
   waiting: number;
-  nextBack?: string;
+  nextBack?: string | null;
   doneLately: number;
   withoutWhy: number;
   entries: number;
   upNext: TodoLine[];
   comingUp: { todo: TodoLine; kind: keyof typeof COMING; day: string; inDays: number }[];
-  done: (TodoLine & { entry?: { id: string } })[];
+  done: (TodoLine & { categoryId: string | null; topics: string[]; doneOn: string | null; entry?: { id: string } })[];
   log: EntryLine[];
 };
 
@@ -40,7 +45,9 @@ function cardsOf(work: Overview) {
 export function OverviewScreen({ work }: { work: Overview }) {
   return (
     <>
-      <PageTitle title="Work">{work.focus}</PageTitle>
+      <PageTitle title="Work">
+        <Note name="focus" label="Your focus" body={work.focus} example="Write what you're focused on right now" plain />
+      </PageTitle>
       <div className={styles.cards}>
         {cardsOf(work).map(({ name, href, count, of, needsYou, fine }) => (
           <Link key={name} href={href}>
@@ -61,7 +68,7 @@ export function OverviewScreen({ work }: { work: Overview }) {
           {work.comingUp.length ? (
             <Rows>
               {work.comingUp.map(({ todo, kind, day, inDays }) => (
-                <Row key={`${todo.no} ${kind}`} code={formatDay(day)} title={todo.title} href={todoHref(todo.no)} note={`${COMING[kind]}${inDays >= 0 ? ` in ${plural(inDays, "day")}` : ""}`} />
+                <Row key={`${todo.no} ${kind}`} item={todo.id} code={formatDay(day)} title={todo.title} href={todoHref(todo.no)} note={`${COMING[kind]}${inDays >= 0 ? ` in ${plural(inDays, "day")}` : ""}`} />
               ))}
             </Rows>
           ) : (
@@ -73,9 +80,9 @@ export function OverviewScreen({ work }: { work: Overview }) {
       <Section title="Done lately">
         {work.done.length ? (
           <Rows>
-            {work.done.map(({ no, title, doneOn, entry }) => (
-              <Row key={no} code={todoCode(no)} title={title} href={todoHref(no)} note={doneOn && `done ${formatDay(doneOn)}`}>
-                {entry ? <Link href={entryHref(entry.id)}>In the log</Link> : "No why yet"}
+            {work.done.map((todo) => (
+              <Row key={todo.no} item={todo.id} code={todoCode(todo.no)} title={todo.title} href={todoHref(todo.no)} note={todo.doneOn && `done ${formatDay(todo.doneOn)}`}>
+                {todo.entry ? <Link href={entryHref(todo.entry.id)}>In the log</Link> : <AddEntry todo={todo} choices={work.choices} />}
               </Row>
             ))}
           </Rows>
@@ -86,6 +93,10 @@ export function OverviewScreen({ work }: { work: Overview }) {
 
       <Section title="From the log" aside={<Link href={LOG_PAGE}>See all ›</Link>}>
         {work.log.length ? <EntryRows entries={work.log} /> : <Empty>Nothing in the log yet.</Empty>}
+      </Section>
+
+      <Section title="My notes">
+        <Note name="work" label="My notes" body={work.note} example="What's on your mind, what you're waiting to hear back on…" />
       </Section>
     </>
   );

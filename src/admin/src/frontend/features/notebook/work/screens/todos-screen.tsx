@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
+import type { Choices } from "../choices";
+import { AddTodo } from "../components/todo-forms";
 import { TodoRows, type TodoLine } from "../components/todo-rows";
 import { statusHref } from "../links";
 import { STATUS, type Status } from "../statuses";
@@ -10,7 +12,7 @@ import styles from "./todos-screen.module.css";
 
 const DONE_SHOWN = 5;
 
-export function TodosScreen({ upNext, byStatus }: { upNext: TodoLine[]; byStatus: Record<Status, TodoLine[]> }) {
+export function TodosScreen({ upNext, byStatus, choices }: { upNext: TodoLine[]; choices: Choices; byStatus: Record<Status, TodoLine[]> }) {
   const counts = [
     { name: "You can start", count: upNext.length },
     ...(["progress", "todo", "waiting", "snoozed"] as const).map((status) => ({ name: STATUS[status].name, count: byStatus[status].length })),
@@ -19,7 +21,9 @@ export function TodosScreen({ upNext, byStatus }: { upNext: TodoLine[]; byStatus
 
   return (
     <>
-      <PageTitle title="To do">What to do next, in your order. What&apos;s waiting or snoozed comes back on its own.</PageTitle>
+      <PageTitle title="To do" action={<AddTodo choices={choices} />}>
+        What to do next, in your order. What&apos;s waiting or snoozed comes back on its own.
+      </PageTitle>
       <div className={styles.counts}>
         {counts.map(({ name, count }) => (
           <p key={name}>
@@ -28,7 +32,7 @@ export function TodosScreen({ upNext, byStatus }: { upNext: TodoLine[]; byStatus
         ))}
       </div>
       <Section title="Up next" aside={plural(upNext.length, "to-do")}>
-        {upNext.length ? <TodoRows todos={upNext} numbered /> : <Empty>Nothing to do. Nice.</Empty>}
+        {upNext.length ? <TodoRows todos={upNext} numbered movable /> : <Empty>Nothing to do. Nice.</Empty>}
       </Section>
       {rest.map((status) => {
         const todos = byStatus[status];

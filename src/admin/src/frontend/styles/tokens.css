@@ -10,6 +10,8 @@
   --line: #e4e3dc;
   --grid: #f0efe9;
   --brand: #2f7a55;
+  /* Behind white words, in both modes */
+  --brand-fill: #2f7a55;
   --brand-soft: #e3f1e8;
   --bad: #b42318;
   --bad-bg: #fdecec;

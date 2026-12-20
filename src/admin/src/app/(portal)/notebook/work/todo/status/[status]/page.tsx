@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TodoStatusPage({ params }: Props) {
   const { status } = await params;
-  const { byStatus } = await getTodos();
+  const { byStatus, choices } = await getTodos();
   if (!isStatus(status)) notFound();
-  return <TodoStatusScreen status={status} todos={byStatus[status]} />;
+  return <TodoStatusScreen status={status} todos={byStatus[status]} choices={choices} />;
 }
