@@ -36,6 +36,13 @@
       "when": 1797797296892,
       "tag": "0004_products",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797800954349,
+      "tag": "0005_plans",
+      "breakpoints": true
     }
   ]
 }

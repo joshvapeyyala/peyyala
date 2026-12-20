@@ -203,6 +203,35 @@ export const products = pgTable("products", {
   updatedAt: updatedAt(),
 });
 
+/** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
+export type PlanContent = {
+  /** Who uses it */
+  users?: string | null;
+  /** The live site */
+  url?: string | null;
+  /** Where its code is */
+  repo?: string | null;
+  /** What it does, in a sentence or two */
+  about?: string | null;
+  /** Not doing, for now: so nobody builds it by mistake */
+  not?: string | null;
+};
+
+/** One thing you're about to build, and everything written down about it */
+export const plans = pgTable("plans", {
+  id: uuid().primaryKey().defaultRandom(),
+  /** In its address: /notebook/plan/notebook. Stays the same when it's renamed. */
+  slug: text().notNull().unique(),
+  position: integer().notNull(),
+  name: text().notNull(),
+  live: boolean().notNull().default(false),
+  /** A site or product. A product's name brings its emoji. */
+  for: text(),
+  content: jsonb().$type<PlanContent>().notNull().default({}),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 /** My notes on any page. The key is the page (todo/<id>), or "focus". */
 export const notes = pgTable("notes", {
   key: text().primaryKey(),

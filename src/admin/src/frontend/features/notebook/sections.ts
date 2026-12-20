@@ -13,10 +13,10 @@ export const sections: NavSection[] = [
   {
     id: "plan",
     name: "Plan",
-    about: "What you're building: its tables and APIs",
+    about: "What you're about to build, written down first",
     icon: "grid",
     pages: [{ id: "", name: "Plans" }],
-    inside: ["Plans", "Database", "APIs"],
+    inside: ["Features", "System design", "Tables", "APIs", "Check"],
   },
   {
     id: "products",

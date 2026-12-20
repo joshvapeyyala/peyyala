@@ -3,15 +3,17 @@
 //   pnpm db:sample learn    Learn's categories, topics and questions
 //   pnpm db:sample work     Work's to-dos and log, which point at Learn's topics
 //   pnpm db:sample products What's known about each product
+//   pnpm db:sample plans    Your plans
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import * as learn from "./peyyala/sample/learn";
 import { productTopics } from "./peyyala/sample/product-topics";
 import { productServices } from "./peyyala/sample/product-services";
 import { productWorkflows } from "./peyyala/sample/product-workflows";
+import { plans as samplePlans } from "./peyyala/sample/plans";
 import { products as sampleProducts } from "./peyyala/sample/products";
 import * as work from "./peyyala/sample/work";
-import { learnCategories, learnQuestions, learnTopics, logEntries, notes, products, todos } from "./peyyala/schema";
+import { learnCategories, learnQuestions, learnTopics, logEntries, notes, plans, products, todos } from "./peyyala/schema";
 import { runDbScript } from "./script";
 
 type Db = Parameters<Parameters<typeof runDbScript>[1]>[0]["db"];
@@ -99,7 +101,13 @@ async function fillProducts(db: Db) {
   return filled.join(", ") || undefined;
 }
 
-const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork, products: fillProducts };
+async function fillPlans(db: Db) {
+  if (await db.$count(plans)) return;
+  await db.insert(plans).values(samplePlans.map((row, i) => ({ ...row, position: i + 1 })));
+  return `${samplePlans.length} plans`;
+}
+
+const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork, products: fillProducts, plans: fillPlans };
 
 runDbScript("Nothing was added", async ({ db }) => {
   const section = process.argv[2];

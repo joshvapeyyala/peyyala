@@ -89,3 +89,8 @@
     justify-content: start;
   }
 }
+
+/* A detail that isn't written yet */
+.missing {
+  color: var(--muted);
+}
