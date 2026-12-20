@@ -1,12 +1,13 @@
 "use client";
 
 // The pop-ups that add and change log entries
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { deleteLogEntry, saveLogEntry } from "@/backend/features/notebook/work/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
 import { FormButton } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
+import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import type { Choices } from "../choices";
 import { ENTRY_PARTS, type EntryPart } from "../entry-parts";
@@ -31,24 +32,14 @@ const FACTS = ["day", "title", "categoryId", "todoId"] as const;
 type AddEntryProps = { choices: Choices; /** Write why: the to-do it's for */ todo?: { id: string; no: number; title: string; categoryId: string | null; topics: string[]; doneOn: string | null } };
 
 export function AddEntry({ choices, todo }: AddEntryProps) {
-  const { say } = useNotice();
-  const router = useRouter();
-  const here = usePathname();
+  const added = useAdded();
   const start: Facts = { day: todo?.doneOn ?? choices.today, title: todo?.title ?? "", categoryId: todo?.categoryId ?? null, todoId: todo?.id ?? null };
 
   async function add(form: FormData) {
     const answer = await send(saveLogEntry, { ...read(form, [...FACTS, ...ENTRY_PARTS.map(({ id }) => id)]), topics: todo?.topics });
     if (answer.hasError) return answer;
     const { id } = answer.data;
-    router.push(entryHref(id));
-    say({
-      text: "Added to the log",
-      undo: async () => {
-        router.push(here);
-        const undone = await send(deleteLogEntry, { id });
-        say({ text: undone.hasError ? undone.error.message : "Undone", bad: undone.hasError });
-      },
-    });
+    added("Added to the log", entryHref(id), () => send(deleteLogEntry, { id }));
     return answer;
   }
 

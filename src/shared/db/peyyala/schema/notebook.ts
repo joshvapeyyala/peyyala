@@ -1,5 +1,5 @@
-// The Notebook, so far: Work's to-dos and log, the Learn categories and topics
-// they point at, and notes. Days are dates with no time, in your time zone.
+// The Notebook, so far: Learn's categories, topics and questions, Work's to-dos
+// and log, and notes. Days are dates with no time, in your time zone.
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { createdAt, updatedAt } from "../columns";
 
@@ -11,7 +11,8 @@ const ids = () => jsonb().$type<string[]>().notNull().default([]);
 
 export const learnCategories = pgTable("learn_categories", {
   id: uuid().primaryKey().defaultRandom(),
-  shelf: text().notNull(),
+  /** Not shown any more */
+  shelf: text().notNull().default("General"),
   position: integer().notNull(),
   name: text().notNull().unique(),
   hint: text(),
@@ -43,6 +44,26 @@ export const learnTopics = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [index().on(table.categoryId)],
+);
+
+/** Check yourself: a topic's questions, and your last answer in practice */
+export const learnQuestions = pgTable(
+  "learn_questions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    topicId: uuid()
+      .notNull()
+      .references(() => learnTopics.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    question: text().notNull(),
+    answer: text(),
+    /** Your last answer. Empty: not tried. */
+    knew: boolean(),
+    answeredOn: date(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index().on(table.topicId)],
 );
 
 /** Where a to-do stands comes from its state, started, dates and needs (the admin's work/rules.ts) */

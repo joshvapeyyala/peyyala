@@ -1,5 +1,6 @@
 // To do: what's next in your order, then what's waiting, snoozed and done
 import Link from "next/link";
+import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
@@ -24,13 +25,7 @@ export function TodosScreen({ upNext, byStatus, choices }: { upNext: TodoLine[];
       <PageTitle title="To do" action={<AddTodo choices={choices} />}>
         What to do next, in your order. What&apos;s waiting or snoozed comes back on its own.
       </PageTitle>
-      <div className={styles.counts}>
-        {counts.map(({ name, count }) => (
-          <p key={name}>
-            <b>{count}</b> {name}
-          </p>
-        ))}
-      </div>
+      <Counts counts={counts} />
       <Section title="Up next" aside={plural(upNext.length, "to-do")}>
         {upNext.length ? <TodoRows todos={upNext} numbered movable /> : <Empty>Nothing to do. Nice.</Empty>}
       </Section>

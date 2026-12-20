@@ -96,7 +96,7 @@ In `src/admin/.env.local` (each setting is explained in its `.env.example`):
 | `pnpm db:migrate`          | applies pending migrations, all or nothing                         |
 | `pnpm db:migrate --pending` | prints how many migrations are pending                            |
 | `pnpm db:seed`             | loads the starting settings; never overwrites a saved one          |
-| `pnpm db:sample`           | fills an empty Notebook with sample content, to try it on a laptop |
+| `pnpm db:sample learn`     | fills one empty Notebook section with sample content (`learn`, then `work`), to try it on a laptop |
 | `pnpm db:studio`           | Drizzle Studio, to browse the database                             |
 
 Migrations must keep the previous release working, because they run before

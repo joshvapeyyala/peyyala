@@ -1,12 +1,21 @@
 // What the Sections page shows: each section in a few numbers
 import "server-only";
+import { getLearnCounts } from "./learn/data";
 import { sampleSummaries } from "./sample";
 import { getWorkCounts } from "./work/data";
 
 export async function getSummaries() {
-  // Checks it's you, too
-  const { canStart, statuses, entries } = await getWorkCounts();
+  // Each checks it's you, too
+  const [{ canStart, statuses, entries }, { topics, questions }] = await Promise.all([getWorkCounts(), getLearnCounts()]);
   const countOf = (status: string) => statuses.find((found) => found.status === status)?.count ?? 0;
+  const learn = {
+    counts: [
+      { count: topics, label: "topics" },
+      { count: questions.all, label: "questions" },
+      { count: questions.knew, label: "you can answer" },
+      { count: questions.miss, label: "not yet" },
+    ],
+  };
   const work = {
     counts: [
       { count: canStart, label: "you can start" },
@@ -15,5 +24,5 @@ export async function getSummaries() {
       { count: entries, label: "log entries" },
     ],
   };
-  return { ...sampleSummaries, work };
+  return { ...sampleSummaries, learn, work };
 }

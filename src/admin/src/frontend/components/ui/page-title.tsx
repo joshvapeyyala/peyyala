@@ -1,4 +1,4 @@
-// The top of every page: its name, one line about it, and its main button
+// The top of every page: its name, one line about it, and its buttons
 import type { ReactNode } from "react";
 import styles from "./page-title.module.css";
 
@@ -9,7 +9,7 @@ export function PageTitle({ title, action, children }: { title: string; action?:
         <h1>{title}</h1>
         {children && <div className={styles.about}>{children}</div>}
       </div>
-      {action}
+      {action && <span className={styles.action}>{action}</span>}
     </div>
   );
 }

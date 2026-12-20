@@ -24,3 +24,9 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

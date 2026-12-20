@@ -1,0 +1,34 @@
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.counts p {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.counts b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font: 600 26px/1.1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+
+.counts small {
+  color: var(--muted);
+  font-size: inherit;
+}
+
+@media (max-width: 900px) {
+  .counts {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+}

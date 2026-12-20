@@ -7,10 +7,16 @@
   list-style: none;
 }
 
-.topics li {
+.topics a {
+  display: block;
   padding: 5px 13px;
   border: 1px solid var(--line);
   border-radius: 99px;
   background: var(--card);
   font-size: 13.5px;
+}
+
+.topics a:hover {
+  border-color: var(--brand);
+  color: var(--brand);
 }

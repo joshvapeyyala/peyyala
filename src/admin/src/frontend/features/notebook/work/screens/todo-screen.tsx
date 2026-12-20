@@ -5,20 +5,21 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
+import { Words } from "../../../../components/ui/words";
 import { formatDay, plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
+import { Topics, type TopicLink } from "../../components/topics";
 import type { TodoChoices } from "../choices";
 import { AddEntry } from "../components/entry-forms";
 import { EntryRows, type EntryLine } from "../components/entry-rows";
 import { Steps, TodoActions } from "../components/todo-actions";
 import { EditTodo, EditTodoPart, type EditableTodo } from "../components/todo-forms";
 import { dueText, TodoRows, waitingFor, type TodoLine } from "../components/todo-rows";
-import { Topics } from "../components/topics";
 import { statusHref, todoCode, todoHref } from "../links";
 import { STATUS, URGENCY } from "../statuses";
 import styles from "./todo-screen.module.css";
 
-type Todo = TodoLine & EditableTodo & { category?: string; topicNames: string[]; state: "open" | "done" | "snoozed"; started: boolean; doneAt: Date | null; snoozedUntil: string | null; doneOn: string | null };
+type Todo = TodoLine & EditableTodo & { category?: string; topicLinks: TopicLink[]; state: "open" | "done" | "snoozed"; started: boolean; doneAt: Date | null; snoozedUntil: string | null; doneOn: string | null };
 type TodoScreenProps = {
   todo: Todo;
   note: string;
@@ -48,11 +49,11 @@ function stands(todo: Todo, place: number) {
 }
 
 export function TodoScreen({ todo, note, place, needs, unblocks, entries, choices, previous, next }: TodoScreenProps) {
-  const { id, no, title, status, urgency, category, source, why, steps, topicNames } = todo;
+  const { id, no, title, status, urgency, category, source, why, steps, topicLinks } = todo;
   const edit = (part: "why" | "steps" | "needs" | "topics") => <EditTodoPart todo={todo} part={part} choices={choices} />;
   const stepsDone = steps.filter(({ done }) => done).length;
   const parts = [
-    { id: "why", title: "Why it matters", action: edit("why"), body: why ? <p className={styles.words}>{why}</p> : <Empty>Not written yet.</Empty> },
+    { id: "why", title: "Why it matters", action: edit("why"), body: why ? <Words>{why}</Words> : <Empty>Not written yet.</Empty> },
     {
       id: "steps",
       title: "Steps",
@@ -62,7 +63,7 @@ export function TodoScreen({ todo, note, place, needs, unblocks, entries, choice
     },
     { id: "needs", title: "Needs first", action: edit("needs"), body: needs.length ? <TodoRows todos={needs} /> : <Empty>Nothing.</Empty> },
     ...(unblocks.length ? [{ id: "unblocks", title: "Unblocks", body: <TodoRows todos={unblocks} /> }] : []),
-    { id: "topics", title: "Read first", action: edit("topics"), body: topicNames.length ? <Topics topics={topicNames} /> : <Empty>No topics to read first.</Empty> },
+    { id: "topics", title: "Read first", action: edit("topics"), body: topicLinks.length ? <Topics topics={topicLinks} /> : <Empty>No topics to read first.</Empty> },
     {
       id: "log",
       title: "In the log",

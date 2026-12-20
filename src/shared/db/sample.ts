@@ -1,44 +1,74 @@
-// Fills an empty Notebook with the sample content, to try it out on a laptop.
-// Never run by the deploy. If there's anything in the Notebook, it does nothing.
-//   pnpm db:sample
+// Fills one section of the Notebook with its sample content, to try it out on a
+// laptop. Never run by the deploy. A section with anything in it is left alone.
+//   pnpm db:sample learn    Learn's categories, topics and questions
+//   pnpm db:sample work     Work's to-dos and log, which point at Learn's topics
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import * as sample from "./peyyala/sample/notebook";
-import { learnCategories, learnTopics, logEntries, notes, todos } from "./peyyala/schema";
+import * as learn from "./peyyala/sample/learn";
+import * as work from "./peyyala/sample/work";
+import { learnCategories, learnQuestions, learnTopics, logEntries, notes, todos } from "./peyyala/schema";
 import { runDbScript } from "./script";
 
-// One real id per short one, the same every time it's asked for
-const real = new Map<string, string>();
-function idOf(short: string) {
-  if (!real.has(short)) real.set(short, randomUUID());
-  return real.get(short)!;
-}
-const category = (short: string) => idOf(`category ${short}`);
-const topic = (short: string) => idOf(`topic ${short}`);
-const todo = (short: string) => idOf(`todo ${short}`);
+type Db = Parameters<Parameters<typeof runDbScript>[1]>[0]["db"];
 
-runDbScript("Nothing was added", async ({ db }) => {
-  const used = await Promise.all([todos, logEntries, learnCategories, notes].map((table) => db.$count(table)));
-  if (used.some((count) => count > 0)) return console.log("The Notebook already has something in it. Nothing was added.");
+/** One real id per short one, the same every time it's asked for */
+function newIds() {
+  const real = new Map<string, string>();
+  return (short: string) => {
+    if (!real.has(short)) real.set(short, randomUUID());
+    return real.get(short)!;
+  };
+}
+
+async function fillLearn(db: Db) {
+  if (await db.$count(learnCategories)) return;
+  const category = newIds();
+  const topic = newIds();
+  await db.transaction(async (tx) => {
+    await tx.insert(learnCategories).values(learn.categories.map((row, i) => ({ ...row, id: category(row.id), position: i + 1 })));
+    await tx.insert(learnTopics).values(
+      learn.topics.map((row, i) => ({ ...row, id: topic(row.id), categoryId: category(row.category), related: row.related.map(topic), position: i + 1 })),
+    );
+    await tx.insert(learnQuestions).values(learn.topics.flatMap(({ id, questions }) => questions.map((row, i) => ({ ...row, topicId: topic(id), position: i + 1 }))));
+  });
+  return `${learn.categories.length} categories and ${learn.topics.length} topics`;
+}
+
+async function fillWork(db: Db) {
+  if ((await db.$count(todos)) + (await db.$count(logEntries))) return;
+  // Learn's rows are found by name. Any you don't have are left out.
+  const [categories, topics] = await Promise.all([db.select().from(learnCategories), db.select().from(learnTopics)]);
+  const nameOf = (list: { id: string; name: string }[], short: string) => list.find(({ id }) => id === short)?.name;
+  const category = (short: string) => categories.find(({ name }) => name === nameOf(learn.categories, short))?.id;
+  const topicsOf = (shorts: string[] = []) => topics.filter(({ name }) => shorts.some((short) => nameOf(learn.topics, short) === name)).map(({ id }) => id);
+  const todo = newIds();
 
   await db.transaction(async (tx) => {
-    await tx.insert(learnCategories).values(sample.categories.map((row, i) => ({ ...row, id: category(row.id), position: i + 1 })));
-    await tx.insert(learnTopics).values(sample.topics.map((row, i) => ({ ...row, id: topic(row.id), categoryId: category(row.category), position: i + 1 })));
     await tx.insert(todos).values(
-      sample.todos.map(({ steps = [], needs = [], topics = [], doneOn, ...row }) => ({
+      work.todos.map(({ steps = [], needs = [], topics, doneOn, ...row }) => ({
         ...row,
         id: todo(row.id),
         categoryId: category(row.category),
         steps: steps.map((text) => ({ text, done: false })),
         needs: needs.map(todo),
-        topics: topics.map(topic),
+        topics: topicsOf(topics),
         doneAt: doneOn ? new Date(`${doneOn}T12:00:00+05:30`) : null,
       })),
     );
     // The next to-do carries on from the highest number
     await tx.execute(sql`select setval(pg_get_serial_sequence('todos', 'no'), (select max(no) from todos))`);
-    await tx.insert(logEntries).values(sample.logEntries.map(({ topics, ...row }) => ({ ...row, categoryId: category(row.category), todoId: todo(row.todo), topics: topics.map(topic) })));
-    await tx.insert(notes).values({ key: "focus", body: sample.focus });
+    await tx.insert(logEntries).values(work.logEntries.map(({ topics, ...row }) => ({ ...row, categoryId: category(row.category), todoId: todo(row.todo), topics: topicsOf(topics) })));
+    await tx.insert(notes).values({ key: "focus", body: work.focus }).onConflictDoNothing();
   });
-  console.log(`✓ Added ${sample.todos.length} to-dos, ${sample.logEntries.length} log entries and ${sample.topics.length} topics.`);
+  return `${work.todos.length} to-dos and ${work.logEntries.length} log entries`;
+}
+
+const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork };
+
+runDbScript("Nothing was added", async ({ db }) => {
+  const section = process.argv[2];
+  const fill = Object.hasOwn(SECTIONS, section ?? "") && SECTIONS[section];
+  if (!fill) throw new Error(`Say which section: ${Object.keys(SECTIONS).join(" or ")}`);
+  const added = await fill(db);
+  console.log(added ? `✓ Added ${added}.` : `There's already something in ${section}. Nothing was added.`);
 });

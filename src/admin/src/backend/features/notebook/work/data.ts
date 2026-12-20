@@ -25,7 +25,7 @@ const load = cache(async () => {
   const named = <T extends { categoryId: string | null; topics: string[] }>(row: T) => ({
     ...row,
     category: categories.find(({ id }) => id === row.categoryId)?.name,
-    topicNames: topics.filter(({ id }) => row.topics.includes(id)).map(({ name }) => name),
+    topicLinks: topics.filter(({ id }) => row.topics.includes(id)).map(({ id, name }) => ({ id, name })),
   });
   const sorted = sortOut(
     todoRows.map((todo) => ({ ...named(todo), doneOn: todo.doneAt && dayOf(todo.doneAt) })),

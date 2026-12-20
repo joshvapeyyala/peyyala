@@ -1,32 +1,6 @@
-// The Notebook's sample content, from the design: for trying it out on a laptop
-// (pnpm db:sample). Short ids here stand for real ones; sample.ts swaps them.
+// Work's sample content, from the design (pnpm db:sample work). Short ids here stand for real ones; sample.ts swaps them.
 
 export const focus = "Get every product off the AWS Free plan before 3 Jan, then finish the mail checks.";
-
-export const categories = [
-  { id: "domains", shelf: "Infrastructure", name: "Domains & DNS", icon: "globe" },
-  { id: "server", shelf: "Infrastructure", name: "Server", icon: "server" },
-  { id: "data", shelf: "Infrastructure", name: "Database & backups", icon: "db" },
-  { id: "auth", shelf: "Mail", name: "Authentication", icon: "check" },
-  { id: "sending", shelf: "Mail", name: "Sending", icon: "mail" },
-  { id: "inbox", shelf: "Mail", name: "Inbox & receiving", icon: "log" },
-];
-
-export const topics = [
-  { id: "dns", category: "domains", name: "DNS", oneLine: "The internet's address book: names to addresses, plus mail and ownership records." },
-  { id: "mx", category: "inbox", name: "MX records", oneLine: "Tell other mail servers where to deliver email for a domain." },
-  { id: "spf", category: "auth", name: "SPF", oneLine: "A list of servers allowed to send mail for a domain." },
-  { id: "dkim", category: "auth", name: "DKIM", oneLine: "A signature on every email proving which domain sent it, unchanged." },
-  { id: "dmarc", category: "auth", name: "DMARC", oneLine: "Tells receivers what to do with mail that fails SPF and DKIM, and sends you reports." },
-  { id: "mail-from", category: "auth", name: "Custom MAIL FROM", oneLine: "Your own bounce domain, so SPF lines up for DMARC." },
-  { id: "ses", category: "sending", name: "Amazon SES", oneLine: "Amazon's email service: sends and receives all of peyyala's mail." },
-  { id: "spam-rate", category: "sending", name: "Bounces & spam rate", oneLine: "The two numbers that decide whether mail reaches the inbox." },
-  { id: "dnssec", category: "domains", name: "DNSSEC", oneLine: "Signs DNS answers so nobody can forge them on the way." },
-  { id: "lightsail", category: "server", name: "Lightsail", oneLine: "AWS's simple fixed-price server: one box for all the apps and the database." },
-  { id: "caddy", category: "server", name: "Caddy", oneLine: "The web server in front of every app, with HTTPS done for you." },
-  { id: "postgres", category: "data", name: "PostgreSQL", oneLine: "The database: one Postgres 18 server, one database per app." },
-  { id: "backups", category: "data", name: "Backups", oneLine: "Nightly copies of every database, kept off the server." },
-];
 
 type Todo = {
   id: string;

@@ -1,0 +1,22 @@
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.plain {
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.good {
+  background: var(--brand);
+}
+
+.info {
+  background: var(--info);
+}
+
+.bad {
+  background: var(--bad);
+}

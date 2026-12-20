@@ -1,12 +1,13 @@
 "use client";
 
 // The pop-ups that add and change to-dos
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { deleteTodo, saveTodo } from "@/backend/features/notebook/work/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
 import { FormButton } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
+import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import type { Choices, TodoChoices } from "../choices";
 import { TODO_PAGE, todoCode, todoHref } from "../links";
@@ -55,24 +56,14 @@ const factsOf = (form: FormData): Facts => ({
 });
 
 export function AddTodo({ choices, started }: { choices: Choices; /** It starts in progress */ started?: boolean }) {
-  const { say } = useNotice();
-  const router = useRouter();
-  const here = usePathname();
+  const added = useAdded();
 
   async function add(form: FormData) {
     const facts = factsOf(form);
     const answer = await send(saveTodo, { ...facts, started });
     if (answer.hasError) return answer;
     const { id, no } = answer.data;
-    router.push(todoHref(no));
-    say({
-      text: `Added ${todoCode(no)}`,
-      undo: async () => {
-        router.push(here);
-        const undone = await send(deleteTodo, { id });
-        say({ text: undone.hasError ? undone.error.message : "Undone", bad: undone.hasError });
-      },
-    });
+    added(`Added ${todoCode(no)}`, todoHref(no), () => send(deleteTodo, { id }));
     return answer;
   }
 

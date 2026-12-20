@@ -126,4 +126,8 @@
     gap: 4px 10px;
     padding-left: 66px;
   }
+
+  .row:not(:has(.code)) .end {
+    padding-left: 0;
+  }
 }
