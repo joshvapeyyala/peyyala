@@ -13,7 +13,7 @@ import { ActorTag } from "../components/actor-tag";
 import { AddStep, EditStep, EditWorkflow } from "../components/workflow-forms";
 import { WithGaps } from "../components/written";
 import { stateOf } from "../groups";
-import { productHref, topicHref, workflowGroupHref, workflowHref, workflowsHref } from "../links";
+import { productHref, serviceHref, topicHref, workflowGroupHref, workflowHref, workflowsHref } from "../links";
 import type { Product } from "../product";
 import { itemOf, type Named } from "../topics";
 import type { Workflow } from "../workflows";
@@ -25,8 +25,10 @@ type WorkflowScreenProps = {
   group: Named;
   actors: Named[];
   topics: Named[];
+  /** Stack's services, for the steps that use them */
+  services: Named[];
   note: string;
-  choices: { groups: Named[]; topics: { name: string; options: Named[] }[] };
+  choices: { groups: Named[]; topics: { name: string; options: Named[] }[]; services: { name: string; options: Named[] }[] };
   previous?: Named;
   next?: Named;
 };
@@ -59,7 +61,7 @@ function Fails({ lines, label }: { lines: string[]; label: string }) {
   );
 }
 
-export function WorkflowScreen({ product, workflow, group, actors, topics, note, choices, previous, next }: WorkflowScreenProps) {
+export function WorkflowScreen({ product, workflow, group, actors, topics, services, note, choices, previous, next }: WorkflowScreenProps) {
   const { slug } = product;
   const { id, name, oneLine, start, end, steps, fails } = workflow;
   const place = { product: product.id, workflow: id };
@@ -75,7 +77,7 @@ export function WorkflowScreen({ product, workflow, group, actors, topics, note,
   const action = (
     <>
       <EditWorkflow product={{ id: product.id, slug }} workflow={workflow} choices={choices} />
-      <AddStep place={place} actors={actors} steps={steps} />
+      <AddStep place={place} actors={actors} steps={steps} services={choices.services} />
     </>
   );
 
@@ -103,7 +105,7 @@ export function WorkflowScreen({ product, workflow, group, actors, topics, note,
                     <div className={styles.head}>
                       <ActorTag actors={actors} id={step.by} />
                       {before && before.by !== step.by && <em>← from {actors.find((actor) => actor.id === before.by)?.name}</em>}
-                      <EditStep place={place} step={step} number={i + 1} actors={actors} steps={steps} />
+                      <EditStep place={place} step={step} number={i + 1} actors={actors} steps={steps} services={choices.services} />
                     </div>
                     <p>
                       <WithGaps text={step.does} />
@@ -112,6 +114,17 @@ export function WorkflowScreen({ product, workflow, group, actors, topics, note,
                       <small className={styles.how}>
                         <WithGaps text={step.how} />
                       </small>
+                    )}
+                    {step.uses.length > 0 && (
+                      <div className={styles.uses}>
+                        {services
+                          .filter((service) => step.uses.includes(service.id))
+                          .map((service) => (
+                            <Link key={service.id} href={serviceHref(slug, service.id)}>
+                              <small>Uses</small> {service.name}
+                            </Link>
+                          ))}
+                      </div>
                     )}
                     {step.fails.length > 0 && <Fails lines={step.fails} label="What can go wrong here" />}
                   </div>

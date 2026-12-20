@@ -1,4 +1,4 @@
-// One group of a product's guide: a category of topics, or a group of workflows
+// One group of a product's guide: a category of topics, or a group of workflows or services
 import { Trail } from "../../../../components/frame/trail";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -7,14 +7,15 @@ import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { EditGroup } from "../components/group-forms";
 import { AddTopic } from "../components/topic-forms";
+import { AddService } from "../components/service-forms";
 import { AddWorkflow } from "../components/workflow-forms";
-import { GROUP_KINDS, stateOf, type Group, type GroupKind } from "../groups";
+import { GROUP_KINDS, lookOf, type Group, type GroupKind } from "../groups";
 import { productHref } from "../links";
 import type { Product } from "../product";
 import { itemOf, type Named } from "../topics";
 
 /** What adds an item to a group of each kind */
-const ADD = { categories: AddTopic, workflowGroups: AddWorkflow };
+const ADD = { categories: AddTopic, workflowGroups: AddWorkflow, serviceGroups: AddService };
 
 type GroupScreenProps = { product: Product; kind: GroupKind; group: Group; choices: Named[]; previous?: Named; next?: Named };
 
@@ -41,7 +42,7 @@ export function GroupScreen({ product, kind, group, choices, previous, next }: G
         {items.length ? (
           <Rows>
             {items.map((item) => {
-              const { name, tone } = stateOf(kind, item);
+              const { name, tone } = lookOf(kind, item);
               return (
                 <Row key={item.id} item={itemOf(product.id, item.id)} title={item.name} note={item.oneLine} href={itemHref(slug, item.id)}>
                   <Pill tone={tone}>{name}</Pill>

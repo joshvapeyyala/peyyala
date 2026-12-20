@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import * as learn from "./peyyala/sample/learn";
 import { productTopics } from "./peyyala/sample/product-topics";
+import { productServices } from "./peyyala/sample/product-services";
 import { productWorkflows } from "./peyyala/sample/product-workflows";
 import { products as sampleProducts } from "./peyyala/sample/products";
 import * as work from "./peyyala/sample/work";
@@ -68,7 +69,7 @@ async function fillWork(db: Db) {
 }
 
 async function fillProducts(db: Db) {
-  const rows = sampleProducts.map((row) => ({ ...row, guide: { ...row.guide, topics: productTopics[row.slug], ...productWorkflows[row.slug] } }));
+  const rows = sampleProducts.map((row) => ({ ...row, guide: { ...row.guide, topics: productTopics[row.slug], ...productWorkflows[row.slug], services: productServices[row.slug] } }));
   if (!(await db.$count(products))) {
     await db.insert(products).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} products`;
@@ -78,6 +79,7 @@ async function fillProducts(db: Db) {
   const parts = [
     { name: "topics", fill: (guide: (typeof rows)[number]["guide"]) => ({ topics: guide.topics }) },
     { name: "workflows", fill: ({ workflows, workflowGroups }: (typeof rows)[number]["guide"]) => ({ workflows, workflowGroups }) },
+    { name: "services", fill: ({ services }: (typeof rows)[number]["guide"]) => ({ services }) },
   ] as const;
   const filled: string[] = [];
   for (const { name, fill } of parts) {

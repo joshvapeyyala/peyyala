@@ -44,7 +44,8 @@ export function AddWorkflow({ product, groups, groupId = groups[0].id }: { produ
   );
 }
 
-type Choices = { groups: Named[]; topics: { name: string; options: Named[] }[] };
+type Picks = { name: string; options: Named[] }[];
+type Choices = { groups: Named[]; topics: Picks; services: Picks };
 
 export function EditWorkflow({ product, workflow, choices }: { product: Place; workflow: Workflow; choices: Choices }) {
   const { save } = useSave(saveProductWorkflow);
@@ -97,12 +98,13 @@ function places(steps: Step[], step?: Step) {
   }));
 }
 
-const stepFields = (step: Partial<Step>, actors: Named[], steps: Step[], at: number): Field[] => [
+const stepFields = (step: Partial<Step>, actors: Named[], steps: Step[], at: number, services: Picks): Field[] => [
   { kind: "choice", name: "by", label: "Who does it", value: step.by ?? actors[0]?.id, options: actors, half: true },
   { kind: "text", name: "newActor", label: "Or someone new", hint: "optional", value: "", max: 40, example: "e.g. Admin", half: true },
   { kind: "text", name: "does", label: "What happens", hint: GAPS, value: step.does, max: 300, example: "e.g. Checks the email and password." },
   { kind: "words", name: "how", label: "Behind the scenes", hint: "optional", value: step.how, rows: 3, example: "e.g. better-auth checks the password hash in PostgreSQL." },
   { kind: "words", name: "fails", label: "What can go wrong here", hint: "one per line", value: step.fails?.join("\n"), rows: 2, example: "e.g. The password is wrong." },
+  { kind: "picks", name: "uses", label: "Uses from Stack", value: step.uses ?? [], groups: services, empty: "This product has nothing in Stack yet." },
   { kind: "choice", name: "at", label: step.id ? "Move to" : "Put it", value: String(at), options: places(steps, step.id ? (step as Step) : undefined) },
 ];
 const readStep = (form: FormData) => ({
@@ -111,12 +113,13 @@ const readStep = (form: FormData) => ({
   does: textOf(form, "does"),
   how: textOf(form, "how"),
   fails: toLines(textOf(form, "fails")),
+  uses: form.getAll("uses").map(String),
   at: Number(textOf(form, "at")),
 });
 
-type StepsProps = { place: WorkflowPlace; actors: Named[]; steps: Step[] };
+type StepsProps = { place: WorkflowPlace; actors: Named[]; steps: Step[]; /** What a step can use, from Stack */ services: Picks };
 
-export function AddStep({ place, actors, steps }: StepsProps) {
+export function AddStep({ place, actors, steps, services }: StepsProps) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -128,23 +131,23 @@ export function AddStep({ place, actors, steps }: StepsProps) {
   }
 
   return (
-    <FormButton look="main" title="Add a step" about="Who does what, one thing at a time." fields={stepFields({}, actors, steps, steps.length)} action="Add step" save={add}>
+    <FormButton look="main" title="Add a step" about="Who does what, one thing at a time." fields={stepFields({}, actors, steps, steps.length, services)} action="Add step" save={add}>
       <Icon name="plus" /> Add step
     </FormButton>
   );
 }
 
-export function EditStep({ place, step, number, actors, steps }: StepsProps & { step: Step; number: number }) {
+export function EditStep({ place, step, number, actors, steps, services }: StepsProps & { step: Step; number: number }) {
   const { save } = useSave(saveProductStep);
   const { removeSoon } = useNotice();
-  const { id, by, does, how, fails } = step;
+  const { id, by, does, how, fails, uses } = step;
   return (
     <FormButton
       look="small"
       label={`Edit step ${number}`}
       title={`Edit step ${number}`}
-      fields={stepFields(step, actors, steps, number - 1)}
-      save={(form) => save({ ...place, id, ...readStep(form) }, { said: `Saved step ${number}`, undo: { ...place, id, by, does, how, fails, at: number - 1 } })}
+      fields={stepFields(step, actors, steps, number - 1, services)}
+      save={(form) => save({ ...place, id, ...readStep(form) }, { said: `Saved step ${number}`, undo: { ...place, id, by, does, how, fails, uses, at: number - 1 } })}
       remove={{ name: "Delete step", run: () => removeSoon({ item: itemOf(place.product, place.workflow, id), text: `Deleted step ${number}`, remove: () => send(deleteProductStep, { ...place, id }) }) }}
     >
       Edit

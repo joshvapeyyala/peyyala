@@ -12,6 +12,10 @@ export const workflowsHref = (slug: string) => `${productHref(slug)}/workflows`;
 export const workflowHref = (slug: string, id: string) => `${workflowsHref(slug)}/${id}`;
 export const workflowGroupHref = (slug: string, id: string) => `${workflowsHref(slug)}/group/${id}`;
 
+export const stackHref = (slug: string) => `${productHref(slug)}/stack`;
+export const serviceHref = (slug: string, id: string) => `${stackHref(slug)}/${id}`;
+export const serviceGroupHref = (slug: string, id: string) => `${stackHref(slug)}/group/${id}`;
+
 /** The pages every product has */
 const pages = [
   { id: "", name: "Overview" },
@@ -27,7 +31,9 @@ export const productSection = ({ slug, name, emoji }: { slug: string; name: stri
 
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];
-export const productGroups = (slug: string, { categories, workflowGroups }: { categories: Counted; workflowGroups: Counted }): Record<string, NavGroup[]> => ({
+type Groups = { categories: Counted; workflowGroups: Counted; serviceGroups: Counted };
+export const productGroups = (slug: string, { categories, workflowGroups, serviceGroups }: Groups): Record<string, NavGroup[]> => ({
   [topicsHref(slug)]: categories.map(({ id, name, count }) => ({ name, href: categoryHref(slug, id), count })),
   [workflowsHref(slug)]: workflowGroups.map(({ id, name, count }) => ({ name, href: workflowGroupHref(slug, id), count })),
+  [stackHref(slug)]: serviceGroups.map(({ id, name, count }) => ({ name, href: serviceGroupHref(slug, id), count })),
 });

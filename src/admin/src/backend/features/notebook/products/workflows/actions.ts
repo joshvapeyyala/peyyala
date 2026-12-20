@@ -69,12 +69,14 @@ const stepInput = z.object({
   does: z.string().trim().min(1, "Say what happens").max(300, "Keep it under 300 characters").optional(),
   how: textOrNothing(LONG).optional(),
   fails,
+  /** Stack's services it uses */
+  uses: z.array(id).max(50).optional(),
   /** Where it goes, counted without it: 0 is first */
   at: z.number().int().min(0).optional(),
 });
 
 export async function saveProductStep(input: z.input<typeof stepInput>) {
-  return runAction(stepInput, input, ({ product, workflow, id, by, newActor, at, ...change }) =>
+  return runAction(stepInput, input, ({ product, workflow, id, by, newActor, at, uses, ...change }) =>
     changeGuide(product, (guide) =>
       inWorkflow(guide, workflow, ({ steps }) => {
         if (!id && !change.does) return failure(400, "Say what happens", { field: "does" });
@@ -85,7 +87,9 @@ export async function saveProductStep(input: z.input<typeof stepInput>) {
           if (!known) guide.actors.push({ id: who, name: newActor });
         }
         if ((!id || who) && !guide.actors.some((actor) => actor.id === who)) return failure(400, "Pick who does it", { field: "by" });
-        const saved = put(steps, id, { ...change, by: who }, () => ({ id: randomUUID(), by: who!, does: change.does!, how: null, fails: [], uses: [] }), "Step");
+        // Only services there still are
+        const used = uses?.filter((service) => guide.services.some((other) => other.id === service));
+        const saved = put(steps, id, { ...change, by: who, uses: used }, () => ({ id: randomUUID(), by: who!, does: change.does!, how: null, fails: [], uses: [] }), "Step");
         if (saved.hasError || at === undefined) return saved;
         const [step] = steps.splice(steps.findIndex((other) => other.id === saved.data.id), 1);
         steps.splice(Math.min(at, steps.length), 0, step);

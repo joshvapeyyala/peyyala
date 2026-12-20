@@ -1,4 +1,4 @@
-// A product has its own side list, with its own pages
+// A product has its own side list, with its own pages and their groups
 import { notFound } from "next/navigation";
 import { getProduct } from "@/backend/features/notebook/products/data";
 import { WithSideList } from "@/frontend/components/frame/side-list";

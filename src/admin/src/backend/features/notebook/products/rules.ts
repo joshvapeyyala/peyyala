@@ -1,6 +1,6 @@
 // The rules about a product's guide: what it starts with, and what's still to
 // write. No database here.
-import type { ProductActor, ProductGroup, ProductGuide, ProductTopic, ProductWorkflow } from "@peyyala/db/peyyala/schema/index";
+import type { ProductActor, ProductGroup, ProductGuide, ProductService, ProductTopic, ProductWorkflow } from "@peyyala/db/peyyala/schema/index";
 
 const CATEGORIES: ProductGroup[] = [
   { id: "basics", name: "Basics", hint: "what it is, who it's for, starting, their data" },
@@ -15,6 +15,13 @@ const ACTORS: ProductActor[] = [
   { id: "server", name: "Server" },
   { id: "email", name: "Email" },
   { id: "outside", name: "Outside service" },
+];
+const SERVICE_GROUPS: ProductGroup[] = [
+  { id: "domains", name: "Domains", hint: "its addresses, and who answers for them" },
+  { id: "mail", name: "Email", hint: "sending, receiving, and proving it's really from it" },
+  { id: "aws", name: "AWS", hint: "servers, files and backups on AWS" },
+  { id: "outside", name: "Outside AWS", hint: "hosting, databases and sign-in elsewhere" },
+  { id: "server", name: "On shared-1", hint: "its place on the shared Lightsail server" },
 ];
 const ASKERS: ProductGroup[] = [
   { id: "user", name: "Customers & users", hint: "people who'd use it or pay for it" },
@@ -39,6 +46,8 @@ export const fullGuide = (guide: ProductGuide) => ({
   workflowGroups: guide.workflowGroups ?? WORKFLOW_GROUPS,
   workflows: guide.workflows ?? [],
   actors: guide.actors ?? ACTORS,
+  serviceGroups: guide.serviceGroups ?? SERVICE_GROUPS,
+  services: guide.services ?? [],
 });
 export type FullGuide = ReturnType<typeof fullGuide>;
 
@@ -66,6 +75,9 @@ export function workflowGaps({ oneLine, start, end, steps, fails }: ProductWorkf
   const texts = [oneLine, start, end, ...fails, ...steps.flatMap(({ does, how, fails }) => [does, how, ...fails])];
   return sum(texts.map(gapsIn));
 }
+
+/** "To find out" counts as one, and so does each thing [in square brackets] */
+export const serviceGaps = ({ state, text }: ProductService) => (state === "fill" ? 1 : 0) + gapsIn(text);
 
 /** Where something stands: nothing in it yet, still has gaps, or done */
 export const stateOf = (gaps: number, empty: boolean) => (empty ? "empty" : gaps ? "gaps" : "written") satisfies string as "empty" | "gaps" | "written";

@@ -147,6 +147,19 @@ export type ProductWorkflow = {
   topics: string[];
 };
 
+/** Something a product runs on. state: in use now, changing, planned, going away, or still to find out.
+ *  own: each product has its own (or it's shared). todoId: a to-do it's waiting on. */
+export type ProductService = {
+  id: string;
+  groupId: string;
+  name: string;
+  oneLine: string | null;
+  state: "now" | "move" | "plan" | "gone" | "fill";
+  own: boolean;
+  text: string | null;
+  todoId: string | null;
+};
+
 /** Everything written about a product, kept in its row. A part nobody has written is left out. */
 export type ProductGuide = {
   category?: string | null;
@@ -171,6 +184,9 @@ export type ProductGuide = {
   workflows?: ProductWorkflow[];
   /** Who does its workflows' steps. Left out: the usual ones. */
   actors?: ProductActor[];
+  /** What its services are sorted into. Left out: the usual ones. */
+  serviceGroups?: ProductGroup[];
+  services?: ProductService[];
 };
 
 export const products = pgTable("products", {

@@ -49,6 +49,12 @@ export function Fields({ fields, problem }: { fields: Field[]; problem?: { field
       {fields.map((field) =>
         field.kind === "picks" ? (
           <div key={field.name} className={styles.field}>
+            {/* Alone in a pop-up, its title names it */}
+            {fields.length > 1 && (
+              <span>
+                {field.label} {field.hint && <i>{field.hint}</i>}
+              </span>
+            )}
             <Picks field={field} />
           </div>
         ) : (
