@@ -1,0 +1,199 @@
+.round {
+  display: grid;
+  gap: 14px;
+  max-width: 820px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.dots {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dots i {
+  flex: 0 1 22px;
+  min-width: 8px;
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.dots .now {
+  background: var(--ink);
+}
+
+.dots .knew {
+  background: var(--brand);
+}
+
+.dots .miss {
+  background: var(--bad);
+}
+
+.dots .skip {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.card {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  /* Clear of the top bar, with the line above it, when a new card comes */
+  scroll-margin: 130px 0 20px;
+}
+
+.from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.card h2 {
+  margin-bottom: 18px;
+  font: 600 22px/1.35 var(--serif);
+}
+
+/* Focused for the keyboard and screen readers, not something to press */
+.card [tabindex="-1"]:focus {
+  outline: none;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.card textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  field-sizing: content;
+  min-height: 96px;
+  resize: vertical;
+}
+
+.card textarea::placeholder {
+  color: var(--muted);
+}
+
+.card textarea:focus {
+  border-color: var(--brand);
+  outline: 3px solid var(--brand-soft);
+}
+
+.both {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.said,
+.answer {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.said {
+  border: 1px dashed var(--line);
+}
+
+.answer {
+  background: var(--page);
+}
+
+.buttons {
+  scroll-margin-bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.buttons > span {
+  margin-right: auto;
+  color: var(--soft);
+}
+
+.buttons > a:not([class]) {
+  margin-right: 8px;
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.buttons > a:not([class]):hover,
+.read a:hover {
+  text-decoration: underline;
+}
+
+.round kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font: 600 11px/18px var(--sans);
+}
+
+.keys {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.numbers {
+  margin: 10px 0 14px;
+  color: var(--soft);
+}
+
+.read {
+  margin-bottom: 16px;
+}
+
+.read a {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+/* No keyboard to press them on */
+@media (hover: none) {
+  .round kbd,
+  .keys {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 18px;
+  }
+
+  .both {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .buttons > span {
+    flex-basis: 100%;
+  }
+}

@@ -1,6 +1,8 @@
 // One log entry: what we did, why, and what else we looked at
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ButtonLink } from "../../../../components/ui/button";
+import { Icon } from "../../../../components/ui/icon";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -10,6 +12,7 @@ import { Words } from "../../../../components/ui/words";
 import { formatDate, formatMonth } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Topics, type TopicLink } from "../../components/topics";
+import { roundHref } from "../../learn/links";
 import type { Choices } from "../choices";
 import { EditEntry, EditEntryPart, EditEntryTopics, type EditableEntry } from "../components/entry-forms";
 import type { EntryLine } from "../components/entry-rows";
@@ -33,10 +36,20 @@ export function EntryScreen({ entry, note, choices, newer, older }: { entry: Ent
     { id: "topics", title: "Topics", action: <EditEntryTopics entry={entry} choices={choices} />, body: topicLinks.length ? <Topics topics={topicLinks} /> : <Empty>No topics yet.</Empty> },
     { id: "notes", title: "My notes", action: undefined, body: <Note key={id} name={`log/${id}`} label="My notes" body={note} example="What you'd say about it, what you'd do differently…" /> },
   ];
+  const action = (
+    <>
+      {entry.why && (
+        <ButtonLink href={roundHref("all", { entry: id })}>
+          <Icon name="play" /> Practise
+        </ButtonLink>
+      )}
+      <EditEntry entry={entry} choices={choices} />
+    </>
+  );
   return (
     <>
       <Trail steps={[{ name: formatMonth(day), href: monthHref(day.slice(0, 7)) }, { name: title }]} />
-      <PageTitle title={title} action={<EditEntry entry={entry} choices={choices} />}>
+      <PageTitle title={title} action={action}>
         {formatDate(day)}
         {todo && (
           <>

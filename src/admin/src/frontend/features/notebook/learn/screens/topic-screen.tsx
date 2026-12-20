@@ -2,6 +2,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trail } from "../../../../components/frame/trail";
+import { ButtonLink } from "../../../../components/ui/button";
+import { Icon } from "../../../../components/ui/icon";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -15,7 +17,7 @@ import { Topics } from "../../components/topics";
 import { entryHref, todoCode, todoHref } from "../../work/links";
 import { AddQuestion, Questions, type Question } from "../components/questions";
 import { EditRelated, EditTopic, EditTopicPart, type EditableTopic } from "../components/topic-forms";
-import { categoryHref, topicHref } from "../links";
+import { categoryHref, roundHref, topicHref } from "../links";
 import { TOPIC_STATE, type TopicState } from "../states";
 import { isWritten, TOPIC_PARTS, type TopicWords } from "../topic-parts";
 import styles from "./topic-screen.module.css";
@@ -110,10 +112,21 @@ export function TopicScreen({ topic, category, note, related, cameUp, choices, p
     { id: "notes", title: "My notes", body: <Note key={id} name={`topic/${id}`} label="My notes" body={note} example="How you'd explain it, what tripped you up, what to read next…" /> },
   );
 
+  const action = (
+    <>
+      <EditTopic topic={topic} categories={choices.categories} />
+      {questions.length > 0 && (
+        <ButtonLink look="main" href={roundHref("all", { topic: id })}>
+          <Icon name="play" /> Practise
+        </ButtonLink>
+      )}
+    </>
+  );
+
   return (
     <>
       <Trail steps={[{ name: category.name, href: categoryHref(category.id) }, { name }]} />
-      <PageTitle title={name} action={<EditTopic topic={topic} categories={choices.categories} />}>
+      <PageTitle title={name} action={action}>
         {oneLine}
       </PageTitle>
       <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>

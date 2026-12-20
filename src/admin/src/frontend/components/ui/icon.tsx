@@ -7,6 +7,7 @@ const PATHS = {
   down: "M12 5v14M6 13l6 6 6-6",
   apps: "M4 4h2v2H4zM11 4h2v2h-2zM18 4h2v2h-2zM4 11h2v2H4zM11 11h2v2h-2zM18 11h2v2h-2zM4 18h2v2H4zM11 18h2v2h-2zM18 18h2v2h-2z",
   open: "m9 5 7 7-7 7",
+  play: "M8 5.5v13l10-6.5z",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   menu: "M4 6h16M4 12h16M4 18h16",
   home: "m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6",

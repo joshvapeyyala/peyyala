@@ -10,7 +10,7 @@ import { getNote } from "../notes/data";
 import { resultOf, stateOf, type Result } from "./rules";
 
 /** Everything once per request, however many parts of the page ask */
-const load = cache(async () => {
+export const loadLearn = cache(async () => {
   await requireAdmin();
   const [categoryRows, topicRows, questionRows] = await Promise.all([
     db().select().from(learnCategories).orderBy(asc(learnCategories.position), asc(learnCategories.createdAt)),
@@ -33,30 +33,30 @@ const load = cache(async () => {
   return { categories, topics: categories.flatMap(({ topics }) => topics), counts: countUp(questions.map(({ result }) => result)) };
 });
 
-function countUp(results: Result[]) {
+export function countUp(results: Result[]) {
   const count = (wanted: Result) => results.filter((result) => result === wanted).length;
-  return { all: results.length, knew: count("knew"), due: count("due"), miss: count("miss") };
+  return { all: results.length, knew: count("knew"), due: count("due"), miss: count("miss"), new: count("new") };
 }
 
 /** The ones beside an item in its list */
-const beside = <T>(list: T[], index: number) => ({ previous: list[index - 1], next: list[index + 1] });
+export const beside = <T>(list: T[], index: number) => ({ previous: list[index - 1], next: list[index + 1] });
 
 const choicesOf = (categories: { id: string; name: string }[]) => categories.map(({ id, name }) => ({ id, name }));
 
 export async function getTopics() {
-  const { categories, topics, counts } = await load();
+  const { categories, topics, counts } = await loadLearn();
   return { categories, topicCount: topics.length, questions: counts, choices: choicesOf(categories) };
 }
 
 export async function getCategory(id: string) {
-  const { categories } = await load();
+  const { categories } = await loadLearn();
   const index = categories.findIndex((category) => category.id === id);
   if (index < 0) return;
   return { category: categories[index], choices: choicesOf(categories), ...beside(categories, index) };
 }
 
 export async function getTopic(id: string) {
-  const { categories, topics } = await load();
+  const { categories, topics } = await loadLearn();
   const index = topics.findIndex((topic) => topic.id === id);
   if (index < 0) return;
   const topic = topics[index];
@@ -91,6 +91,6 @@ export async function getTopic(id: string) {
 
 /** How many, for the side list and the Sections page */
 export async function getLearnCounts() {
-  const { categories, topics, counts } = await load();
-  return { topics: topics.length, questions: counts, categories: categories.map(({ id, name, topics: own }) => ({ id, name, count: own.length })) };
+  const { categories, topics, counts } = await loadLearn();
+  return { topics: topics.length, questions: counts, categories: categories.map(({ id, name, topics: own }) => ({ id, name, topics: own.length, questions: own.reduce((sum, topic) => sum + topic.counts.all, 0) })) };
 }

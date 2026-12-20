@@ -1,5 +1,7 @@
 // One category: its topics, and how you're doing on each
 import { Trail } from "../../../../components/frame/trail";
+import { ButtonLink } from "../../../../components/ui/button";
+import { Icon } from "../../../../components/ui/icon";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
@@ -7,7 +9,7 @@ import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { EditCategory } from "../components/category-forms";
 import { AddTopic } from "../components/topic-forms";
-import { categoryHref, topicHref } from "../links";
+import { categoryHref, roundHref, topicHref } from "../links";
 import { TOPIC_STATE } from "../states";
 import type { Category } from "./topics-screen";
 
@@ -20,6 +22,11 @@ export function CategoryScreen({ category, choices, previous, next }: CategorySc
   const { id, name, hint, topics, done } = category;
   const action = (
     <>
+      {topics.some(({ counts }) => counts.all > 0) && (
+        <ButtonLink href={roundHref("all", { category: id })}>
+          <Icon name="play" /> Practise
+        </ButtonLink>
+      )}
       <EditCategory category={category} />
       <AddTopic categories={choices} categoryId={id} />
     </>

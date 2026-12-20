@@ -128,12 +128,13 @@ export async function deleteQuestion(input: z.input<typeof idOnly>) {
   });
 }
 
-const answerInput = z.object({ id, knew: z.boolean() });
+const answerInput = z.object({ kind: z.enum(["question", "entry"]), id, knew: z.boolean() });
 
-/** Whether you knew a question, today */
+/** Whether you knew a question, or the why of a log entry, today */
 export async function recordAnswer(input: z.input<typeof answerInput>) {
-  return runAction(answerInput, input, async ({ id, knew }) => {
-    const saved = await db().update(learnQuestions).set({ knew, answeredOn: today() }).where(eq(learnQuestions.id, id)).returning({ id: learnQuestions.id });
+  return runAction(answerInput, input, async ({ kind, id, knew }) => {
+    const table = kind === "question" ? learnQuestions : logEntries;
+    const saved = await db().update(table).set({ knew, answeredOn: today() }).where(eq(table.id, id)).returning({ id: table.id });
     return saved.length ? success({ id }, "Answer saved") : failure(404, "Question not found");
   });
 }

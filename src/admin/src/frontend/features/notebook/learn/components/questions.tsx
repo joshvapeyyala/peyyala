@@ -77,7 +77,7 @@ function QuestionCard({ item }: { item: Question }) {
           <span>Did you know it?</span>
           {ANSWERS.map((choice) => (
             // Not "disabled" while saving: the button would lose the keyboard
-            <button key={choice.name} type="button" aria-pressed={knew === choice.knew} aria-disabled={saving || undefined} onClick={() => !saving && void saveAnswer({ id, knew: choice.knew })}>
+            <button key={choice.name} type="button" aria-pressed={knew === choice.knew} aria-disabled={saving || undefined} onClick={() => !saving && void saveAnswer({ kind: "question", id, knew: choice.knew })}>
               {choice.name}
             </button>
           ))}
