@@ -47,9 +47,7 @@
   color: var(--soft);
 }
 
-.words mark,
-.list mark,
-.terms mark {
+.gap {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--warn-bg);

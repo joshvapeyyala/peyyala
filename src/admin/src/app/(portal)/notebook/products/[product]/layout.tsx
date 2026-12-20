@@ -7,9 +7,9 @@ import { productGroups, productSection, PRODUCTS_PAGE } from "@/frontend/feature
 export const instant = false;
 
 export default async function ProductLayout({ params, children }: LayoutProps<"/notebook/products/[product]">) {
-  const { product, categories } = (await getProduct((await params).product)) ?? notFound();
+  const { product, ...groups } = (await getProduct((await params).product)) ?? notFound();
   return (
-    <WithSideList base={PRODUCTS_PAGE} sections={[productSection(product)]} groups={productGroups(product.slug, categories)} kind={{ name: "Product", all: "All products" }}>
+    <WithSideList base={PRODUCTS_PAGE} sections={[productSection(product)]} groups={productGroups(product.slug, groups)} kind={{ name: "Product", all: "All products" }}>
       {children}
     </WithSideList>
   );

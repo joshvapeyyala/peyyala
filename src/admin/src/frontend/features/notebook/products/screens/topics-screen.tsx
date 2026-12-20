@@ -5,14 +5,14 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
 import { CategoryCards } from "../../components/category-cards";
-import { AddCategory, AddTopic } from "../components/topic-forms";
-import { categoryHref, productHref, topicHref } from "../links";
+import { AddGroup } from "../components/group-forms";
+import { AddTopic } from "../components/topic-forms";
+import { toCards } from "../groups";
+import { productHref } from "../links";
 import type { Product } from "../product";
-import { itemOf, stateOf, type Category, type Topic } from "../topics";
+import type { Category } from "../topics";
 
 type TopicsScreenProps = { product: Product; categories: Category[]; counts: { all: number; written: number; gaps: number; questions: number } };
-
-const textFor = ({ state, gaps }: Topic) => (state === "empty" ? "not started" : gaps ? plural(gaps, "gap") : "");
 
 export function TopicsScreen({ product, categories, counts }: TopicsScreenProps) {
   const { id, slug, name } = product;
@@ -24,18 +24,10 @@ export function TopicsScreen({ product, categories, counts }: TopicsScreenProps)
     { name: "Gaps", count: counts.gaps, of: "to fill in" },
     { name: "Questions", count: counts.questions },
   ];
-  const cards = categories.map(({ id, name, hint, topics, done }) => ({
-    id: itemOf(product.id, id),
-    name,
-    hint,
-    href: categoryHref(slug, id),
-    done,
-    topics: topics.map((topic) => ({ id: itemOf(product.id, topic.id), name: topic.name, href: topicHref(slug, topic.id), state: stateOf(topic), text: textFor(topic), needsYou: topic.gaps > 0 })),
-  }));
   const action = (
     <>
-      <AddCategory product={place} first={!categories.length} />
-      {categories.length > 0 && <AddTopic product={place} categories={categories.map(({ id, name }) => ({ id, name }))} />}
+      <AddGroup product={place} kind="categories" first={!categories.length} />
+      {categories.length > 0 && <AddTopic product={place} groups={categories.map(({ id, name }) => ({ id, name }))} />}
     </>
   );
   return (
@@ -46,7 +38,7 @@ export function TopicsScreen({ product, categories, counts }: TopicsScreenProps)
       </PageTitle>
       <Counts counts={numbers} />
       <Section title="Categories" aside={categories.length ? plural(categories.length, "category", "categories") : undefined}>
-        {categories.length ? <CategoryCards categories={cards} done="written" /> : <Empty>Nothing yet. Add the first category, like Basics.</Empty>}
+        {categories.length ? <CategoryCards categories={toCards("categories", place, categories)} done="written" /> : <Empty>Nothing yet. Add the first category, like Basics.</Empty>}
       </Section>
     </>
   );

@@ -3,8 +3,8 @@ import { textToTerms } from "../../learn/topic-parts";
 import type { Look } from "../topics";
 import styles from "./written.module.css";
 
-function WithGaps({ text }: { text: string }) {
-  return text.split(/(\[[^\]]+\])/).map((part, i) => (i % 2 ? <mark key={i}>{part.slice(1, -1)}</mark> : part));
+export function WithGaps({ text }: { text: string }) {
+  return text.split(/(\[[^\]]+\])/).map((part, i) => (i % 2 ? <mark key={i} className={styles.gap}>{part.slice(1, -1)}</mark> : part));
 }
 
 const linesOf = (text: string) => text.split("\n").filter((line) => line.trim());

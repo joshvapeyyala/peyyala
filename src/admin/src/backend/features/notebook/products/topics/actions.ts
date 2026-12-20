@@ -1,90 +1,26 @@
 "use server";
 
-// Saves for a product's topics: their categories, the topics, and the sections
-// and questions on each. To add something, leave out its id. To change it, send
+// Saves for a product's topics, and the sections and questions on each. To add something, leave out its id. To change it, send
 // its id and only what changed.
 import { randomUUID } from "node:crypto";
-import { failure, success, type ApiResult } from "@peyyala/api/response";
-import { notes, products } from "@peyyala/db/peyyala/schema/index";
+import { failure, success } from "@peyyala/api/response";
+import { notes } from "@peyyala/db/peyyala/schema/index";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { runAction } from "@/backend/lib/action";
 import { db } from "@/backend/lib/db";
 import { id as rowId, LONG, textOrNothing, title } from "@/backend/lib/inputs";
 import { today } from "@/backend/lib/today";
-import { fullGuide, type FullGuide } from "../rules";
+import { changeGuide, inItem, put, shortId, take, type Saved } from "../guide";
+import type { FullGuide } from "../rules";
 
-/** Things inside a guide have short ids */
-const id = z.string().regex(/^[a-z0-9-]{1,80}$/, "Reload the page and try again");
+const id = shortId;
 const product = rowId;
 const topic = id;
 
-type Saved = ApiResult<{ id: string }>;
-
-/** Changes a product's guide. Its row is locked meanwhile, so two saves at once
- *  can't undo each other. change() edits the guide it gets. */
-const changeGuide = (productId: string, change: (guide: FullGuide) => Saved) =>
-  db().transaction(async (tx): Promise<Saved> => {
-    const [row] = await tx.select({ guide: products.guide }).from(products).where(eq(products.id, productId)).for("update");
-    if (!row) return failure(404, "Product not found");
-    const guide = structuredClone(fullGuide(row.guide));
-    const result = change(guide);
-    if (!result.hasError) await tx.update(products).set({ guide, updatedAt: new Date() }).where(eq(products.id, productId));
-    return result;
-  });
-
-/** Only what was sent */
-const sent = <T extends object>(change: T) => Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined)) as Partial<T>;
-
-/** Adds an item to its list, or changes the one with that id */
-function put<T extends { id: string }>(list: T[], id: string | undefined, change: Partial<Omit<T, "id">>, fresh: () => T, name: string): Saved {
-  if (!id) {
-    const item = { ...fresh(), ...sent(change) };
-    list.push(item);
-    return success({ id: item.id }, `${name} saved`);
-  }
-  const item = list.find((other) => other.id === id);
-  if (!item) return failure(404, `${name} not found`);
-  Object.assign(item, sent(change));
-  return success({ id }, `${name} saved`);
-}
-
-function take(list: { id: string }[], id: string, name: string): Saved {
-  const index = list.findIndex((item) => item.id === id);
-  if (index < 0) return failure(404, `${name} not found`);
-  list.splice(index, 1);
-  return success({ id }, `${name} deleted`);
-}
-
-const inTopic = (guide: FullGuide, id: string, change: (topic: FullGuide["topics"][number]) => Saved) => {
-  const found = guide.topics.find((topic) => topic.id === id);
-  return found ? change(found) : failure(404, "Topic not found");
-};
-
-const categoryInput = z.object({ product, id: id.optional(), name: title.optional(), hint: textOrNothing(160).optional() });
-
-export async function saveProductCategory(input: z.input<typeof categoryInput>) {
-  return runAction(categoryInput, input, ({ product, id, name, hint }) =>
-    changeGuide(product, ({ categories }) => {
-      if (!id && !name) return failure(400, "Give it a name", { field: "name" });
-      if (name && categories.some((other) => other.id !== id && other.name.toLowerCase() === name.toLowerCase())) {
-        return failure(409, `There's already a category called ${name}`, { field: "name" });
-      }
-      return put(categories, id, { name, hint }, () => ({ id: randomUUID(), name: name!, hint: null }), "Category");
-    }),
-  );
-}
+const inTopic = (guide: FullGuide, id: string, change: (topic: FullGuide["topics"][number]) => Saved) => inItem(guide.topics, id, "Topic", change);
 
 const inProduct = z.object({ product, id });
-
-/** Deletes a category with no topics in it */
-export async function deleteProductCategory(input: z.input<typeof inProduct>) {
-  return runAction(inProduct, input, ({ product, id }) =>
-    changeGuide(product, ({ categories, topics }) =>
-      topics.some(({ categoryId }) => categoryId === id) ? failure(409, "It still has topics. Move or delete them first.") : take(categories, id, "Category"),
-    ),
-  );
-}
 
 const topicInput = z.object({ product, id: id.optional(), name: title.optional(), oneLine: textOrNothing(160).optional(), categoryId: id.optional() });
 
@@ -98,10 +34,14 @@ export async function saveProductTopic(input: z.input<typeof topicInput>) {
   );
 }
 
-/** Deletes a topic, with its sections, questions and your notes on it */
+/** Deletes a topic, with its sections, questions and your notes on it. Workflows keep going without it. */
 export async function deleteProductTopic(input: z.input<typeof inProduct>) {
   return runAction(inProduct, input, async ({ product, id }) => {
-    const deleted = await changeGuide(product, ({ topics }) => take(topics, id, "Topic"));
+    const deleted = await changeGuide(product, ({ topics, workflows }) => {
+      // Workflows it explains stop pointing at it
+      for (const workflow of workflows) workflow.topics = workflow.topics.filter((topic) => topic !== id);
+      return take(topics, id, "Topic");
+    });
     if (!deleted.hasError) await db().delete(notes).where(eq(notes.key, `product/${product}/topic/${id}`));
     return deleted;
   });

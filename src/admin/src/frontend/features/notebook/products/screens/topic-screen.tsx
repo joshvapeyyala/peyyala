@@ -12,7 +12,8 @@ import { AddSection, EditSection, EditTopic } from "../components/topic-forms";
 import { Written } from "../components/written";
 import { categoryHref, productHref, topicHref, topicsHref } from "../links";
 import type { Product } from "../product";
-import { itemOf, stateOf, type Named, type Topic } from "../topics";
+import { stateOf } from "../groups";
+import { itemOf, type Named, type Topic } from "../topics";
 import styles from "./topic-screen.module.css";
 
 type TopicScreenProps = { product: Product; topic: Topic; category: Named; note: string; choices: { categories: Named[]; askers: Named[] }; previous?: Named; next?: Named };
@@ -21,7 +22,7 @@ export function TopicScreen({ product, topic, category, note, choices, previous,
   const { slug } = product;
   const { id, name, oneLine, sections, questions } = topic;
   const place = { product: product.id, topic: id };
-  const state = stateOf(topic);
+  const state = stateOf("categories", topic);
   const inCategory = categoryHref(slug, category.id);
   const beside = (other?: Named) => other && { name: other.name, href: topicHref(slug, other.id) };
   const parts = [...sections.map((section) => ({ id: `section-${section.id}`, title: section.title })), { id: "questions", title: "What people ask" }, { id: "notes", title: "My notes" }];

@@ -1,71 +1,19 @@
 "use client";
 
-// The pop-ups that add and change a product's categories, topics and sections
+// The pop-ups that add and change a product's topics and their sections
 import { useRouter } from "next/navigation";
-import { deleteProductCategory, deleteProductSection, deleteProductTopic, saveProductCategory, saveProductSection, saveProductTopic } from "@/backend/features/notebook/products/topics/actions";
+import { deleteProductSection, deleteProductTopic, saveProductSection, saveProductTopic } from "@/backend/features/notebook/products/topics/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
 import { FormButton } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
-import { plural } from "../../../../lib/format";
-import { categoryHref, topicHref, topicsHref } from "../links";
-import { itemOf, LOOK, type Category, type Look, type Named, type Section, type Topic } from "../topics";
+import { categoryHref, topicHref } from "../links";
+import { itemOf, LOOK, type Look, type Named, type Section, type Topic } from "../topics";
 
 /** A product: its id for saves, its slug for addresses */
 export type Place = { id: string; slug: string };
-
-type CategoryFacts = { name: string; hint: string | null };
-const categoryFields = ({ name, hint }: CategoryFacts): Field[] => [
-  { kind: "text", name: "name", label: "Name", value: name, max: 120, example: "e.g. Features" },
-  { kind: "text", name: "hint", label: "What's in it", hint: "one line, optional", value: hint, max: 160, example: "e.g. What it does, one thing at a time" },
-];
-const categoryOf = (form: FormData): CategoryFacts => ({ name: textOf(form, "name"), hint: textOf(form, "hint") });
-
-export function AddCategory({ product, first }: { product: Place; /** There are none yet */ first: boolean }) {
-  const added = useAdded();
-
-  async function add(form: FormData) {
-    const facts = categoryOf(form);
-    const answer = await send(saveProductCategory, { product: product.id, ...facts });
-    if (answer.hasError) return answer;
-    const { id } = answer.data;
-    added(`Added ${facts.name}`, categoryHref(product.slug, id), () => send(deleteProductCategory, { product: product.id, id }));
-    return answer;
-  }
-
-  return (
-    <FormButton look={first ? "main" : "plain"} title="Add a category" about="Topics live in categories." fields={categoryFields({ name: "", hint: null })} action="Add category" save={add}>
-      <Icon name="plus" /> Add category
-    </FormButton>
-  );
-}
-
-export function EditCategory({ product, category }: { product: Place; category: Category }) {
-  const { save } = useSave(saveProductCategory);
-  const { removeSoon } = useNotice();
-  const router = useRouter();
-  const { id, name, hint, topics } = category;
-  const place = { product: product.id, id };
-
-  function remove() {
-    router.push(topicsHref(product.slug));
-    removeSoon({ item: itemOf(product.id, id), text: `Deleted ${name}`, remove: () => send(deleteProductCategory, place), back: () => router.push(categoryHref(product.slug, id)) });
-  }
-
-  return (
-    <FormButton
-      title="Edit the category"
-      about={topics.length ? `${plural(topics.length, "topic")} in it. To delete it, move or delete them first.` : "It's empty, so you can delete it."}
-      fields={categoryFields(category)}
-      save={(form) => save({ ...place, ...categoryOf(form) }, { said: "Saved the category", undo: { ...place, name, hint } })}
-      remove={topics.length ? undefined : { name: "Delete category", run: remove }}
-    >
-      <Icon name="edit" /> Edit category
-    </FormButton>
-  );
-}
 
 type TopicFacts = { name: string; oneLine: string | null; categoryId: string };
 const topicFields = ({ name, oneLine, categoryId }: TopicFacts, categories: Named[]): Field[] => [
@@ -75,8 +23,8 @@ const topicFields = ({ name, oneLine, categoryId }: TopicFacts, categories: Name
 ];
 const topicOf = (form: FormData): TopicFacts => ({ name: textOf(form, "name"), oneLine: textOf(form, "oneLine"), categoryId: textOf(form, "categoryId") });
 
-/** categoryId: the one picked when it opens */
-export function AddTopic({ product, categories, categoryId = categories[0].id }: { product: Place; categories: Named[]; categoryId?: string }) {
+/** groups: its categories. groupId: the one picked when it opens. */
+export function AddTopic({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -89,7 +37,7 @@ export function AddTopic({ product, categories, categoryId = categories[0].id }:
   }
 
   return (
-    <FormButton look="main" title="Add a topic" about="Its sections and questions are written on its page." fields={topicFields({ name: "", oneLine: null, categoryId }, categories)} action="Add topic" save={add}>
+    <FormButton look="main" title="Add a topic" about="Its sections and questions are written on its page." fields={topicFields({ name: "", oneLine: null, categoryId: groupId }, groups)} action="Add topic" save={add}>
       <Icon name="plus" /> Add topic
     </FormButton>
   );

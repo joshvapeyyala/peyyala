@@ -130,6 +130,22 @@ export type ProductSection = { id: string; title: string; look: "words" | "steps
 export type ProductQuestion = { id: string; asker: string | null; question: string; answer: string | null; knew: boolean | null; answeredOn: string | null };
 export type ProductTopic = { id: string; categoryId: string; name: string; oneLine: string | null; sections: ProductSection[]; questions: ProductQuestion[] };
 export type ProductGroup = { id: string; name: string; hint: string | null };
+/** Who does a step: a person, the app, an outside service… */
+export type ProductActor = { id: string; name: string };
+/** by: who does it. fails: what can go wrong here. uses: Stack's services it uses. */
+export type ProductStep = { id: string; by: string; does: string; how: string | null; fails: string[]; uses: string[] };
+/** How something happens, step by step. fails: what can go wrong that isn't tied to one step. topics: the topics that explain it. */
+export type ProductWorkflow = {
+  id: string;
+  groupId: string;
+  name: string;
+  oneLine: string | null;
+  start: string | null;
+  end: string | null;
+  steps: ProductStep[];
+  fails: string[];
+  topics: string[];
+};
 
 /** Everything written about a product, kept in its row. A part nobody has written is left out. */
 export type ProductGuide = {
@@ -150,6 +166,11 @@ export type ProductGuide = {
   topics?: ProductTopic[];
   /** Who asks its questions. Left out: the usual ones. */
   askers?: ProductGroup[];
+  /** What its workflows are sorted into. Left out: the usual ones. */
+  workflowGroups?: ProductGroup[];
+  workflows?: ProductWorkflow[];
+  /** Who does its workflows' steps. Left out: the usual ones. */
+  actors?: ProductActor[];
 };
 
 export const products = pgTable("products", {

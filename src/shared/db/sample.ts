@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import * as learn from "./peyyala/sample/learn";
 import { productTopics } from "./peyyala/sample/product-topics";
+import { productWorkflows } from "./peyyala/sample/product-workflows";
 import { products as sampleProducts } from "./peyyala/sample/products";
 import * as work from "./peyyala/sample/work";
 import { learnCategories, learnQuestions, learnTopics, logEntries, notes, products, todos } from "./peyyala/schema";
@@ -67,22 +68,33 @@ async function fillWork(db: Db) {
 }
 
 async function fillProducts(db: Db) {
-  const rows = sampleProducts.map((row) => ({ ...row, guide: { ...row.guide, topics: productTopics[row.slug] } }));
+  const rows = sampleProducts.map((row) => ({ ...row, guide: { ...row.guide, topics: productTopics[row.slug], ...productWorkflows[row.slug] } }));
   if (!(await db.$count(products))) {
     await db.insert(products).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} products`;
   }
-  // Products added before their topics were: only those with none get them
-  let filled = 0;
-  for (const { slug, guide } of rows) {
-    const added = await db
-      .update(products)
-      .set({ guide: sql`${products.guide} || ${JSON.stringify({ topics: guide.topics })}::jsonb` })
-      .where(sql`${products.slug} = ${slug} and jsonb_array_length(coalesce(${products.guide}->'topics', '[]')) = 0`)
-      .returning({ id: products.id });
-    filled += added.length;
+  // Products added before a part of their guide was: only those with none of
+  // that part get it, with its groups
+  const parts = [
+    { name: "topics", fill: (guide: (typeof rows)[number]["guide"]) => ({ topics: guide.topics }) },
+    { name: "workflows", fill: ({ workflows, workflowGroups }: (typeof rows)[number]["guide"]) => ({ workflows, workflowGroups }) },
+  ] as const;
+  const filled: string[] = [];
+  for (const { name, fill } of parts) {
+    let count = 0;
+    for (const { slug, guide } of rows) {
+      const part = fill(guide);
+      if (!(part as Record<string, unknown[] | undefined>)[name]?.length) continue;
+      const added = await db
+        .update(products)
+        .set({ guide: sql`${products.guide} || ${JSON.stringify(part)}::jsonb` })
+        .where(sql`${products.slug} = ${slug} and jsonb_array_length(coalesce(${products.guide}->${name}, '[]')) = 0`)
+        .returning({ id: products.id });
+      count += added.length;
+    }
+    if (count) filled.push(`${name} to ${count} products`);
   }
-  return filled ? `topics to ${filled} products` : undefined;
+  return filled.join(", ") || undefined;
 }
 
 const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork, products: fillProducts };

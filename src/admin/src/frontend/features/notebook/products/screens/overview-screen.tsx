@@ -12,11 +12,23 @@ import { plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Checks } from "../components/checks";
 import { EditChecks, EditProduct, EditSay } from "../components/product-forms";
-import { productHref, topicsHref } from "../links";
+import { productHref, topicsHref, workflowsHref } from "../links";
 import { AUDIENCE, STATUS, type Product } from "../product";
 import styles from "./overview-screen.module.css";
 
-type OverviewScreenProps = { product: Product; topics: { all: number; written: number; gaps: number }; note: string; previous?: Product; next?: Product };
+type OverviewScreenProps = { product: Product; topics: Counts; workflows: Counts; note: string; previous?: Product; next?: Product };
+
+type Counts = { all: number; written: number; gaps: number };
+
+/** How far a part of the guide has got, as a card */
+const partCard = (name: string, href: string, doneWord: string, { all, written, gaps }: Counts) => ({
+  name,
+  href,
+  count: written,
+  of: `of ${all} ${doneWord}`,
+  needsYou: gaps > 0 && `${plural(gaps, "gap")} to fill in`,
+  fine: all ? "No gaps left" : "None yet",
+});
 
 const beside = (product?: Product) => product && { name: product.name, href: productHref(product.slug) };
 
@@ -37,10 +49,10 @@ function factsOf({ category, audience, address, url, later, tools }: Product) {
   return facts.filter(({ value }) => value);
 }
 
-export function OverviewScreen({ product, topics, note, previous, next }: OverviewScreenProps) {
+export function OverviewScreen({ product, topics, workflows, note, previous, next }: OverviewScreenProps) {
   const { id, slug, name, emoji, status, oneLine, say, checks } = product;
   const facts = factsOf(product);
-  const parts = [{ name: "Topics", href: topicsHref(slug), count: topics.written, of: `of ${topics.all} written`, needsYou: topics.gaps > 0 && `${plural(topics.gaps, "gap")} to fill in`, fine: topics.all ? "No gaps left" : "None yet" }];
+  const parts = [partCard("Topics", topicsHref(slug), "written", topics), partCard("Workflows", workflowsHref(slug), "explained", workflows)];
   return (
     <>
       <Trail steps={[{ name }]} />
