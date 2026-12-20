@@ -4,11 +4,12 @@
 // and only what changed.
 import { failure, success } from "@peyyala/api/response";
 import { notes, productStatusEnum, products } from "@peyyala/db/peyyala/schema/index";
-import { eq, sql } from "drizzle-orm";
+import { eq, like, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { runAction } from "@/backend/lib/action";
 import { db } from "@/backend/lib/db";
 import { id, idOnly, LONG, textOrNothing, title } from "@/backend/lib/inputs";
+import { slugOf } from "./rules";
 
 const line = (max: number) => z.string().trim().min(1).max(max, `Keep each one under ${max} characters`);
 const nothing = z.literal("").transform(() => null);
@@ -26,15 +27,6 @@ const guideInput = z.object({
 const productInput = guideInput
   .extend({ id, name: title, emoji: z.string().trim().min(1, "Pick an emoji").max(16, "Just one emoji"), status: z.enum(productStatusEnum.enumValues), oneLine: textOrNothing(160) })
   .partial();
-
-/** The product's part of an address: "My App" is my-app */
-const slugOf = (name: string) =>
-  name
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 
 /** Adds a product, or changes its facts or one part of its guide */
 export async function saveProduct(input: z.input<typeof productInput>) {
@@ -58,11 +50,11 @@ export async function saveProduct(input: z.input<typeof productInput>) {
   });
 }
 
-/** Deletes a product, its guide and your notes on it */
+/** Deletes a product, its guide and your notes on its pages */
 export async function deleteProduct(input: z.input<typeof idOnly>) {
   return runAction(idOnly, input, async ({ id }) => {
     const deleted = await db().transaction(async (tx) => {
-      await tx.delete(notes).where(eq(notes.key, `product/${id}`));
+      await tx.delete(notes).where(or(eq(notes.key, `product/${id}`), like(notes.key, `product/${id}/%`)));
       return tx.delete(products).where(eq(products.id, id)).returning({ id: products.id });
     });
     return deleted.length ? success({ id }, "Product deleted") : failure(404, "Product not found");

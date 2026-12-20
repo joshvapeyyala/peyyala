@@ -1,15 +1,13 @@
 // Topics: every category, with the topics in it and how you're doing
-import Link from "next/link";
 import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
+import { CategoryCards } from "../../components/category-cards";
 import { AddCategory } from "../components/category-forms";
-import { StateDot } from "../components/state-dot";
 import { AddTopic } from "../components/topic-forms";
 import { categoryHref, topicHref } from "../links";
 import { TOPIC_STATE, type TopicState } from "../states";
-import styles from "./topics-screen.module.css";
 
 type QuestionCounts = { all: number; knew: number; due: number; miss: number };
 type TopicLine = { id: string; name: string; oneLine: string | null; state: TopicState; counts: QuestionCounts };
@@ -23,42 +21,14 @@ function progress({ all, knew, due, miss }: QuestionCounts) {
   return { text: all ? `${knew} of ${all}` : "no questions", needsYou: false };
 }
 
-function CategoryCard({ category: { id, name, hint, topics, done } }: { category: Category }) {
-  return (
-    <li className={styles.card} data-item={id}>
-      <header>
-        <h3>
-          <Link href={categoryHref(id)}>{name}</Link>
-        </h3>
-        {topics.length > 0 && (
-          <span>
-            {done} of {topics.length} you can answer
-          </span>
-        )}
-      </header>
-      {hint && <p>{hint}</p>}
-      <progress value={done} max={topics.length || 1} aria-label={`Topics you can answer in ${name}`} />
-      {topics.length ? (
-        <ul>
-          {topics.map((topic) => {
-            const { text, needsYou } = progress(topic.counts);
-            return (
-              <li key={topic.id} data-item={topic.id}>
-                <Link href={topicHref(topic.id)}>
-                  <StateDot state={TOPIC_STATE[topic.state]} />
-                  <span>{topic.name}</span>
-                  <small className={needsYou ? styles.needsYou : undefined}>{text}</small>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <Empty>No topics yet.</Empty>
-      )}
-    </li>
-  );
-}
+const cardOf = ({ id, name, hint, topics, done }: Category) => ({
+  id,
+  name,
+  hint,
+  href: categoryHref(id),
+  done,
+  topics: topics.map(({ id, name, state, counts }) => ({ id, name, href: topicHref(id), state: TOPIC_STATE[state], ...progress(counts) })),
+});
 
 export function TopicsScreen({ categories, topicCount, questions, choices }: TopicsScreenProps) {
   const counts = [
@@ -82,11 +52,7 @@ export function TopicsScreen({ categories, topicCount, questions, choices }: Top
       <Counts counts={counts} />
       <Section title="Categories" aside={categories.length ? plural(categories.length, "category", "categories") : undefined}>
         {categories.length ? (
-          <ul className={styles.cards}>
-            {categories.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </ul>
+          <CategoryCards categories={categories.map(cardOf)} done="you can answer" />
         ) : (
           <Empty>Nothing to learn yet. Add the first category, like Domains &amp; DNS.</Empty>
         )}

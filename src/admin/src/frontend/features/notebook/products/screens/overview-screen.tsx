@@ -6,15 +6,17 @@ import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { SideBySide } from "../../../../components/ui/side-by-side";
+import { SummaryCards } from "../../../../components/ui/summary-cards";
 import { Words } from "../../../../components/ui/words";
+import { plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Checks } from "../components/checks";
 import { EditChecks, EditProduct, EditSay } from "../components/product-forms";
-import { productHref } from "../links";
+import { productHref, topicsHref } from "../links";
 import { AUDIENCE, STATUS, type Product } from "../product";
 import styles from "./overview-screen.module.css";
 
-type OverviewScreenProps = { product: Product; note: string; previous?: Product; next?: Product };
+type OverviewScreenProps = { product: Product; topics: { all: number; written: number; gaps: number }; note: string; previous?: Product; next?: Product };
 
 const beside = (product?: Product) => product && { name: product.name, href: productHref(product.slug) };
 
@@ -35,9 +37,10 @@ function factsOf({ category, audience, address, url, later, tools }: Product) {
   return facts.filter(({ value }) => value);
 }
 
-export function OverviewScreen({ product, note, previous, next }: OverviewScreenProps) {
-  const { id, name, emoji, status, oneLine, say, checks } = product;
+export function OverviewScreen({ product, topics, note, previous, next }: OverviewScreenProps) {
+  const { id, slug, name, emoji, status, oneLine, say, checks } = product;
   const facts = factsOf(product);
+  const parts = [{ name: "Topics", href: topicsHref(slug), count: topics.written, of: `of ${topics.all} written`, needsYou: topics.gaps > 0 && `${plural(topics.gaps, "gap")} to fill in`, fine: topics.all ? "No gaps left" : "None yet" }];
   return (
     <>
       <Trail steps={[{ name }]} />
@@ -62,6 +65,10 @@ export function OverviewScreen({ product, note, previous, next }: OverviewScreen
           <Empty>No details yet. Add them with Edit product.</Empty>
         )}
       </div>
+
+      <Section title="Part by part">
+        <SummaryCards cards={parts} />
+      </Section>
 
       <div className={styles.parts}>
         <SideBySide>

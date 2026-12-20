@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { ButtonLink } from "../../../../components/ui/button";
 import { Empty, Section } from "../../../../components/ui/section";
+import { StateDot } from "../../components/state-dot";
 import { practiceHref, roundHref } from "../links";
 import { ROUND } from "../rounds";
 import { RESULT, RESULTS, type ResultCounts } from "../states";
 import styles from "./progress.module.css";
 import { ResultBar } from "./result-bar";
-import { StateDot } from "./state-dot";
 
 type Line = { name: string; href?: string; /** The round it starts */ practise: string; counts: ResultCounts };
 

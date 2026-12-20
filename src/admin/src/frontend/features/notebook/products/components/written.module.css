@@ -1,0 +1,63 @@
+.words,
+.list {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.words {
+  white-space: pre-line;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.list li::marker {
+  color: var(--muted);
+}
+
+.terms {
+  margin: 0;
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.terms div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 2px 16px;
+  padding: 9px 0;
+}
+
+.terms div + div {
+  border-top: 1px solid var(--line);
+}
+
+.terms dt {
+  font-weight: 600;
+}
+
+.terms dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+.words mark,
+.list mark,
+.terms mark {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+@media (max-width: 520px) {
+  .terms div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

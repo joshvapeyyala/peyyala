@@ -124,6 +124,13 @@ export const logEntries = pgTable(
 
 export const productStatusEnum = pgEnum("product_status", ["live", "built", "building", "idea"]);
 
+/** A part of a topic. text is as you typed it: for steps, a list or terms, one per line. */
+export type ProductSection = { id: string; title: string; look: "words" | "steps" | "list" | "terms"; text: string };
+/** knew and answeredOn are your last answer in practice. Empty: not tried. */
+export type ProductQuestion = { id: string; asker: string | null; question: string; answer: string | null; knew: boolean | null; answeredOn: string | null };
+export type ProductTopic = { id: string; categoryId: string; name: string; oneLine: string | null; sections: ProductSection[]; questions: ProductQuestion[] };
+export type ProductGroup = { id: string; name: string; hint: string | null };
+
 /** Everything written about a product, kept in its row. A part nobody has written is left out. */
 export type ProductGuide = {
   category?: string | null;
@@ -138,6 +145,11 @@ export type ProductGuide = {
   say?: string | null;
   /** Facts to check before you say them */
   checks?: string[];
+  /** What its topics are sorted into. Left out: the usual ones (the admin's products/rules.ts). */
+  categories?: ProductGroup[];
+  topics?: ProductTopic[];
+  /** Who asks its questions. Left out: the usual ones. */
+  askers?: ProductGroup[];
 };
 
 export const products = pgTable("products", {

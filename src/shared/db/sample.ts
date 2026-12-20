@@ -6,6 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import * as learn from "./peyyala/sample/learn";
+import { productTopics } from "./peyyala/sample/product-topics";
 import { products as sampleProducts } from "./peyyala/sample/products";
 import * as work from "./peyyala/sample/work";
 import { learnCategories, learnQuestions, learnTopics, logEntries, notes, products, todos } from "./peyyala/schema";
@@ -66,9 +67,22 @@ async function fillWork(db: Db) {
 }
 
 async function fillProducts(db: Db) {
-  if (await db.$count(products)) return;
-  await db.insert(products).values(sampleProducts.map((row, i) => ({ ...row, position: i + 1 })));
-  return `${sampleProducts.length} products`;
+  const rows = sampleProducts.map((row) => ({ ...row, guide: { ...row.guide, topics: productTopics[row.slug] } }));
+  if (!(await db.$count(products))) {
+    await db.insert(products).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
+    return `${rows.length} products`;
+  }
+  // Products added before their topics were: only those with none get them
+  let filled = 0;
+  for (const { slug, guide } of rows) {
+    const added = await db
+      .update(products)
+      .set({ guide: sql`${products.guide} || ${JSON.stringify({ topics: guide.topics })}::jsonb` })
+      .where(sql`${products.slug} = ${slug} and jsonb_array_length(coalesce(${products.guide}->'topics', '[]')) = 0`)
+      .returning({ id: products.id });
+    filled += added.length;
+  }
+  return filled ? `topics to ${filled} products` : undefined;
 }
 
 const SECTIONS: Record<string, (db: Db) => Promise<string | undefined>> = { learn: fillLearn, work: fillWork, products: fillProducts };

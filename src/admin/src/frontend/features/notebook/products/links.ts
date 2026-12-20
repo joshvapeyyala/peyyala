@@ -1,8 +1,12 @@
 // Where things in Products are
-import type { NavSection } from "../../../components/frame/nav";
+import type { NavGroup, NavSection } from "../../../components/frame/nav";
 
 export const PRODUCTS_PAGE = "/notebook/products";
 export const productHref = (slug: string) => `${PRODUCTS_PAGE}/${slug}`;
+
+export const topicsHref = (slug: string) => `${productHref(slug)}/topics`;
+export const topicHref = (slug: string, id: string) => `${topicsHref(slug)}/${id}`;
+export const categoryHref = (slug: string, id: string) => `${topicsHref(slug)}/category/${id}`;
 
 /** The pages every product has */
 const pages = [
@@ -16,3 +20,8 @@ export const findProductPage = (path: string[]) => (path.length === 1 ? pages.fi
 
 /** A product as the side list shows it */
 export const productSection = ({ slug, name, emoji }: { slug: string; name: string; emoji: string }): NavSection => ({ id: slug, name, emoji, about: "", icon: "box", pages, inside: [] });
+
+/** What's under its pages in the side list */
+export const productGroups = (slug: string, categories: { id: string; name: string; count: number }[]): Record<string, NavGroup[]> => ({
+  [topicsHref(slug)]: categories.map(({ id, name, count }) => ({ name, href: categoryHref(slug, id), count })),
+});
