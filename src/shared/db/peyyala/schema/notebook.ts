@@ -277,6 +277,37 @@ export type PlanDependency = {
   apis: string[];
 };
 
+/** A group of a plan's tables, like Auth or Notebook */
+export type PlanTableGroup = { id: string; name: string; /** Where its tables live, and what they're for */ hint: string | null };
+/** What a column does when the row it points to is deleted */
+export type PlanOnDelete = "cascade" | "set null";
+/** One column of a planned table */
+export type PlanColumn = {
+  id: string;
+  /** In lowercase: user_id */
+  name: string;
+  /** text, uuid, int, enum, jsonb… */
+  type: string;
+  key: boolean;
+  unique: boolean;
+  /** Can be empty (null) */
+  empty: boolean;
+  indexed: boolean;
+  /** Holds something about a person */
+  personal: boolean;
+  /** What it starts as: now(), 'open', false */
+  default: string | null;
+  /** An enum's values, comma by comma */
+  values: string | null;
+  /** The column it points to: user.id */
+  pointsTo: string | null;
+  onDelete: PlanOnDelete | null;
+  note: string | null;
+  live: boolean;
+};
+/** One kind of thing the plan keeps. Each row is one of them. */
+export type PlanTable = { id: string; name: string; groupId: string | null; /** What one row is */ about: string | null; live: boolean; columns: PlanColumn[] };
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -298,6 +329,8 @@ export type PlanContent = {
   flows?: PlanFlow[];
   decisions?: PlanDecision[];
   dependencies?: PlanDependency[];
+  tableGroups?: PlanTableGroup[];
+  tables?: PlanTable[];
 };
 
 /** One thing you're about to build, and everything written down about it */

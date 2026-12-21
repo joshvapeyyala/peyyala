@@ -32,7 +32,7 @@ function Picks({ field }: { field: Extract<Field, { kind: "picks" }> }) {
   if (!field.groups.length) return <p className={styles.empty}>{field.empty}</p>;
   return field.groups.map((group) => (
     <fieldset key={group.name} className={styles.picks}>
-      <legend>{group.name}</legend>
+      {group.name && <legend>{group.name}</legend>}
       {group.options.map(({ id, name }) => (
         <label key={id}>
           <input type="checkbox" name={field.name} value={id} defaultChecked={field.value.includes(id)} />

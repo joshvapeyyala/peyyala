@@ -56,6 +56,8 @@ const loadPlans = cache(async () => {
         /** What a part can say it's the same as */
         dependencies: content.dependencies.map(({ id, name }) => ({ id, name })),
       },
+      tableGroups: content.tableGroups,
+      tables: content.tables,
       /** Each with the parts of the design built with it */
       dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({ ...dependency, usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name) })),
     };
@@ -80,6 +82,7 @@ export async function getPlan(slug: string) {
         count: items.length,
       })),
       design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
+      tables: tableGroupsOf(found).map(({ id, name, tables }) => ({ id, name, count: tables.length })),
       dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
   );
@@ -166,6 +169,71 @@ export async function getPlanDependencyKind(slug: string, kind: string) {
   };
 }
 
+/** The tables a column points to: "user.id" is in user */
+const tableOf = (pointsTo: string | null) => pointsTo?.split(".")[0];
+
+/** Each group with its tables, in order; tables in no group come last, under Other */
+function tableGroupsOf({ tableGroups, tables }: Loaded) {
+  const groups = tableGroups.map((group) => ({ ...group, tables: tables.filter(({ groupId }) => groupId === group.id) }));
+  const loose = tables.filter(({ groupId }) => !tableGroups.some(({ id }) => id === groupId));
+  return loose.length ? [...groups, { id: "other", name: "Other", hint: "Tables in no group yet", tables: loose }] : groups;
+}
+
+/** How far Tables has got */
+const tableCounts = ({ tables }: Loaded) => {
+  const columns = tables.flatMap((table) => table.columns);
+  return {
+    tables: tables.length,
+    columns: columns.length,
+    links: columns.filter(({ pointsTo }) => pointsTo).length,
+    live: tables.filter(({ live }) => live).length,
+  };
+};
+
+/** A table as a card: what one row is, its key, and what it points to */
+const tableCard = ({ id, name, about, live, columns }: Loaded["tables"][number]) => ({
+  id,
+  name,
+  about,
+  live,
+  columns: columns.length,
+  keys: columns.filter(({ key }) => key).map(({ name }) => name),
+  pointsTo: [...new Set(columns.map(({ pointsTo }) => tableOf(pointsTo)).filter((other): other is string => Boolean(other) && other !== name))],
+});
+
+export async function getPlanTables(slug: string) {
+  const found = await findPlan(slug);
+  return (
+    found && {
+      plan: found.plan,
+      groups: tableGroupsOf(found).map(({ tables, ...group }) => ({ ...group, tables: tables.map(tableCard) })),
+      counts: tableCounts(found),
+    }
+  );
+}
+
+/** One table by its name, with what points to it and what its columns can point to */
+export async function getPlanTable(slug: string, name: string) {
+  const found = await findPlan(slug);
+  const order = found ? tableGroupsOf(found).flatMap(({ tables }) => tables) : [];
+  const index = order.findIndex((table) => table.name === name);
+  if (!found || index < 0) return;
+  const table = order[index];
+  const named = (other?: { name: string }) => other && { name: other.name };
+  return {
+    plan: found.plan,
+    table,
+    card: tableCard(table),
+    groups: namesOf(found.tableGroups),
+    /** Tables with a column that points here */
+    pointedToBy: found.tables.filter((other) => other.id !== table.id && other.columns.some(({ pointsTo }) => tableOf(pointsTo) === table.name)).map(({ name }) => name),
+    /** What a column can point to: every key or unique column */
+    targets: found.tables.flatMap((other) => other.columns.filter(({ key, unique }) => key || unique).map((column) => `${other.name}.${column.name}`)),
+    previous: named(order[index - 1]),
+    next: named(order[index + 1]),
+  };
+}
+
 export async function getPlanOverview(slug: string) {
   const all = await loadPlans();
   const index = all.findIndex(({ plan }) => plan.slug === slug);
@@ -176,6 +244,7 @@ export async function getPlanOverview(slug: string) {
     features: featureCounts(all[index]),
     design: designCounts(all[index]),
     dependencies: dependencyCounts(all[index]),
+    tables: tableCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };

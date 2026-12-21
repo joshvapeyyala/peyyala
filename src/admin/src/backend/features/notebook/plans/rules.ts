@@ -1,7 +1,7 @@
 // What a plan's content holds when nothing's been written yet
-import type { PlanArrowHow, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
+import type { PlanArrowHow, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
 
-const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [] } satisfies Partial<PlanContent>;
+const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [] } satisfies Partial<PlanContent>;
 
 /** Every part there, empty when nothing's written */
 export const fullContent = (content: PlanContent) =>
@@ -27,3 +27,6 @@ export const ARROW_HOWS = ["call", "send", "read", "hook"] as const satisfies Pl
 /** The kinds of dependency, and where one can run. The pages keep the same ids, in plan/dependencies.ts. */
 export const DEPENDENCY_KINDS = ["service", "library", "hosting", "tools"] as const satisfies PlanDependencyKind[];
 export const DEPENDENCY_RUNS = ["both", "server", "build"] as const satisfies PlanDependencyRuns[];
+
+/** What a column can do when the row it points to is deleted. The pages keep the same ids, in plan/tables.ts. */
+export const ON_DELETE = ["cascade", "set null"] as const satisfies PlanOnDelete[];

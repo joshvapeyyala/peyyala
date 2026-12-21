@@ -16,6 +16,12 @@ export const decisionsHref = (slug: string) => `${designHref(slug)}/decisions`;
 export const dependenciesHref = (slug: string) => `${planHref(slug)}/dependencies`;
 export const dependencyKindHref = (slug: string, kind: string) => `${dependenciesHref(slug)}/${kind}`;
 
+export const tablesHref = (slug: string) => `${planHref(slug)}/tables`;
+/** A table is found by its name */
+export const tableHref = (slug: string, name: string) => `${tablesHref(slug)}/${name}`;
+/** A group is a part of the Tables page */
+export const tableGroupHref = (slug: string, id: string) => `${tablesHref(slug)}#${id}`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },
@@ -35,13 +41,14 @@ export const findPlanPage = (path: string[]) => (path.length === 1 ? pages.find(
 
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];
-type Groups = { areas: Counted; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
-export const planGroups = (slug: string, { areas, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
+type Groups = { areas: Counted; tables: Counted; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
+export const planGroups = (slug: string, { areas, tables, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
   [featuresHref(slug)]: areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
   [designHref(slug)]: [
     { name: "The design", href: diagramHref(slug), count: design.parts },
     { name: "Key decisions", href: decisionsHref(slug), count: design.decisions },
   ],
+  [tablesHref(slug)]: tables.map(({ id, name, count }) => ({ name, href: tableGroupHref(slug, id), count })),
   [dependenciesHref(slug)]: KIND_IDS.map((kind) => ({ name: DEPENDENCY_KINDS[kind].short, href: dependencyKindHref(slug, kind), count: dependencies[kind] })),
 });
 
