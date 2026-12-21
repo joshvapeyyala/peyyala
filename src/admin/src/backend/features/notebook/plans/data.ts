@@ -10,6 +10,7 @@ import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
 import { withToFinish as jobsToFinish } from "./jobs/rules";
+import { byKindAndName, inside, pathOf, toFinishOf } from "./folders/rules";
 import { withToFinish as settingsToFinish } from "./settings/rules";
 import { DEPENDENCY_KINDS, JOB_TRIGGERS } from "./rules";
 import { fullContent } from "./rules";
@@ -65,6 +66,7 @@ const loadPlans = cache(async () => {
       apis: apisToFinish(content.apis),
       jobs: jobsToFinish(content.jobs),
       settings: settingsToFinish(content.settings),
+      folders: content.folders,
       /** Each with the parts of the design built with it */
       dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({
         ...dependency,
@@ -329,6 +331,7 @@ export async function getPlanOverview(slug: string) {
     apis: apiCounts(all[index]),
     jobs: jobCounts(all[index]),
     settings: settingCounts(all[index]),
+    folders: folderCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };
@@ -390,4 +393,37 @@ export async function getPlanSettings(slug: string) {
       checks: Object.fromEntries(found.settings.map(({ id }) => [id, found.apis.filter(({ checkedWith }) => checkedWith === id).map(({ method, path }) => `${method} ${path}`)])),
     }
   );
+}
+
+/** How far Folders has got */
+const folderCounts = ({ folders }: Loaded) => ({
+  folders: folders.filter(({ folder }) => folder).length,
+  files: folders.filter(({ folder }) => !folder).length,
+  said: folders.filter((folder) => folder.for).length,
+  toFinish: folders.filter((folder) => toFinishOf(folder).length).length,
+});
+
+export async function getPlanFolders(slug: string) {
+  const found = await findPlan(slug);
+  if (!found) return;
+  const { folders } = found;
+  type Node = (typeof folders)[number] & { path: string; toFinish: string[]; count: number; kids: Node[] };
+  const tree = (parent: string | null): Node[] =>
+    folders
+      .filter((folder) => folder.parent === parent)
+      .sort(byKindAndName)
+      .map((folder) => ({ ...folder, path: pathOf(folders, folder), toFinish: toFinishOf(folder), count: inside(folders, folder.id).length, kids: tree(folder.id) }));
+  const top = tree(null);
+  /** Folders in the order the tree shows them, for "In" */
+  const flat = (nodes: Node[]): Node[] => nodes.flatMap((node) => [node, ...flat(node.kids)]);
+  return {
+    plan: found.plan,
+    tree: top,
+    counts: folderCounts(found),
+    places: flat(top)
+      .filter(({ folder }) => folder)
+      .map(({ id, path }) => ({ id, name: path })),
+    /** How many of each a folder can hold */
+    holds: { tables: found.tables.length, apis: found.apis.length, jobs: found.jobs.length, settings: found.settings.length },
+  };
 }

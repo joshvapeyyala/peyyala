@@ -36,6 +36,8 @@ export const settingsHref = (slug: string) => `${planHref(slug)}/settings`;
 /** Each group is a part of the Settings page */
 export const settingGroupHref = (slug: string, id: string) => `${settingsHref(slug)}#${id}`;
 
+export const foldersHref = (slug: string) => `${planHref(slug)}/folders`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },

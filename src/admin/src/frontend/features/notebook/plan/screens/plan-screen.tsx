@@ -12,9 +12,10 @@ import { EditPlan } from "../components/plan-forms";
 import type { DependencyCounts } from "./dependencies-screen";
 import type { DesignCounts } from "./design-screen";
 import type { TableCounts } from "./tables-screen";
-import { apisHref, dependenciesHref, designHref, featuresHref, jobsHref, planHref, settingsHref, tablesHref } from "../links";
+import { apisHref, dependenciesHref, designHref, featuresHref, foldersHref, jobsHref, planHref, settingsHref, tablesHref } from "../links";
 import type { ApiCounts } from "./apis-screen";
 import type { JobCounts } from "./jobs-screen";
+import type { FolderCounts } from "./folders-screen";
 import type { SettingCounts } from "./settings-screen";
 import { linkOf, statusOf, type Plan } from "../plan";
 
@@ -29,9 +30,9 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; apis: ApiCounts; jobs: JobCounts; settings: SettingCounts; previous?: Plan; next?: Plan };
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; apis: ApiCounts; jobs: JobCounts; settings: SettingCounts; folders: FolderCounts; previous?: Plan; next?: Plan };
 
-export function PlanScreen({ plan, features, design, dependencies, tables, apis, jobs, settings, previous, next }: PlanScreenProps) {
+export function PlanScreen({ plan, features, design, dependencies, tables, apis, jobs, settings, folders, previous, next }: PlanScreenProps) {
   const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
   /** How far each page has got. More come as they're built. */
@@ -77,6 +78,14 @@ export function PlanScreen({ plan, features, design, dependencies, tables, apis,
       of: `of ${settings.all} set live`,
       needsYou: settings.toFinish > 0 && `${settings.toFinish} to finish`,
       fine: settings.all ? `${settings.secrets} secrets` : "None yet",
+    },
+    {
+      name: "Folders",
+      href: foldersHref(slug),
+      count: folders.folders,
+      of: `folders, ${folders.files} files`,
+      needsYou: folders.toFinish > 0 && `${folders.toFinish} to finish`,
+      fine: folders.folders + folders.files ? "Each says what it's for" : "None yet",
     },
   ];
   return (

@@ -378,6 +378,24 @@ export type PlanSetting = {
   note: string | null;
 };
 
+/** What a folder holds, so the rest of the plan has a place in the code */
+export type PlanFolderHolds = "ui" | "tables" | "apis" | "jobs" | "settings" | "tests";
+/** A folder, or a file that matters on its own. The tree comes from each one's parent. */
+export type PlanFolder = {
+  id: string;
+  /** Its own name, without a /: components, or schema.ts */
+  name: string;
+  /** The folder it's in; null at the top */
+  parent: string | null;
+  folder: boolean;
+  for: string | null;
+  holds: PlanFolderHolds | null;
+  /** Folders only: how the files inside are named, and one of them */
+  naming: string | null;
+  example: string | null;
+  note: string | null;
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -405,6 +423,7 @@ export type PlanContent = {
   apis?: PlanApi[];
   jobs?: PlanJob[];
   settings?: PlanSetting[];
+  folders?: PlanFolder[];
 };
 
 /** One thing you're about to build, and everything written down about it */

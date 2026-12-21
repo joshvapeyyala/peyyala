@@ -1,7 +1,7 @@
 // What a plan's content holds when nothing's been written yet
-import type { PlanApiMethod, PlanApiWho, PlanArrowHow, PlanJobTrigger, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
+import type { PlanApiMethod, PlanApiWho, PlanArrowHow, PlanJobTrigger, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanFolderHolds, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
 
-const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [], jobs: [], settings: [] } satisfies Partial<PlanContent>;
+const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [], jobs: [], settings: [], folders: [] } satisfies Partial<PlanContent>;
 
 /** Every part there, empty when nothing's written */
 export const fullContent = (content: PlanContent) =>
@@ -37,3 +37,6 @@ export const API_WHO = ["public", "member", "admin", "you", "service"] as const 
 
 /** What starts a job. The pages keep the same ids, in plan/jobs.ts. */
 export const JOB_TRIGGERS = ["schedule", "event"] as const satisfies PlanJobTrigger[];
+
+/** What a folder can hold. The pages keep the same ids, in plan/folders.ts. */
+export const FOLDER_HOLDS = ["ui", "tables", "apis", "jobs", "settings", "tests"] as const satisfies PlanFolderHolds[];
