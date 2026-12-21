@@ -3,7 +3,11 @@
 # production .env. Run once per project; safe to run again.
 #
 #   sudo bash c6-project-database.sh <project> <domain>
-#   sudo bash c6-project-database.sh peyyala peyyala.com
+#   sudo bash c6-project-database.sh peyyala admin.peyyala.com
+#
+# <domain> is the address people sign in at (BETTER_AUTH_URL): for peyyala,
+# the admin portal, whose settings this .env is (the public site has its own
+# customer.env, see scripts/deploy.sh).
 #
 # The database lives on this server (c3-database-tools.sh installs it). The
 # database <project>_prod and the login <project>_prod are made as the local
