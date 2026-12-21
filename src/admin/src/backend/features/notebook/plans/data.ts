@@ -10,6 +10,7 @@ import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
 import { withToFinish as jobsToFinish } from "./jobs/rules";
+import { withToFinish as settingsToFinish } from "./settings/rules";
 import { DEPENDENCY_KINDS, JOB_TRIGGERS } from "./rules";
 import { fullContent } from "./rules";
 
@@ -63,8 +64,13 @@ const loadPlans = cache(async () => {
       apiGroups: content.apiGroups,
       apis: apisToFinish(content.apis),
       jobs: jobsToFinish(content.jobs),
+      settings: settingsToFinish(content.settings),
       /** Each with the parts of the design built with it */
-      dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({ ...dependency, usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name) })),
+      dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({
+        ...dependency,
+        usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name),
+        settings: content.settings.filter(({ dep }) => dep === dependency.id).map(({ name }) => name),
+      })),
     };
   });
 });
@@ -89,6 +95,7 @@ export async function getPlan(slug: string) {
       design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
       tables: tableGroupsOf(found).map(({ id, name, tables }) => ({ id, name, count: tables.length })),
       apis: apiGroupsOf(found).map(({ id, name, apis }) => ({ id, name, count: apis.length })),
+      settings: settingGroupsOf(found).map(({ id, name, settings }) => ({ id, name, count: settings.length })),
       jobs: Object.fromEntries(JOB_TRIGGERS.map((trigger) => [trigger, found.jobs.filter((job) => job.trigger === trigger).length])) as Record<(typeof JOB_TRIGGERS)[number], number>,
       dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
@@ -272,7 +279,11 @@ export async function getPlanApis(slug: string) {
 }
 
 /** What an API's pop-up picks from: its group, and the service that calls it */
-const apiChoices = ({ apiGroups, dependencies }: Loaded) => ({ groups: namesOf(apiGroups), services: namesOf(dependencies.filter(({ kind }) => kind === "service")) });
+const apiChoices = ({ apiGroups, dependencies, settings }: Loaded) => ({
+  groups: namesOf(apiGroups),
+  services: namesOf(dependencies.filter(({ kind }) => kind === "service")),
+  secrets: namesOf(settings.filter(({ secret }) => secret)),
+});
 
 /** One group of APIs, with the groups beside it */
 export async function getPlanApiGroup(slug: string, id: string) {
@@ -296,6 +307,7 @@ export async function getPlanApi(slug: string, group: string, id: string) {
     group: { id: own.id, name: own.name },
     api,
     sentBy: found.dependencies.find((dependency) => dependency.id === api.sentBy)?.name ?? null,
+    checkedWith: found.settings.find((setting) => setting.id === api.checkedWith)?.name ?? null,
     choices: apiChoices(found),
     previous: own.apis[index - 1] && apiLine(own.apis[index - 1]),
     next: own.apis[index + 1] && apiLine(own.apis[index + 1]),
@@ -316,6 +328,7 @@ export async function getPlanOverview(slug: string) {
     tables: tableCounts(all[index]),
     apis: apiCounts(all[index]),
     jobs: jobCounts(all[index]),
+    settings: settingCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };
@@ -345,4 +358,36 @@ const jobCounts = ({ jobs, apis }: Loaded) => ({
 export async function getPlanJobs(slug: string) {
   const found = await findPlan(slug);
   return found && { plan: found.plan, jobs: found.jobs, counts: jobCounts(found) };
+}
+
+/** A group's place on the Settings page: "Sign-in" is #sign-in */
+const anchorOf = (group: string) => group.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
+
+/** Settings by group, in the order the groups first come; ones in no group last, under Other */
+function settingGroupsOf({ settings }: Loaded) {
+  const names = [...new Set(settings.map(({ group }) => group?.trim() || "Other"))].sort((a, b) => Number(a === "Other") - Number(b === "Other"));
+  return names.map((name) => ({ id: anchorOf(name), name, settings: settings.filter(({ group }) => (group?.trim() || "Other") === name) }));
+}
+
+/** How far Settings has got */
+const settingCounts = ({ settings }: Loaded) => ({
+  all: settings.length,
+  secrets: settings.filter(({ secret }) => secret).length,
+  setLive: settings.filter(({ setLive }) => setLive).length,
+  toFinish: settings.filter(({ toFinish }) => toFinish.length).length,
+});
+
+export async function getPlanSettings(slug: string) {
+  const found = await findPlan(slug);
+  return (
+    found && {
+      plan: found.plan,
+      groups: settingGroupsOf(found),
+      counts: settingCounts(found),
+      /** What a setting can be for */
+      dependencies: namesOf(found.dependencies),
+      /** Webhooks checked with each secret */
+      checks: Object.fromEntries(found.settings.map(({ id }) => [id, found.apis.filter(({ checkedWith }) => checkedWith === id).map(({ method, path }) => `${method} ${path}`)])),
+    }
+  );
 }

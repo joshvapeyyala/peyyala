@@ -331,8 +331,9 @@ export type PlanApi = {
   response: string | null;
   errors: string | null;
   live: boolean;
-  /** For a webhook: the dependency that calls it, what makes it call, and what happens when it fails */
+  /** For a webhook: the dependency that calls it, the secret setting that proves it's them, what makes it call, and what happens when it fails */
   sentBy: string | null;
+  checkedWith?: string | null;
   event: string | null;
   ifFails: string | null;
 };
@@ -353,6 +354,28 @@ export type PlanJob = {
   ifFails: string | null;
   note: string | null;
   live: boolean;
+};
+
+/** A value the app is told when it starts, like DATABASE_URL. A secret's value is never kept here: only where it comes from. */
+export type PlanSetting = {
+  id: string;
+  /** The way the code reads it: DATABASE_URL */
+  name: string;
+  /** Like Database or Sign-in */
+  group: string | null;
+  does: string | null;
+  secret: boolean;
+  /** It's in .env on the live server */
+  setLive: boolean;
+  /** What it is on your computer, in .env.local */
+  local: string | null;
+  /** Its live value. Never for a secret. */
+  liveValue: string | null;
+  /** Where its value comes from */
+  how: string | null;
+  /** The dependency it's for */
+  dep: string | null;
+  note: string | null;
 };
 
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
@@ -381,6 +404,7 @@ export type PlanContent = {
   apiGroups?: PlanApiGroup[];
   apis?: PlanApi[];
   jobs?: PlanJob[];
+  settings?: PlanSetting[];
 };
 
 /** One thing you're about to build, and everything written down about it */

@@ -1,7 +1,7 @@
 // What a plan's content holds when nothing's been written yet
 import type { PlanApiMethod, PlanApiWho, PlanArrowHow, PlanJobTrigger, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
 
-const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [], jobs: [] } satisfies Partial<PlanContent>;
+const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [], jobs: [], settings: [] } satisfies Partial<PlanContent>;
 
 /** Every part there, empty when nothing's written */
 export const fullContent = (content: PlanContent) =>

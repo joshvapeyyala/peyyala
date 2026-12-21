@@ -16,7 +16,7 @@ import type { Place } from "./feature-forms";
 
 const STATUSES = Object.entries(PLAN_STATUS).map(([id, { name }]) => ({ id, name }));
 
-type Facts = Omit<Dependency, "id" | "apis" | "toFinish" | "usedBy">;
+type Facts = Omit<Dependency, "id" | "apis" | "toFinish" | "usedBy" | "settings">;
 const NOTHING: Omit<Facts, "kind"> = { name: "", does: null, live: false, version: null, cost: null, url: null, ifDown: null, note: null, runs: null, kb: null, diskMb: null };
 
 /** A library or a tool says where it runs and how big it is; anything else says what it costs */
@@ -86,7 +86,7 @@ const typed = (number: number | null) => number?.toString() ?? "";
 export function EditDependency({ plan, dependency }: { plan: Place; dependency: Dependency }) {
   const { save } = useSave(savePlanDependency);
   const { removeSoon } = useNotice();
-  const { id, name, usedBy, kind, does, live, version, cost, url, ifDown, note, runs, kb, diskMb } = dependency;
+  const { id, name, usedBy, settings, kind, does, live, version, cost, url, ifDown, note, runs, kb, diskMb } = dependency;
   const place = { plan: plan.id, id };
   const undo = { kind, name, does, live, version, cost, url, ifDown, note, runs: runs ?? ("" as const), kb: typed(kb), diskMb: typed(diskMb) };
   return (
@@ -94,7 +94,7 @@ export function EditDependency({ plan, dependency }: { plan: Place; dependency: 
       look="small"
       label={`Edit: ${name}`}
       title={name}
-      about={`${DEPENDENCY_KINDS[kind].short}. ${usedBy.length ? `In the design: ${usedBy.join(", ")}.` : "No part of the design is built with it."}`}
+      about={`${DEPENDENCY_KINDS[kind].short}. ${usedBy.length ? `In the design: ${usedBy.join(", ")}.` : "No part of the design is built with it."}${settings.length ? ` Settings: ${settings.join(", ")}.` : ""}`}
       fields={fields(dependency)}
       save={(form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...place, ...undo } })}
       remove={{

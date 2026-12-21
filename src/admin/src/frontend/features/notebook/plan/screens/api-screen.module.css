@@ -67,6 +67,10 @@
   color: var(--muted);
 }
 
+.unchecked {
+  color: var(--warn);
+}
+
 .chip {
   padding: 2px 9px;
   border: 1px solid var(--line);

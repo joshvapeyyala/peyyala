@@ -1,7 +1,7 @@
+/* One row while they fit; more cards wrap onto the next row */
 .cards {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   margin-bottom: 30px;
 }

@@ -66,16 +66,18 @@ const apiInput = z.object({
   errors: textOrNothing(2000).optional(),
   live: z.boolean().optional(),
   sentBy: pickOrNothing,
+  checkedWith: pickOrNothing,
   event: textOrNothing(200).optional(),
   ifFails: textOrNothing(600).optional(),
 });
 
 export async function savePlanApi(input: z.input<typeof apiInput>) {
   return runAction(apiInput, input, ({ plan, id, ...change }) =>
-    changePlan(plan, ({ apiGroups, apis, tables, dependencies }) => {
+    changePlan(plan, ({ apiGroups, apis, tables, dependencies, settings }) => {
       if (!id && !change.path) return failure(400, "Say its path, or its function", { field: "path" });
       if (change.groupId && !apiGroups.some((group) => group.id === change.groupId)) return failure(400, "That group isn't there any more. Reload the page.", { field: "groupId" });
       if (change.sentBy && !dependencies.some((dependency) => dependency.id === change.sentBy)) return failure(400, "That dependency isn't there any more. Reload the page.", { field: "sentBy" });
+      if (change.checkedWith && !settings.some((setting) => setting.id === change.checkedWith && setting.secret)) return failure(400, "Pick one of the plan's secret settings", { field: "checkedWith" });
       const unknown = [...(change.reads ?? []), ...(change.writes ?? [])].find((name) => !tables.some((table) => table.name === name));
       if (unknown) return failure(400, `There's no table called ${unknown}`, { field: "reads" });
       const current = apis.find((api) => api.id === id);
@@ -83,7 +85,7 @@ export async function savePlanApi(input: z.input<typeof apiInput>) {
       const path = change.path ?? current?.path;
       const same = apis.find((other) => other.id !== id && other.method === method && other.path === path);
       if (same) return failure(409, `There's already ${method} ${path}`, { field: "path" });
-      const fresh = () => ({ id: randomUUID(), groupId: null, method, path: change.path!, who: "admin" as const, does: null, reads: [], writes: [], request: null, response: null, errors: null, live: false, sentBy: null, event: null, ifFails: null });
+      const fresh = () => ({ id: randomUUID(), groupId: null, method, path: change.path!, who: "admin" as const, does: null, reads: [], writes: [], request: null, response: null, errors: null, live: false, sentBy: null, checkedWith: null, event: null, ifFails: null });
       return put(apis, id, change, fresh, "API");
     }),
   );

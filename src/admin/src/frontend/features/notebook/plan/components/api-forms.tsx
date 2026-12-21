@@ -76,13 +76,14 @@ export function EditApiGroup({ plan, group, apis }: { plan: Place; group: Named 
 
 type Facts = Omit<Api, "id" | "toFinish">;
 /** What the pop-up can pick from */
-export type ApiChoices = { groups: Named[]; services: Named[] };
+export type ApiChoices = { groups: Named[]; services: Named[]; /** The plan's secret settings */ secrets: Named[] };
 
 /** A webhook also says who sends it, what makes it call, and what happens when it fails */
-function fields(facts: Facts, { groups, services }: ApiChoices): Field[] {
+function fields(facts: Facts, { groups, services, secrets }: ApiChoices): Field[] {
   const webhook: Field[] = isWebhook(facts)
     ? [
         { kind: "choice", name: "sentBy", label: "Sent by", hint: "a service in Dependencies", value: facts.sentBy, options: services, none: "Not said", half: true },
+        { kind: "choice", name: "checkedWith", label: "Checked with", hint: "the secret that proves it's them", value: facts.checkedWith, options: secrets, none: "Not checked", half: true },
         { kind: "text", name: "event", label: "When it calls", value: facts.event, max: 200, example: "e.g. New mail to hello@peyyala.com", half: true },
         { kind: "words", name: "ifFails", label: "If it fails", hint: "what happens, and how it's tried again", value: facts.ifFails, rows: 2, example: "e.g. Answer 200 anyway and log it; it retries on errors" },
       ]
@@ -119,12 +120,13 @@ function read(form: FormData) {
     errors: textOf(form, "errors"),
     live: textOf(form, "status") === "live",
     sentBy: box("sentBy"),
+    checkedWith: box("checkedWith"),
     event: box("event"),
     ifFails: box("ifFails"),
   };
 }
 
-const NEW_API: Facts = { groupId: null, method: "ACTION", path: "", who: "admin", does: null, reads: [], writes: [], request: null, response: null, errors: null, live: false, sentBy: null, event: null, ifFails: null };
+const NEW_API: Facts = { groupId: null, method: "ACTION", path: "", who: "admin", does: null, reads: [], writes: [], request: null, response: null, errors: null, live: false, sentBy: null, checkedWith: null, event: null, ifFails: null };
 
 export function AddApi({ plan, choices, groupId, first }: { plan: Place; choices: ApiChoices; /** Picked when it opens */ groupId: string | null; first: boolean }) {
   const added = useAdded();
@@ -161,7 +163,7 @@ export function EditApi({ plan, api, choices }: { plan: Place; api: Api; choices
     say({
       text: `Saved ${facts.path}`,
       undo: async () => {
-        const undone = await send(savePlanApi, { ...api, ...place, groupId: api.groupId ?? "", sentBy: api.sentBy ?? "" });
+        const undone = await send(savePlanApi, { ...api, ...place, groupId: api.groupId ?? "", sentBy: api.sentBy ?? "", checkedWith: api.checkedWith ?? "" });
         if (!undone.hasError && there !== here) router.replace(here);
         say({ text: undone.hasError ? undone.error.message : "Undone", bad: undone.hasError });
       },

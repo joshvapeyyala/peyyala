@@ -8,7 +8,7 @@ import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { errorsOf, isWebhook, METHODS, WHO, type Api, type ApiLine } from "../apis";
 import { EditApi, type ApiChoices } from "../components/api-forms";
-import { apiGroupHref, apiHref, apisHref, dependenciesHref, planHref, tableHref } from "../links";
+import { apiGroupHref, apiHref, apisHref, dependenciesHref, planHref, settingsHref, tableHref } from "../links";
 import { statusOf, type Plan } from "../plan";
 import styles from "./api-screen.module.css";
 
@@ -18,6 +18,8 @@ type ApiScreenProps = {
   api: Api;
   /** The name of the dependency that calls it */
   sentBy: string | null;
+  /** The name of the secret setting it's checked with */
+  checkedWith: string | null;
   choices: ApiChoices;
   previous?: ApiLine;
   next?: ApiLine;
@@ -38,7 +40,7 @@ function Facts({ facts }: { facts: { name: string; value: ReactNode }[] }) {
   );
 }
 
-export function ApiScreen({ plan, group, api, sentBy, choices, previous, next, place }: ApiScreenProps) {
+export function ApiScreen({ plan, group, api, sentBy, checkedWith, choices, previous, next, place }: ApiScreenProps) {
   const { id, slug, name } = plan;
   const status = statusOf(api.live);
   const none = (said: string) => <i>{said}</i>;
@@ -58,6 +60,16 @@ export function ApiScreen({ plan, group, api, sentBy, choices, previous, next, p
   ];
   const webhook = [
     { name: "Sent by", value: sentBy ? <Link href={dependenciesHref(slug)}>{sentBy}</Link> : none("Not said") },
+    {
+      name: "Checked with",
+      value: checkedWith ? (
+        <Link href={settingsHref(slug)} className={styles.chip}>
+          {checkedWith}
+        </Link>
+      ) : (
+        <span className={styles.unchecked}>Not checked: anyone who finds the address could call it</span>
+      ),
+    },
     { name: "When it calls", value: api.event ?? none("Not said") },
     { name: "If it fails", value: api.ifFails ?? none("Not said") },
   ];

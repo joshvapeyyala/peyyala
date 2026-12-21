@@ -15,6 +15,7 @@ import { planDependencies } from "./peyyala/sample/plan-dependencies";
 import { planDesign } from "./peyyala/sample/plan-design";
 import { planFeatures } from "./peyyala/sample/plan-features";
 import { planJobs } from "./peyyala/sample/plan-jobs";
+import { planSettings } from "./peyyala/sample/plan-settings";
 import { planTables } from "./peyyala/sample/plan-tables";
 import { plans as samplePlans } from "./peyyala/sample/plans";
 import { products as sampleProducts } from "./peyyala/sample/products";
@@ -108,7 +109,7 @@ async function fillProducts(db: Db) {
 }
 
 async function fillPlans(db: Db) {
-  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug], dependencies: planDependencies[row.slug], ...planTables[row.slug], ...planApis[row.slug], jobs: planJobs[row.slug] } }));
+  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug], dependencies: planDependencies[row.slug], ...planTables[row.slug], ...planApis[row.slug], jobs: planJobs[row.slug], settings: planSettings[row.slug] } }));
   if (!(await db.$count(plans))) {
     await db.insert(plans).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} plans`;
@@ -124,6 +125,7 @@ async function fillPlans(db: Db) {
     { name: "tables", fill: ({ tableGroups, tables }: Content) => ({ tableGroups, tables }) },
     { name: "apis", said: "APIs", fill: ({ apiGroups, apis }: Content) => ({ apiGroups, apis }) },
     { name: "jobs", fill: ({ jobs }: Content) => ({ jobs }) },
+    { name: "settings", fill: ({ settings }: Content) => ({ settings }) },
   ];
   const filled: string[] = [];
   for (const { name, said = name, fill } of parts) {

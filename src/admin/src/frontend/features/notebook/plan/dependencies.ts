@@ -36,6 +36,8 @@ export type Dependency = {
   toFinish: string[];
   /** The parts of the design built with it */
   usedBy: string[];
+  /** Names of the settings it needs */
+  settings: string[];
 };
 
 /** Libraries and tools have a size: only code that runs in the browser adds to the download */

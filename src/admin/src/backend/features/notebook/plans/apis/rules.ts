@@ -8,5 +8,7 @@ export const isWebhook = ({ who }: Pick<PlanApi, "who">) => who === "service";
 export const withToFinish = (apis: PlanApi[]) =>
   apis.map((api) => ({
     ...api,
+    /** APIs saved before Settings had none */
+    checkedWith: api.checkedWith ?? null,
     toFinish: [!api.does && "say what it does", isWebhook(api) && !api.ifFails && "say what happens if it fails"].filter((reason): reason is string => Boolean(reason)),
   }));

@@ -57,14 +57,15 @@ export async function savePlanDependency(input: z.input<typeof dependencyInput>)
   );
 }
 
-/** Deletes a dependency. Parts of the design built with it, and APIs it sent, no longer say so. */
+/** Deletes a dependency. Parts of the design built with it, APIs it sent and settings for it no longer say so. */
 export async function deletePlanDependency(input: z.input<typeof inPlan>) {
   return runAction(inPlan, input, ({ plan, id }) =>
-    changePlan(plan, ({ dependencies, parts, apis }) => {
+    changePlan(plan, ({ dependencies, parts, apis, settings }) => {
       const deleted = take(dependencies, id, "Dependency");
       if (!deleted.hasError) {
         parts.filter(({ dep }) => dep === id).forEach((part) => (part.dep = null));
         apis.filter(({ sentBy }) => sentBy === id).forEach((api) => (api.sentBy = null));
+        settings.filter(({ dep }) => dep === id).forEach((setting) => (setting.dep = null));
       }
       return deleted;
     }),

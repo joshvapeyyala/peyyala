@@ -34,6 +34,7 @@ export type Api = {
   errors: string | null;
   live: boolean;
   sentBy: string | null;
+  checkedWith: string | null;
   event: string | null;
   ifFails: string | null;
   /** What's still missing, said by the backend */

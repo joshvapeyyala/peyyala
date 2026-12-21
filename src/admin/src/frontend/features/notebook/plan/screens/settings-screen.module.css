@@ -1,0 +1,9 @@
+/* Its live value, which can be a long address. A secret has none. */
+.values {
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--muted);
+  font: 400 12px var(--code);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

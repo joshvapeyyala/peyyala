@@ -32,6 +32,10 @@ export const jobsHref = (slug: string) => `${planHref(slug)}/jobs`;
 /** Each trigger is a part of the Jobs page */
 export const triggerHref = (slug: string, trigger: string) => `${jobsHref(slug)}#${trigger}`;
 
+export const settingsHref = (slug: string) => `${planHref(slug)}/settings`;
+/** Each group is a part of the Settings page */
+export const settingGroupHref = (slug: string, id: string) => `${settingsHref(slug)}#${id}`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },
@@ -51,8 +55,8 @@ export const findPlanPage = (path: string[]) => (path.length === 1 ? pages.find(
 
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];
-type Groups = { areas: Counted; tables: Counted; apis: Counted; jobs: Record<Trigger, number>; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
-export const planGroups = (slug: string, { areas, tables, apis, jobs, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
+type Groups = { areas: Counted; tables: Counted; apis: Counted; settings: Counted; jobs: Record<Trigger, number>; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
+export const planGroups = (slug: string, { areas, tables, apis, jobs, settings, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
   [featuresHref(slug)]: areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
   [designHref(slug)]: [
     { name: "The design", href: diagramHref(slug), count: design.parts },
@@ -61,6 +65,7 @@ export const planGroups = (slug: string, { areas, tables, apis, jobs, design, de
   [tablesHref(slug)]: tables.map(({ id, name, count }) => ({ name, href: tableGroupHref(slug, id), count })),
   [apisHref(slug)]: apis.map(({ id, name, count }) => ({ name, href: apiGroupHref(slug, id), count })),
   [jobsHref(slug)]: TRIGGER_IDS.map((trigger) => ({ name: TRIGGERS[trigger].name, href: triggerHref(slug, trigger), count: jobs[trigger] })),
+  [settingsHref(slug)]: settings.map(({ id, name, count }) => ({ name, href: settingGroupHref(slug, id), count })),
   [dependenciesHref(slug)]: KIND_IDS.map((kind) => ({ name: DEPENDENCY_KINDS[kind].short, href: dependencyKindHref(slug, kind), count: dependencies[kind] })),
 });
 
