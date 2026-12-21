@@ -8,6 +8,8 @@ export const planHref = (slug: string) => `${PLANS_PAGE}/${slug}`;
 
 export const featuresHref = (slug: string) => `${planHref(slug)}/features`;
 export const areaHref = (slug: string, id: string) => `${featuresHref(slug)}/${id}`;
+/** The page with every area's features. An area's id is never this. */
+export const ALL_FEATURES = "all";
 
 export const designHref = (slug: string) => `${planHref(slug)}/design`;
 /** The drawing, with a flow picked or not */
@@ -65,7 +67,10 @@ export const pages = [
 type Counted = { id: string; name: string; count: number }[];
 type Groups = { areas: Counted; tables: Counted; apis: Counted; settings: Counted; essentials: Counted; jobs: Record<Trigger, number>; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
 export const planGroups = (slug: string, { areas, tables, apis, jobs, settings, essentials, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
-  [featuresHref(slug)]: areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
+  [featuresHref(slug)]: [
+    ...areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
+    ...(areas.length ? [{ name: "All features", href: areaHref(slug, ALL_FEATURES), count: areas.reduce((sum, { count }) => sum + count, 0) }] : []),
+  ],
   [designHref(slug)]: [
     { name: "The design", href: diagramHref(slug), count: design.parts },
     { name: "Key decisions", href: decisionsHref(slug), count: design.decisions },

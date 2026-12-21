@@ -10,7 +10,7 @@ import {
   dependencyKindHref,
   diagramHref,
   essentialGroupHref,
-  featuresHref,
+  ALL_FEATURES,
   foldersHref,
   jobsHref,
   planHref,
@@ -68,7 +68,7 @@ export const CHECK_WORDS: Record<CheckId, { one: (item: CheckItem) => string; ma
 /** Where Fix opens, step by step. With no item, the step's own page. */
 export const CHECK_LINKS: Record<string, (slug: string, item?: CheckItem) => string> = {
   "": (slug) => planHref(slug),
-  features: (slug, item) => (item?.to ? areaHref(slug, item.to) : featuresHref(slug)),
+  features: (slug, item) => areaHref(slug, item?.to ?? ALL_FEATURES),
   design: (slug) => diagramHref(slug),
   dependencies: (slug, item) => (item?.to ? `${dependencyKindHref(slug, item.to)}#${item.at}` : dependenciesHref(slug)),
   tables: (slug, item) => (item?.to ? tableHref(slug, item.to) : tablesHref(slug)),

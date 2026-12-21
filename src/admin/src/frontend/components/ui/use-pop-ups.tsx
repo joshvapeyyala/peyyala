@@ -17,12 +17,15 @@ export function usePopUps(exists: (id: string) => boolean) {
 
   /** back: the details to go back to on Cancel */
   const showForm = (form: PopUpForm, back?: string) => {
-    const save: PopUpForm["save"] = async (sent) => {
-      const answer = await form.save(sent);
-      if (!answer.hasError) markDone();
-      return answer;
-    };
-    setOver({ kind: "form", form: { ...form, save }, back });
+    const watched = <T extends Pick<PopUpForm, "save">>(one: T): T => ({
+      ...one,
+      save: async (sent) => {
+        const answer = await one.save(sent);
+        if (!answer.hasError) markDone();
+        return answer;
+      },
+    });
+    setOver({ kind: "form", form: { ...watched(form), tabs: form.tabs?.map((tab) => ({ ...tab, form: watched(tab.form) })) }, back });
   };
 
   const closeForm = () => setOver((now) => (now?.kind === "form" && !now.done && now.back && exists(now.back) ? { kind: "details", id: now.back } : undefined));

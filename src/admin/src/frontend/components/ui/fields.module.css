@@ -103,6 +103,55 @@ textarea.box {
   accent-color: var(--brand);
 }
 
+/* A long list to pick from: one a line, in a box that scrolls */
+.pickBox {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pickList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pickList + .pickList {
+  border-top: 1px solid var(--line);
+}
+
+.pickList legend {
+  float: left;
+  width: 100%;
+  padding: 10px 14px 4px;
+  color: var(--soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pickList label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.pickList label:hover {
+  background: var(--grid);
+}
+
+.pickList input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
 .empty {
   color: var(--muted);
 }

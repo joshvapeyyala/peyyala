@@ -92,5 +92,11 @@ export async function savePlanApi(input: z.input<typeof apiInput>) {
 }
 
 export async function deletePlanApi(input: z.input<typeof inPlan>) {
-  return runAction(inPlan, input, ({ plan, id }) => changePlan(plan, ({ apis }) => take(apis, id, "API")));
+  return runAction(inPlan, input, ({ plan, id }) =>
+    changePlan(plan, ({ apis, features }) => {
+      // Deletes are sent once Undo has gone, so nothing needs putting back
+      for (const feature of features) feature.apis = feature.apis.filter((api) => api !== id);
+      return take(apis, id, "API");
+    }),
+  );
 }

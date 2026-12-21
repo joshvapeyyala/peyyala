@@ -8,7 +8,8 @@ import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { errorsOf, isWebhook, METHODS, WHO, type Api, type ApiLine } from "../apis";
 import { EditApi, type ApiChoices } from "../components/api-forms";
-import { apiGroupHref, apiHref, apisHref, dependenciesHref, planHref, settingsHref, tableHref } from "../links";
+import { plural } from "../../../../lib/format";
+import { apiGroupHref, apiHref, apisHref, areaHref, dependenciesHref, planHref, settingsHref, tableHref } from "../links";
 import { statusOf, type Plan } from "../plan";
 import styles from "./api-screen.module.css";
 
@@ -20,6 +21,8 @@ type ApiScreenProps = {
   sentBy: string | null;
   /** The name of the secret setting it's checked with */
   checkedWith: string | null;
+  /** The features it builds */
+  features: { id: string; areaId: string; name: string; live: boolean }[];
   choices: ApiChoices;
   previous?: ApiLine;
   next?: ApiLine;
@@ -40,7 +43,7 @@ function Facts({ facts }: { facts: { name: string; value: ReactNode }[] }) {
   );
 }
 
-export function ApiScreen({ plan, group, api, sentBy, checkedWith, choices, previous, next, place }: ApiScreenProps) {
+export function ApiScreen({ plan, group, api, sentBy, checkedWith, features, choices, previous, next, place }: ApiScreenProps) {
   const { id, slug, name } = plan;
   const status = statusOf(api.live);
   const none = (said: string) => <i>{said}</i>;
@@ -99,6 +102,20 @@ export function ApiScreen({ plan, group, api, sentBy, checkedWith, choices, prev
           <Facts facts={webhook} />
         </Section>
       )}
+      <Section title={features.length ? `Builds ${plural(features.length, "feature")}` : "Builds"}>
+        {features.length ? (
+          <p className={styles.features}>
+            {features.map((feature) => (
+              <Link key={feature.id} href={`${areaHref(slug, feature.areaId)}#${feature.id}`} className={styles.feature}>
+                <i className={feature.live ? styles.live : undefined} title={feature.live ? "Live" : "Planned"} />
+                {feature.name}
+              </Link>
+            ))}
+          </p>
+        ) : (
+          <Empty>No feature is linked to it yet. Link it from Features.</Empty>
+        )}
+      </Section>
       <Section title="Request and response">
         {code.map(({ name, text }) => (
           <div key={name} className={styles.code}>

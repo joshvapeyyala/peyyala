@@ -21,8 +21,8 @@ type DetailsProps = {
   /** A line under the title, like its path */
   under?: ReactNode;
   children: ReactNode;
-  /** Where it is in its list */
-  steps: { at: number; of: number; previous?: Step; next?: Step };
+  /** Where it is in its list, for Previous and Next. Left out, there are none. */
+  steps?: { at: number; of: number; previous?: Step; next?: Step };
   edit: () => void;
   close: () => void;
 };
@@ -46,15 +46,17 @@ export function Details({ label, kicker, title, under, children, steps, edit, cl
       </header>
       <div className={styles.body}>{children}</div>
       <footer>
-        <Button aria-label="Previous" title={steps.previous?.name} disabled={!steps.previous} onClick={steps.previous?.go}>
-          <Icon name="back" />
-        </Button>
-        <Button aria-label="Next" title={steps.next?.name} disabled={!steps.next} onClick={steps.next?.go}>
-          <Icon name="open" />
-        </Button>
-        <span className={styles.place}>
-          {steps.at} of {steps.of}
-        </span>
+        {steps && (
+          <>
+            <Button aria-label="Previous" title={steps.previous?.name} disabled={!steps.previous} onClick={steps.previous?.go}>
+              <Icon name="back" />
+            </Button>
+            <Button aria-label="Next" title={steps.next?.name} disabled={!steps.next} onClick={steps.next?.go}>
+              <Icon name="open" />
+            </Button>
+          </>
+        )}
+        <span className={styles.place}>{steps && `${steps.at} of ${steps.of}`}</span>
         <Button onClick={() => root.current?.close()}>Close</Button>
         <Button onClick={edit}>
           <Icon name="edit" /> Edit

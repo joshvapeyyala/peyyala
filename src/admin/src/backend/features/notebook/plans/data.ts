@@ -114,8 +114,14 @@ const featureCounts = (found: Loaded) => {
     areas: found.areas.length,
     all: features.length,
     live: features.filter(({ live }) => live).length,
+    /** Built by at least one API */
+    withApi: features.filter(({ apis }) => apis.length).length,
   };
 };
+
+/** The APIs a feature can be built by, in their groups, to show and to pick */
+const featureApisOf = (found: Loaded) =>
+  apiGroupsOf(found).map(({ id, name, apis }) => ({ id, name, apis: apis.map((api) => ({ ...apiLine(api), does: api.does })) }));
 
 export async function getPlanFeatures(slug: string) {
   const found = await findPlan(slug);
@@ -123,20 +129,22 @@ export async function getPlanFeatures(slug: string) {
     found && {
       plan: found.plan,
       areas: found.areas,
+      apis: featureApisOf(found),
       counts: featureCounts(found),
     }
   );
 }
 
-export async function getPlanArea(slug: string, id: string) {
+/** One area, or every area when there's no id */
+export async function getPlanArea(slug: string, id?: string) {
   const found = await findPlan(slug);
-  const index = found?.areas.findIndex((area) => area.id === id) ?? -1;
-  if (!found || index < 0) return;
+  const area = id ? found?.areas.find((other) => other.id === id) : undefined;
+  if (!found || (id && !area)) return;
   return {
     plan: found.plan,
-    area: found.areas[index],
-    choices: namesOf(found.areas),
-    ...beside(namesOf(found.areas), index),
+    area,
+    areas: found.areas,
+    apis: featureApisOf(found),
   };
 }
 
@@ -314,6 +322,10 @@ export async function getPlanApi(slug: string, group: string, id: string) {
     api,
     sentBy: found.dependencies.find((dependency) => dependency.id === api.sentBy)?.name ?? null,
     checkedWith: found.settings.find((setting) => setting.id === api.checkedWith)?.name ?? null,
+    /** The features it builds */
+    features: featuresOf(found)
+      .filter((feature) => feature.apis.includes(api.id))
+      .map(({ id, areaId, name, live }) => ({ id, areaId, name, live })),
     choices: apiChoices(found),
     previous: own.apis[index - 1] && apiLine(own.apis[index - 1]),
     next: own.apis[index + 1] && apiLine(own.apis[index + 1]),

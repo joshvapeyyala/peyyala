@@ -15,10 +15,14 @@ type FormButtonProps = {
   children: ReactNode;
   /** For the button, when its words aren't enough: "Edit the steps" */
   label?: string;
+  /** A small word over the title, like "Editing" */
+  kicker?: string;
   title: string;
   /** A line under the title */
   about?: string;
   fields: Field[];
+  /** A hint under the boxes */
+  after?: string;
   /** The Save button's words */
   action?: string;
   save: (form: FormData) => Promise<ApiResult>;
@@ -27,7 +31,7 @@ type FormButtonProps = {
 
 const written = (form: HTMLFormElement) => JSON.stringify([...new FormData(form)]);
 
-export function FormButton({ look, children, label, ...popUp }: FormButtonProps) {
+export function FormButton({ look, children, label, ...popUp }: FormButtonProps & Pick<PopUpForm, "tabs">) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -41,26 +45,41 @@ export function FormButton({ look, children, label, ...popUp }: FormButtonProps)
 }
 
 /** What a pop-up shows and does: the same for a button's and for one opened another way */
-export type PopUpForm = Omit<FormButtonProps, "look" | "children" | "label">;
+export type PopUpForm = Omit<FormButtonProps, "look" | "children" | "label"> & {
+  /** Other forms it can switch to, as tabs under the title: "Feature | Area". The first is this one. */
+  tabs?: { name: string; form: Omit<PopUpForm, "tabs"> }[];
+};
 type PopUpProps = PopUpForm & { close: () => void };
 
 /** The pop-up alone, for something that isn't a button, like a part in a drawing. Put it in document.body. */
-export function PopUp({ title, about, fields, action = "Save", save, remove, close }: PopUpProps) {
+export function PopUp({ tabs, close, ...first }: PopUpProps) {
+  const [tab, setTab] = useState(0);
+  const { kicker, title, about, fields, after, action = "Save", save, remove } = tabs?.[tab]?.form ?? first;
   const root = useRef<HTMLDialogElement>(null);
   /** What was in it when it opened */
   const start = useRef("");
+  /** With tabs: the first tab's height, kept so a shorter tab doesn't make it jump */
+  const height = useRef(0);
   const [changed, setChanged] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<{ message: string; field?: string }>();
 
   useEffect(() => {
     const dialog = root.current!;
-    if (dialog.open) return;
-    dialog.showModal();
-    const form = dialog.querySelector("form")!;
-    start.current = written(form);
-    form.querySelector<HTMLElement>("input, textarea, select")?.focus();
+    if (!dialog.open) dialog.showModal();
   }, []);
+
+  const tabbed = Boolean(tabs);
+  // On opening, and on each tab: a fresh form
+  useEffect(() => {
+    const form = root.current!.querySelector("form")!;
+    start.current = written(form);
+    if (tabbed) {
+      height.current ||= form.offsetHeight;
+      form.style.minHeight = `${height.current}px`;
+    }
+    form.querySelector<HTMLElement>("input, textarea, select")?.focus();
+  }, [tab, tabbed]);
 
   async function submit(form: HTMLFormElement) {
     setSaving(true);
@@ -83,6 +102,7 @@ export function PopUp({ title, about, fields, action = "Save", save, remove, clo
       onPointerDown={(event) => event.target === event.currentTarget && !changed && event.currentTarget.close()}
     >
       <form
+        key={tab}
         noValidate
         onInput={(event) => setChanged(written(event.currentTarget) !== start.current)}
         onSubmit={(event) => {
@@ -96,14 +116,35 @@ export function PopUp({ title, about, fields, action = "Save", save, remove, clo
         }}
       >
         <header>
+          {kicker && <small className={styles.kicker}>{kicker}</small>}
           <h2>{title}</h2>
           {about && <p>{about}</p>}
           <button type="button" className={styles.close} aria-label="Close" onClick={(event) => event.currentTarget.closest("dialog")?.close()}>
             <Icon name="close" />
           </button>
         </header>
+        {tabs && (
+          <div className={styles.tabs} role="tablist">
+            {tabs.map(({ name }, index) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                aria-selected={index === tab}
+                onClick={() => {
+                  setTab(index);
+                  setChanged(false);
+                  setProblem(undefined);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.body}>
           <Fields fields={fields} problem={problem} />
+          {after && <p className={styles.after}>{after}</p>}
         </div>
         <footer>
           {remove && (

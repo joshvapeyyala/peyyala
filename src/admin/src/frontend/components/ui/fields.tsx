@@ -1,4 +1,5 @@
 // A form's boxes, made from a list. Each is named, so a form is read with FormData.
+import type { ReactNode } from "react";
 import styles from "./fields.module.css";
 
 type Option = { id: string; name: string };
@@ -8,7 +9,13 @@ export type Field = { name: string; label: string; /** Beside the label, e.g. "o
   | { kind: "words"; value?: string | null; rows?: number; example?: string }
   | { kind: "day"; value?: string | null }
   | { kind: "choice"; value?: string | null; options: Option[]; /** Adds a first choice for nothing */ none?: string }
-  | { kind: "picks"; value: string[]; groups: { name: string; options: Option[] }[]; /** When there's nothing to pick */ empty: string }
+  | {
+      kind: "picks";
+      value: string[];
+      groups: { name: string; options: { id: string; name: ReactNode }[] }[];
+      /** When there's nothing to pick */ empty: string;
+      /** One a line in a box that scrolls, for a long list; chips side by side otherwise */ list?: boolean;
+    }
   /** One of a few, as buttons side by side. An option with id "" means nothing. */
   | { kind: "segments"; value: string | null; options: Option[] }
   /** More boxes, folded away until opened. It opens by itself when one of them is wrong. */
@@ -34,8 +41,8 @@ function Box({ field, wrong }: { field: Extract<Field, { kind: "text" | "words" 
 
 function Picks({ field }: { field: Extract<Field, { kind: "picks" }> }) {
   if (!field.groups.length) return <p className={styles.empty}>{field.empty}</p>;
-  return field.groups.map((group) => (
-    <fieldset key={group.name} className={styles.picks}>
+  const groups = field.groups.map((group) => (
+    <fieldset key={group.name} className={field.list ? styles.pickList : styles.picks}>
       {group.name && <legend>{group.name}</legend>}
       {group.options.map(({ id, name }) => (
         <label key={id}>
@@ -45,6 +52,7 @@ function Picks({ field }: { field: Extract<Field, { kind: "picks" }> }) {
       ))}
     </fieldset>
   ));
+  return field.list ? <div className={styles.pickBox}>{groups}</div> : groups;
 }
 
 function Segments({ field }: { field: Extract<Field, { kind: "segments" }> }) {

@@ -50,17 +50,20 @@ const featureInput = z.object({
   who: z.enum(Object.keys(WHO) as [keyof typeof WHO, ...(keyof typeof WHO)[]]).optional(),
   live: z.boolean().optional(),
   note: textOrNothing(300).optional(),
+  /** The APIs that build it */
+  apis: z.array(shortId).max(60).optional(),
 });
 
 export async function savePlanFeature(input: z.input<typeof featureInput>) {
-  return runAction(featureInput, input, ({ plan, id, areaId, name, who, live, note }) =>
-    changePlan(plan, ({ areas, features }) => {
+  return runAction(featureInput, input, ({ plan, id, areaId, name, who, live, note, apis: builtBy }) =>
+    changePlan(plan, ({ areas, features, apis }) => {
       if (!id && !name) return failure(400, "Say what someone can do", { field: "name" });
       if ((!id || areaId) && !areas.some((area) => area.id === areaId)) return failure(400, "Pick its area", { field: "areaId" });
+      if (builtBy?.some((api) => !apis.some((other) => other.id === api))) return failure(400, "One of those APIs isn't in this plan any more", { field: "apis" });
       return put(
         features,
         id,
-        { areaId, name, who, live, note },
+        { areaId, name, who, live, note, apis: builtBy && [...new Set(builtBy)] },
         () => ({
           id: randomUUID(),
           areaId: areaId!,

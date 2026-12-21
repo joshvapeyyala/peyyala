@@ -1,0 +1,265 @@
+/* How many, Edit area, and Add */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 28px 0 14px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.bar > span:first-child {
+  flex: 1;
+}
+
+.group + .group {
+  margin-top: 28px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px 2px;
+  font: 600 18px/1.2 var(--serif);
+}
+
+.groupHead em {
+  color: var(--muted);
+  font: 500 13px var(--sans);
+  font-style: normal;
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) 150px minmax(0, 330px) 18px;
+  gap: 16px;
+  align-items: center;
+  padding: 0 18px 0 24px;
+}
+
+.head {
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--grid) 50%, var(--card));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.row {
+  width: 100%;
+  min-height: 54px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:hover {
+  background: var(--grid);
+}
+
+/* Planned is an open dot, live a full one */
+.planned,
+.live {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.planned {
+  border: 1.5px solid var(--muted);
+}
+
+.live {
+  background: var(--brand);
+}
+
+.name {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.name small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.apis {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.none {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.go {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.row:hover .go {
+  color: var(--brand);
+  opacity: 1;
+}
+
+.empty {
+  padding: 22px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+/* In a feature's details: each API that builds it, linked */
+.built {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.built li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.built li[tabindex]:hover,
+.built li:focus-visible {
+  border-color: var(--brand);
+  outline: none;
+}
+
+/* What the API does: an i, and a dark tip over it on hover or focus */
+.info {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  color: var(--muted);
+  font: italic 600 10.5px/1 var(--serif);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(340px, 70vw);
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #1f2328;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(3px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s,
+    visibility 0s 0.12s;
+  pointer-events: none;
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 18px;
+  border: 6px solid transparent;
+  border-top-color: #1f2328;
+}
+
+.built li:hover .tip,
+.built li:focus-visible .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.15s, 0.15s, 0s;
+}
+
+@media (max-width: 900px) {
+  .head {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 10px minmax(0, 1fr) 18px;
+    row-gap: 6px;
+  }
+
+  .who,
+  .apis {
+    grid-column: 2;
+  }
+
+  .row .go {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+/* No areas at all */
+.nothing {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.nothing b {
+  font: 600 18px var(--serif);
+}
+
+.nothing p {
+  max-width: 460px;
+  margin-bottom: 6px;
+  color: var(--muted);
+}

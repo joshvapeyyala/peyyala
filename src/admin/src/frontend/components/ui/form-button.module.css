@@ -27,6 +27,22 @@
   padding: 20px 60px 14px 22px;
 }
 
+.kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.after {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
 .dialog h2 {
   font: 600 21px/1.3 var(--serif);
 }
@@ -54,8 +70,38 @@
 }
 
 .body {
+  /* Fills a pop-up kept taller for its tabs, so the buttons stay at the bottom */
+  flex: 1 1 auto;
   overflow-y: auto;
   padding: 4px 22px 20px;
+}
+
+/* Which form: "Feature | Area" */
+.tabs {
+  display: inline-flex;
+  align-self: start;
+  gap: 2px;
+  margin: 4px 22px 14px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--grid);
+}
+
+.tabs button {
+  padding: 7px 16px;
+  border-radius: 8px;
+  color: var(--soft);
+  font: 500 14px var(--sans);
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs [aria-selected="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  color: var(--ink);
 }
 
 .dialog footer {

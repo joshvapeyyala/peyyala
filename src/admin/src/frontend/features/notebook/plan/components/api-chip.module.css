@@ -1,0 +1,24 @@
+/* An API: its method's pill, then its path */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.method {
+  flex: none;
+  display: inline-block;
+  min-width: 58px;
+  text-align: center;
+  font: 600 11px/1.6 var(--code);
+}
+
+.chip code {
+  overflow: hidden;
+  color: var(--soft);
+  font: 12.5px var(--code);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
