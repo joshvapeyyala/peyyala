@@ -337,6 +337,24 @@ export type PlanApi = {
   ifFails: string | null;
 };
 
+/** What starts a job: the clock, or something that happened */
+export type PlanJobTrigger = "schedule" | "event";
+/** Work the app does by itself, when nobody is clicking */
+export type PlanJob = {
+  id: string;
+  name: string;
+  trigger: PlanJobTrigger;
+  /** "Every night at 02:00", or "After someone sends the contact form" */
+  when: string | null;
+  does: string | null;
+  /** Names of the tables it reads and writes */
+  reads: string[];
+  writes: string[];
+  ifFails: string | null;
+  note: string | null;
+  live: boolean;
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -362,6 +380,7 @@ export type PlanContent = {
   tables?: PlanTable[];
   apiGroups?: PlanApiGroup[];
   apis?: PlanApi[];
+  jobs?: PlanJob[];
 };
 
 /** One thing you're about to build, and everything written down about it */

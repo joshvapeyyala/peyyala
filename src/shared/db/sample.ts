@@ -14,6 +14,7 @@ import { planApis } from "./peyyala/sample/plan-apis";
 import { planDependencies } from "./peyyala/sample/plan-dependencies";
 import { planDesign } from "./peyyala/sample/plan-design";
 import { planFeatures } from "./peyyala/sample/plan-features";
+import { planJobs } from "./peyyala/sample/plan-jobs";
 import { planTables } from "./peyyala/sample/plan-tables";
 import { plans as samplePlans } from "./peyyala/sample/plans";
 import { products as sampleProducts } from "./peyyala/sample/products";
@@ -107,23 +108,25 @@ async function fillProducts(db: Db) {
 }
 
 async function fillPlans(db: Db) {
-  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug], dependencies: planDependencies[row.slug], ...planTables[row.slug], ...planApis[row.slug] } }));
+  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug], dependencies: planDependencies[row.slug], ...planTables[row.slug], ...planApis[row.slug], jobs: planJobs[row.slug] } }));
   if (!(await db.$count(plans))) {
     await db.insert(plans).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} plans`;
   }
   // Plans added before a part of them was: only those with none of that part get it
   type Content = (typeof rows)[number]["content"];
-  const parts = [
+  // name: the key in a plan's content, and in the message unless said is given
+  const parts: { name: string; said?: string; fill: (content: Content) => Partial<Content> }[] = [
     { name: "features", fill: ({ areas, features }: Content) => ({ areas, features }) },
     { name: "parts", fill: ({ parts, arrows, flows }: Content) => ({ parts, arrows, flows }) },
     { name: "decisions", fill: ({ decisions }: Content) => ({ decisions }) },
     { name: "dependencies", fill: ({ dependencies }: Content) => ({ dependencies }) },
     { name: "tables", fill: ({ tableGroups, tables }: Content) => ({ tableGroups, tables }) },
-    { name: "APIs", fill: ({ apiGroups, apis }: Content) => ({ apiGroups, apis }) },
+    { name: "apis", said: "APIs", fill: ({ apiGroups, apis }: Content) => ({ apiGroups, apis }) },
+    { name: "jobs", fill: ({ jobs }: Content) => ({ jobs }) },
   ];
   const filled: string[] = [];
-  for (const { name, fill } of parts) {
+  for (const { name, said = name, fill } of parts) {
     let count = 0;
     for (const row of rows) {
       const added = await db
@@ -133,7 +136,7 @@ async function fillPlans(db: Db) {
         .returning({ id: plans.id });
       count += added.length;
     }
-    if (count) filled.push(`${name} to ${count} plans`);
+    if (count) filled.push(`${said} to ${count} plans`);
   }
   return filled.join(", ") || undefined;
 }

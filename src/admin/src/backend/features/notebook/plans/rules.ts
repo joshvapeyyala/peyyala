@@ -1,7 +1,7 @@
 // What a plan's content holds when nothing's been written yet
-import type { PlanApiMethod, PlanApiWho, PlanArrowHow, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
+import type { PlanApiMethod, PlanApiWho, PlanArrowHow, PlanJobTrigger, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanOnDelete, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
 
-const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [] } satisfies Partial<PlanContent>;
+const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [], tableGroups: [], tables: [], apiGroups: [], apis: [], jobs: [] } satisfies Partial<PlanContent>;
 
 /** Every part there, empty when nothing's written */
 export const fullContent = (content: PlanContent) =>
@@ -34,3 +34,6 @@ export const ON_DELETE = ["cascade", "set null"] as const satisfies PlanOnDelete
 /** How an API is called, and who can call it. The pages keep the same ids, in plan/apis.ts. */
 export const API_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "ACTION"] as const satisfies PlanApiMethod[];
 export const API_WHO = ["public", "member", "admin", "you", "service"] as const satisfies PlanApiWho[];
+
+/** What starts a job. The pages keep the same ids, in plan/jobs.ts. */
+export const JOB_TRIGGERS = ["schedule", "event"] as const satisfies PlanJobTrigger[];

@@ -5,7 +5,7 @@
 // what changed. A column that points to another is written table.column, so
 // renaming or deleting either one updates what points to it.
 import { randomUUID } from "node:crypto";
-import type { PlanApi, PlanColumn, PlanTable } from "@peyyala/db/peyyala/schema/index";
+import type { PlanColumn, PlanTable } from "@peyyala/db/peyyala/schema/index";
 import { failure } from "@peyyala/api/response";
 import { z } from "zod";
 import { runAction } from "@/backend/lib/action";
@@ -39,12 +39,12 @@ function repoint(tables: PlanTable[], from: (pointsTo: string) => boolean, to: (
   );
 }
 
-/** APIs name the tables they read and write: renames one there, or takes it out */
-function renameInApis(apis: PlanApi[], from: string, to: string | null) {
+/** APIs and jobs name the tables they read and write: renames one there, or takes it out */
+function renameInUsers(users: { reads: string[]; writes: string[] }[], from: string, to: string | null) {
   const swap = (names: string[]) => names.flatMap((name) => (name !== from ? [name] : to ? [to] : []));
-  apis.forEach((api) => {
-    api.reads = swap(api.reads);
-    api.writes = swap(api.writes);
+  users.forEach((user) => {
+    user.reads = swap(user.reads);
+    user.writes = swap(user.writes);
   });
 }
 
@@ -109,7 +109,7 @@ const keyColumn = (): PlanColumn => ({
 
 export async function savePlanTable(input: z.input<typeof tableInput>) {
   return runAction(tableInput, input, ({ plan, id, ...change }) =>
-    changePlan(plan, ({ tableGroups, tables, apis }) => {
+    changePlan(plan, ({ tableGroups, tables, apis, jobs }) => {
       if (!id && !change.name) return failure(400, "Give the table a name", { field: "name" });
       if (change.groupId && !tableGroups.some((group) => group.id === change.groupId)) return failure(400, "That group isn't there any more. Reload the page.", { field: "groupId" });
       const same = change.name && tables.find((other) => other.id !== id && other.name === change.name);
@@ -118,22 +118,22 @@ export async function savePlanTable(input: z.input<typeof tableInput>) {
       const saved = put(tables, id, change, () => ({ id: randomUUID(), name: change.name!, groupId: null, about: null, live: false, columns: [keyColumn()] }), "Table");
       if (!saved.hasError && before && change.name && change.name !== before) {
         repoint(tables, (to) => to.startsWith(`${before}.`), (to) => `${change.name}${to.slice(before.length)}`);
-        renameInApis(apis, before, change.name);
+        renameInUsers([...apis, ...jobs], before, change.name);
       }
       return saved;
     }),
   );
 }
 
-/** Deletes a table and its columns. Columns that pointed to it no longer do, and APIs no longer read or write it. */
+/** Deletes a table and its columns. Columns that pointed to it no longer do, and APIs and jobs no longer read or write it. */
 export async function deletePlanTable(input: z.input<typeof inPlan>) {
   return runAction(inPlan, input, ({ plan, id }) =>
-    changePlan(plan, ({ tables, apis }) => {
+    changePlan(plan, ({ tables, apis, jobs }) => {
       const name = tables.find((table) => table.id === id)?.name;
       const deleted = take(tables, id, "Table");
       if (!deleted.hasError && name) {
         repoint(tables, (to) => to.startsWith(`${name}.`), () => null);
-        renameInApis(apis, name, null);
+        renameInUsers([...apis, ...jobs], name, null);
       }
       return deleted;
     }),

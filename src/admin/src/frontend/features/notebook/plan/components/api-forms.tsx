@@ -14,6 +14,7 @@ import { isWebhook, METHOD_OPTIONS, WHO_OPTIONS, type Api, type Method, type Who
 import { itemOf } from "../features";
 import { apiGroupHref, apiHref, apisHref } from "../links";
 import { PLAN_STATUS } from "../plan";
+import { tableNamesOf } from "../tables";
 import type { Place } from "./feature-forms";
 
 type Named = { id: string; name: string };
@@ -77,16 +78,6 @@ type Facts = Omit<Api, "id" | "toFinish">;
 /** What the pop-up can pick from */
 export type ApiChoices = { groups: Named[]; services: Named[] };
 
-/** Table names are written with commas between them */
-const namesOf = (typed: string) => [
-  ...new Set(
-    typed
-      .split(",")
-      .map((name) => name.trim())
-      .filter(Boolean),
-  ),
-];
-
 /** A webhook also says who sends it, what makes it call, and what happens when it fails */
 function fields(facts: Facts, { groups, services }: ApiChoices): Field[] {
   const webhook: Field[] = isWebhook(facts)
@@ -121,8 +112,8 @@ function read(form: FormData) {
     who: textOf(form, "who") as Who,
     groupId: textOf(form, "groupId"),
     does: textOf(form, "does"),
-    reads: namesOf(textOf(form, "reads")),
-    writes: namesOf(textOf(form, "writes")),
+    reads: tableNamesOf(textOf(form, "reads")),
+    writes: tableNamesOf(textOf(form, "writes")),
     request: textOf(form, "request"),
     response: textOf(form, "response"),
     errors: textOf(form, "errors"),

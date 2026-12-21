@@ -9,7 +9,8 @@ import { beside } from "../learn/data";
 import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
-import { DEPENDENCY_KINDS } from "./rules";
+import { withToFinish as jobsToFinish } from "./jobs/rules";
+import { DEPENDENCY_KINDS, JOB_TRIGGERS } from "./rules";
 import { fullContent } from "./rules";
 
 /** A plan for something that isn't a product */
@@ -61,6 +62,7 @@ const loadPlans = cache(async () => {
       tables: content.tables,
       apiGroups: content.apiGroups,
       apis: apisToFinish(content.apis),
+      jobs: jobsToFinish(content.jobs),
       /** Each with the parts of the design built with it */
       dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({ ...dependency, usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name) })),
     };
@@ -87,6 +89,7 @@ export async function getPlan(slug: string) {
       design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
       tables: tableGroupsOf(found).map(({ id, name, tables }) => ({ id, name, count: tables.length })),
       apis: apiGroupsOf(found).map(({ id, name, apis }) => ({ id, name, count: apis.length })),
+      jobs: Object.fromEntries(JOB_TRIGGERS.map((trigger) => [trigger, found.jobs.filter((job) => job.trigger === trigger).length])) as Record<(typeof JOB_TRIGGERS)[number], number>,
       dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
   );
@@ -235,6 +238,8 @@ export async function getPlanTable(slug: string, name: string) {
     targets: found.tables.flatMap((other) => other.columns.filter(({ key, unique }) => key || unique).map((column) => `${other.name}.${column.name}`)),
     /** APIs that read or write it */
     usedBy: found.apis.filter(({ reads, writes }) => reads.includes(table.name) || writes.includes(table.name)).map(apiLine),
+    /** Jobs that read or write it */
+    jobs: found.jobs.filter(({ reads, writes }) => reads.includes(table.name) || writes.includes(table.name)).map(({ id, name }) => ({ id, name })),
     previous: named(order[index - 1]),
     next: named(order[index + 1]),
   };
@@ -310,6 +315,7 @@ export async function getPlanOverview(slug: string) {
     dependencies: dependencyCounts(all[index]),
     tables: tableCounts(all[index]),
     apis: apiCounts(all[index]),
+    jobs: jobCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };
@@ -325,4 +331,18 @@ export async function getPlanCounts() {
       label: "features",
     },
   ];
+}
+
+/** How far Jobs has got */
+const jobCounts = ({ jobs, apis }: Loaded) => ({
+  all: jobs.length,
+  live: jobs.filter(({ live }) => live).length,
+  toFinish: jobs.filter(({ toFinish }) => toFinish.length).length,
+  /** Webhooks are written in APIs; the Jobs page points to them */
+  webhooks: apis.filter(isWebhook).length,
+});
+
+export async function getPlanJobs(slug: string) {
+  const found = await findPlan(slug);
+  return found && { plan: found.plan, jobs: found.jobs, counts: jobCounts(found) };
 }

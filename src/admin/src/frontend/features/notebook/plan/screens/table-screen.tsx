@@ -9,15 +9,15 @@ import { plural } from "../../../../lib/format";
 import { AddColumn, EditColumn, EditTable } from "../components/table-forms";
 import { itemOf } from "../features";
 import type { ApiLine } from "../apis";
-import { apiHref, planHref, tableGroupHref, tableHref, tablesHref } from "../links";
+import { apiHref, jobsHref, planHref, tableGroupHref, tableHref, tablesHref } from "../links";
 import { statusOf, type Plan } from "../plan";
 import { RULES, tableOf, type Table, type TableCard } from "../tables";
 import styles from "./table-screen.module.css";
 
 type Named = { id: string; name: string };
-type TableScreenProps = { plan: Plan; table: Table; card: TableCard; groups: Named[]; pointedToBy: string[]; /** APIs that read or write it */ usedBy: ApiLine[]; targets: string[]; previous?: { name: string }; next?: { name: string } };
+type TableScreenProps = { plan: Plan; table: Table; card: TableCard; groups: Named[]; pointedToBy: string[]; /** APIs and jobs that read or write it */ usedBy: ApiLine[]; jobs: { id: string; name: string }[]; targets: string[]; previous?: { name: string }; next?: { name: string } };
 
-export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, targets, previous, next }: TableScreenProps) {
+export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, jobs, targets, previous, next }: TableScreenProps) {
   const { id, slug, name } = plan;
   const place = { id, slug };
   const status = statusOf(table.live);
@@ -32,13 +32,19 @@ export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, ta
     { name: "Pointed to by", value: tables(pointedToBy) },
     {
       name: "Used by",
-      value: usedBy.length
-        ? usedBy.map((api) => (
-            <Link key={api.id} href={apiHref(slug, api)} className={styles.api}>
-              {api.path}
+      value:
+        usedBy.length + jobs.length ? (
+          [
+            ...usedBy.map((api) => ({ id: api.id, name: api.path, href: apiHref(slug, api) })),
+            ...jobs.map((job) => ({ id: job.id, name: `Job: ${job.name}`, href: `${jobsHref(slug)}#${job.id}` })),
+          ].map((user) => (
+            <Link key={user.id} href={user.href} className={styles.api}>
+              {user.name}
             </Link>
           ))
-        : <i>No APIs</i>,
+        ) : (
+          <i>Nothing</i>
+        ),
     },
   ];
   const beside = (other?: { name: string }) => other && { name: other.name, href: tableHref(slug, other.name) };

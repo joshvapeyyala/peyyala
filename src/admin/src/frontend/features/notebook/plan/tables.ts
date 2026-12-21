@@ -41,3 +41,13 @@ export type Rule = (typeof RULES)[number]["id"];
 
 /** The table a column points to: "user.id" is in user */
 export const tableOf = (pointsTo: string) => pointsTo.split(".")[0];
+
+/** Table names typed with commas between them, each once */
+export const tableNamesOf = (typed: string) => [
+  ...new Set(
+    typed
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean),
+  ),
+];

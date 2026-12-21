@@ -1,6 +1,7 @@
 // Where things in Plan are
 import type { NavGroup, NavSection } from "../../../components/frame/nav";
 import { DEPENDENCY_KINDS, KIND_IDS, type DependencyKind } from "./dependencies";
+import { TRIGGER_IDS, TRIGGERS, type Trigger } from "./jobs";
 
 export const PLANS_PAGE = "/notebook/plan";
 export const planHref = (slug: string) => `${PLANS_PAGE}/${slug}`;
@@ -27,6 +28,10 @@ export const apiGroupHref = (slug: string, group: string) => `${apisHref(slug)}/
 /** An API's page is in its group's; one in no group is in Other */
 export const apiHref = (slug: string, { id, groupId }: { id: string; groupId: string | null }) => `${apiGroupHref(slug, groupId ?? "other")}/${id}`;
 
+export const jobsHref = (slug: string) => `${planHref(slug)}/jobs`;
+/** Each trigger is a part of the Jobs page */
+export const triggerHref = (slug: string, trigger: string) => `${jobsHref(slug)}#${trigger}`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },
@@ -46,8 +51,8 @@ export const findPlanPage = (path: string[]) => (path.length === 1 ? pages.find(
 
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];
-type Groups = { areas: Counted; tables: Counted; apis: Counted; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
-export const planGroups = (slug: string, { areas, tables, apis, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
+type Groups = { areas: Counted; tables: Counted; apis: Counted; jobs: Record<Trigger, number>; design: { parts: number; decisions: number }; dependencies: Record<DependencyKind, number> };
+export const planGroups = (slug: string, { areas, tables, apis, jobs, design, dependencies }: Groups): Record<string, NavGroup[]> => ({
   [featuresHref(slug)]: areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
   [designHref(slug)]: [
     { name: "The design", href: diagramHref(slug), count: design.parts },
@@ -55,6 +60,7 @@ export const planGroups = (slug: string, { areas, tables, apis, design, dependen
   ],
   [tablesHref(slug)]: tables.map(({ id, name, count }) => ({ name, href: tableGroupHref(slug, id), count })),
   [apisHref(slug)]: apis.map(({ id, name, count }) => ({ name, href: apiGroupHref(slug, id), count })),
+  [jobsHref(slug)]: TRIGGER_IDS.map((trigger) => ({ name: TRIGGERS[trigger].name, href: triggerHref(slug, trigger), count: jobs[trigger] })),
   [dependenciesHref(slug)]: KIND_IDS.map((kind) => ({ name: DEPENDENCY_KINDS[kind].short, href: dependencyKindHref(slug, kind), count: dependencies[kind] })),
 });
 
