@@ -396,6 +396,21 @@ export type PlanFolder = {
   note: string | null;
 };
 
+export type PlanEssentialAnswer = "done" | "planned" | "no";
+
+/** A plan's answer to one essential. id is the essential's. With no answer, it's still to decide. */
+export type PlanEssential = {
+  id: string;
+  answer: PlanEssentialAnswer | null;
+  /** How it's done, or why it isn't needed */
+  how: string | null;
+  /** The dependency that does it */
+  dep: string | null;
+  note: string | null;
+  /** The to-do in Work for it */
+  todo: string | null;
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -424,7 +439,29 @@ export type PlanContent = {
   jobs?: PlanJob[];
   settings?: PlanSetting[];
   folders?: PlanFolder[];
+  /** Its answer to each essential on the shared list (the essentials table) */
+  essentials?: PlanEssential[];
 };
+
+export const essentialLevelEnum = pgEnum("essential_level", ["launch", "later"]);
+
+/** What every app should have, whatever it does: one list, shared by every plan. A plan's answers are in its content. */
+export const essentials = pgTable("essentials", {
+  id: uuid().primaryKey().defaultRandom(),
+  /** Its group, e.g. Code quality */
+  area: text().notNull(),
+  /** Its place in the list; a group comes where its first one is */
+  position: integer().notNull(),
+  name: text().notNull().unique(),
+  /** Why it matters */
+  why: text(),
+  /** e.g. Biome, runs before each commit */
+  example: text(),
+  /** launch: a live site shouldn't go without it */
+  level: essentialLevelEnum().notNull().default("later"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
 
 /** One thing you're about to build, and everything written down about it */
 export const plans = pgTable("plans", {

@@ -117,3 +117,75 @@ textarea.box {
     font-size: 16px;
   }
 }
+
+/* One of a few, side by side */
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--grid);
+}
+
+.segments label {
+  position: relative;
+  padding: 7px 14px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segments label:hover {
+  color: var(--ink);
+}
+
+.segments label:has(:checked) {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  color: var(--ink);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 3px solid var(--brand-soft);
+}
+
+.segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* More boxes, folded away */
+.fold {
+  grid-column: 1 / -1;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.fold summary {
+  color: var(--soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fold summary i {
+  margin-left: 4px;
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.fold[open] summary {
+  margin-bottom: 6px;
+}
+
+.about {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}

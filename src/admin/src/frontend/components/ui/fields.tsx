@@ -9,9 +9,13 @@ export type Field = { name: string; label: string; /** Beside the label, e.g. "o
   | { kind: "day"; value?: string | null }
   | { kind: "choice"; value?: string | null; options: Option[]; /** Adds a first choice for nothing */ none?: string }
   | { kind: "picks"; value: string[]; groups: { name: string; options: Option[] }[]; /** When there's nothing to pick */ empty: string }
+  /** One of a few, as buttons side by side. An option with id "" means nothing. */
+  | { kind: "segments"; value: string | null; options: Option[] }
+  /** More boxes, folded away until opened. It opens by itself when one of them is wrong. */
+  | { kind: "fold"; about?: string; fields: Field[] }
 );
 
-function Box({ field, wrong }: { field: Exclude<Field, { kind: "picks" }>; wrong: boolean }) {
+function Box({ field, wrong }: { field: Extract<Field, { kind: "text" | "words" | "day" | "choice" }>; wrong: boolean }) {
   const shared = { name: field.name, defaultValue: field.value ?? "", "aria-invalid": wrong || undefined, className: styles.box };
   if (field.kind === "words") return <textarea {...shared} rows={field.rows ?? 3} placeholder={field.example} />;
   if (field.kind === "day") return <input {...shared} type="date" />;
@@ -43,11 +47,42 @@ function Picks({ field }: { field: Extract<Field, { kind: "picks" }> }) {
   ));
 }
 
+function Segments({ field }: { field: Extract<Field, { kind: "segments" }> }) {
+  return (
+    <span className={styles.segments}>
+      {field.options.map(({ id, name }) => (
+        <label key={id}>
+          <input type="radio" name={field.name} value={id} defaultChecked={(field.value ?? "") === id} />
+          {name}
+        </label>
+      ))}
+    </span>
+  );
+}
+
+/** Every box's name, also inside folds */
+const namesIn = (fields: Field[]): string[] => fields.flatMap((field) => (field.kind === "fold" ? namesIn(field.fields) : [field.name]));
+
 export function Fields({ fields, problem }: { fields: Field[]; problem?: { field?: string } }) {
   return (
     <div className={styles.fields}>
       {fields.map((field) =>
-        field.kind === "picks" ? (
+        field.kind === "fold" ? (
+          <details key={field.name} className={styles.fold} open={Boolean(problem?.field && namesIn(field.fields).includes(problem.field)) || undefined}>
+            <summary>
+              {field.label} {field.hint && <i>{field.hint}</i>}
+            </summary>
+            {field.about && <p className={styles.about}>{field.about}</p>}
+            <Fields fields={field.fields} problem={problem} />
+          </details>
+        ) : field.kind === "segments" ? (
+          <div key={field.name} role="radiogroup" aria-label={field.label} className={`${styles.field} ${field.half ? styles.half : ""}`}>
+            <span>
+              {field.label} {field.hint && <i>{field.hint}</i>}
+            </span>
+            <Segments field={field} />
+          </div>
+        ) : field.kind === "picks" ? (
           <div key={field.name} className={styles.field}>
             {/* Alone in a pop-up, its title names it */}
             {fields.length > 1 && (

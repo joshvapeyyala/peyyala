@@ -1,7 +1,7 @@
 // What the Plan pages show: every plan, and one plan
 import "server-only";
-import { plans, products } from "@peyyala/db/peyyala/schema/index";
-import { asc } from "drizzle-orm";
+import { essentials, plans, products, todos } from "@peyyala/db/peyyala/schema/index";
+import { asc, inArray } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
@@ -13,7 +13,7 @@ import { withToFinish as jobsToFinish } from "./jobs/rules";
 import { byKindAndName, inside, pathOf, toFinishOf } from "./folders/rules";
 import { withToFinish as settingsToFinish } from "./settings/rules";
 import { DEPENDENCY_KINDS, JOB_TRIGGERS } from "./rules";
-import { fullContent } from "./rules";
+import { anchorOf, fullContent } from "./rules";
 
 /** A plan for something that isn't a product */
 const NO_PRODUCT = "🧩";
@@ -67,6 +67,8 @@ const loadPlans = cache(async () => {
       jobs: jobsToFinish(content.jobs),
       settings: settingsToFinish(content.settings),
       folders: content.folders,
+      /** Its answers to the shared list of essentials */
+      essentials: content.essentials,
       /** Each with the parts of the design built with it */
       dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({
         ...dependency,
@@ -98,6 +100,7 @@ export async function getPlan(slug: string) {
       tables: tableGroupsOf(found).map(({ id, name, tables }) => ({ id, name, count: tables.length })),
       apis: apiGroupsOf(found).map(({ id, name, apis }) => ({ id, name, count: apis.length })),
       settings: settingGroupsOf(found).map(({ id, name, settings }) => ({ id, name, count: settings.length })),
+      essentials: (await essentialGroupsOf(found)).map(({ id, name, items }) => ({ id, name, count: items.length })),
       jobs: Object.fromEntries(JOB_TRIGGERS.map((trigger) => [trigger, found.jobs.filter((job) => job.trigger === trigger).length])) as Record<(typeof JOB_TRIGGERS)[number], number>,
       dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
@@ -332,6 +335,7 @@ export async function getPlanOverview(slug: string) {
     jobs: jobCounts(all[index]),
     settings: settingCounts(all[index]),
     folders: folderCounts(all[index]),
+    essentials: essentialCounts(await essentialGroupsOf(all[index])),
     previous: previous?.plan,
     next: next?.plan,
   };
@@ -362,9 +366,6 @@ export async function getPlanJobs(slug: string) {
   const found = await findPlan(slug);
   return found && { plan: found.plan, jobs: found.jobs, counts: jobCounts(found) };
 }
-
-/** A group's place on the Settings page: "Sign-in" is #sign-in */
-const anchorOf = (group: string) => group.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
 
 /** Settings by group, in the order the groups first come; ones in no group last, under Other */
 function settingGroupsOf({ settings }: Loaded) {
@@ -425,5 +426,60 @@ export async function getPlanFolders(slug: string) {
       .map(({ id, path }) => ({ id, name: path })),
     /** How many of each a folder can hold */
     holds: { tables: found.tables.length, apis: found.apis.length, jobs: found.jobs.length, settings: found.settings.length },
+  };
+}
+
+/** The list of essentials, shared by every plan */
+const loadEssentials = cache(() =>
+  db()
+    .select({ id: essentials.id, area: essentials.area, position: essentials.position, name: essentials.name, why: essentials.why, example: essentials.example, level: essentials.level })
+    .from(essentials)
+    .orderBy(asc(essentials.position), asc(essentials.createdAt)),
+);
+
+const NO_ANSWER = { answer: null, how: null, dep: null, note: null, todo: null };
+
+/** The list by group, groups in the order they first come, each essential with the plan's answer */
+async function essentialGroupsOf(found: Loaded) {
+  const list = await loadEssentials();
+  const answers = new Map(found.essentials.map((one) => [one.id, one]));
+  const names = [...new Set(list.map(({ area }) => area))];
+  return names.map((name) => ({
+    id: anchorOf(name),
+    name,
+    items: list.filter(({ area }) => area === name).map((essential) => ({ ...essential, ...NO_ANSWER, ...answers.get(essential.id), id: essential.id })),
+  }));
+}
+
+/** How far Essentials has got. Ready for launch: the must-haves that are done or not needed. */
+const essentialCounts = (groups: Awaited<ReturnType<typeof essentialGroupsOf>>) => {
+  const items = groups.flatMap((group) => group.items);
+  const launch = items.filter(({ level }) => level === "launch");
+  const said = (answer: string | null) => items.filter((one) => one.answer === answer).length;
+  return {
+    all: items.length,
+    launch: launch.length,
+    ready: launch.filter(({ answer }) => answer === "done" || answer === "no").length,
+    done: said("done"),
+    planned: said("planned"),
+    no: said("no"),
+    open: said(null),
+  };
+};
+
+export async function getPlanEssentials(slug: string) {
+  const found = await findPlan(slug);
+  if (!found) return;
+  const groups = await essentialGroupsOf(found);
+  const linked = groups.flatMap(({ items }) => items.map(({ todo }) => todo)).filter((todo): todo is string => Boolean(todo));
+  const work = linked.length ? await db().select({ id: todos.id, no: todos.no, state: todos.state }).from(todos).where(inArray(todos.id, linked)) : [];
+  return {
+    plan: found.plan,
+    groups,
+    counts: essentialCounts(groups),
+    /** What an essential can be done with */
+    dependencies: namesOf(found.dependencies),
+    /** The to-dos answers point to, if they're still in Work */
+    work: Object.fromEntries(work.map(({ id, no, state }) => [id, { no, done: state === "done" }])),
   };
 }

@@ -6,10 +6,10 @@
 import { createPortal } from "react-dom";
 import { Fragment, useState, type ReactNode } from "react";
 import { Button } from "../../../../components/ui/button";
-import { PopUp, type PopUpForm } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useKept } from "../../../../components/ui/use-kept";
+import { usePopUps } from "../../../../components/ui/use-pop-ups";
 import { plural } from "../../../../lib/format";
 import { itemOf } from "../features";
 import { HOLDS, treeText, walk, type Folder } from "../folders";
@@ -26,10 +26,6 @@ const VIEWS = [
 const VIEW_IDS = VIEWS.map(({ id }) => id);
 /** Remembered between visits, so the page opens the way you left it */
 const KEPT = { view: "peyyala.admin.folders.view", showFor: "peyyala.admin.folders.for" };
-
-/** What's open over the page: one's details, or a form. Cancel goes back to the details it came from;
- * once it's saved or deleted (done), it just closes, so Undo can be clicked. */
-type Over = { kind: "details"; id: string } | { kind: "form"; form: PopUpForm; back?: string; done?: boolean };
 
 type ExplorerProps = { plan: Place & { name: string }; tree: Folder[]; choices: FolderChoices };
 
@@ -65,10 +61,10 @@ export function FolderExplorer({ plan, tree, choices }: ExplorerProps) {
   const [picked, setPicked] = useState<string>();
   const [text, setText] = useState("");
   const [onlyToFinish, setOnlyToFinish] = useState(false);
-  const [over, setOver] = useState<Over>();
 
   const all = walk(tree);
   const byId = new Map(all.map((one) => [one.id, one]));
+  const { shown: shownId, showDetails, closeDetails, showForm, markDone, form } = usePopUps((id) => byId.has(id));
   const folders = all.filter(({ folder }) => folder);
   const toFinish = all.filter(({ toFinish }) => toFinish.length).length;
   const looking = text.trim().toLowerCase();
@@ -100,7 +96,7 @@ export function FolderExplorer({ plan, tree, choices }: ExplorerProps) {
   const details = (id: string) => {
     setPicked(id);
     reveal(byId.get(id)?.parent ?? null);
-    setOver({ kind: "details", id });
+    showDetails(id);
   };
 
   /** The folder new things go in: the picked folder, or the picked file's */
@@ -110,26 +106,12 @@ export function FolderExplorer({ plan, tree, choices }: ExplorerProps) {
     return one.folder ? one : one.parent ? (byId.get(one.parent) ?? null) : null;
   };
 
-  const markDone = () => setOver((now) => (now?.kind === "form" ? { ...now, done: true } : now));
-
-  /** A form that notes when it's saved */
-  const showForm = (form: PopUpForm, back?: string) => {
-    const save: PopUpForm["save"] = async (sent) => {
-      const answer = await form.save(sent);
-      if (!answer.hasError) markDone();
-      return answer;
-    };
-    setOver({ kind: "form", form: { ...form, save }, back });
-  };
-
   const add = (under: Folder | null, folder = true, back?: string) => {
     if (under) reveal(under.id);
     showForm(addForm(under, folder), back);
   };
 
   const edit = (folder: Folder) => showForm(editForm(folder, markDone), folder.id);
-
-  const closeForm = () => setOver((now) => (now?.kind === "form" && !now.done && now.back && byId.has(now.back) ? { kind: "details", id: now.back } : undefined));
 
   const collapse = () => {
     if (open.size) {
@@ -333,7 +315,7 @@ export function FolderExplorer({ plan, tree, choices }: ExplorerProps) {
       </p>
     );
 
-  const shownDetails = over?.kind === "details" ? byId.get(over.id) : undefined;
+  const shownDetails = shownId ? byId.get(shownId) : undefined;
 
   return (
     <>
@@ -373,11 +355,11 @@ export function FolderExplorer({ plan, tree, choices }: ExplorerProps) {
             open={details}
             edit={() => edit(shownDetails)}
             addInside={() => add(shownDetails, true, shownDetails.id)}
-            close={() => setOver((now) => (now?.kind === "details" && now.id === shownDetails.id ? undefined : now))}
+            close={() => closeDetails(shownDetails.id)}
           />,
           document.body,
         )}
-      {over?.kind === "form" && createPortal(<PopUp {...over.form} close={closeForm} />, document.body)}
+      {form}
     </>
   );
 }
