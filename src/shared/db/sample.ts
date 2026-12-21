@@ -10,6 +10,7 @@ import * as learn from "./peyyala/sample/learn";
 import { productTopics } from "./peyyala/sample/product-topics";
 import { productServices } from "./peyyala/sample/product-services";
 import { productWorkflows } from "./peyyala/sample/product-workflows";
+import { planDependencies } from "./peyyala/sample/plan-dependencies";
 import { planDesign } from "./peyyala/sample/plan-design";
 import { planFeatures } from "./peyyala/sample/plan-features";
 import { plans as samplePlans } from "./peyyala/sample/plans";
@@ -104,7 +105,7 @@ async function fillProducts(db: Db) {
 }
 
 async function fillPlans(db: Db) {
-  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug] } }));
+  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug], dependencies: planDependencies[row.slug] } }));
   if (!(await db.$count(plans))) {
     await db.insert(plans).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} plans`;
@@ -115,6 +116,7 @@ async function fillPlans(db: Db) {
     { name: "features", fill: ({ areas, features }: Content) => ({ areas, features }) },
     { name: "parts", fill: ({ parts, arrows, flows }: Content) => ({ parts, arrows, flows }) },
     { name: "decisions", fill: ({ decisions }: Content) => ({ decisions }) },
+    { name: "dependencies", fill: ({ dependencies }: Content) => ({ dependencies }) },
   ];
   const filled: string[] = [];
   for (const { name, fill } of parts) {

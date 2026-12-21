@@ -9,8 +9,9 @@ import { Words } from "../../../../components/ui/words";
 // The same card as a product's Overview
 import styles from "../../products/screens/overview-screen.module.css";
 import { EditPlan } from "../components/plan-forms";
+import type { DependencyCounts } from "./dependencies-screen";
 import type { DesignCounts } from "./design-screen";
-import { designHref, featuresHref, planHref } from "../links";
+import { dependenciesHref, designHref, featuresHref, planHref } from "../links";
 import { linkOf, statusOf, type Plan } from "../plan";
 
 const beside = (plan?: Plan) => plan && { name: plan.name, href: planHref(plan.slug) };
@@ -24,9 +25,9 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; previous?: Plan; next?: Plan };
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; previous?: Plan; next?: Plan };
 
-export function PlanScreen({ plan, features, design, previous, next }: PlanScreenProps) {
+export function PlanScreen({ plan, features, design, dependencies, previous, next }: PlanScreenProps) {
   const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
   /** How far each page has got. More come as they're built. */
@@ -39,6 +40,14 @@ export function PlanScreen({ plan, features, design, previous, next }: PlanScree
       of: `parts, ${design.arrows} arrows`,
       needsYou: design.toFinish > 0 && `${design.toFinish} to finish`,
       fine: design.parts || design.decisions ? `${design.flows} flows, ${design.decisions} decisions` : "Not drawn yet",
+    },
+    {
+      name: "Dependencies",
+      href: dependenciesHref(slug),
+      count: dependencies.live,
+      of: `of ${dependencies.all} live`,
+      needsYou: dependencies.toFinish > 0 && `${dependencies.toFinish} to finish`,
+      fine: dependencies.all ? "Nothing to finish" : "None yet",
     },
   ];
   return (

@@ -49,14 +49,17 @@ const partInput = z.object({
   tech: textOrNothing(80).optional(),
   ifStops: textOrNothing(300).optional(),
   whenBusy: textOrNothing(300).optional(),
+  /** The dependency it's the same as; empty for none */
+  dep: shortId.or(z.literal("").transform(() => null)).nullable().optional(),
   x: spot,
   y: spot,
 });
 
 export async function savePlanPart(input: z.input<typeof partInput>) {
   return runAction(partInput, input, ({ plan, id, ...change }) =>
-    changePlan(plan, ({ parts }) => {
+    changePlan(plan, ({ parts, dependencies }) => {
       if (!id && !change.name) return failure(400, "Give the part a name", { field: "name" });
+      if (change.dep && !dependencies.some((dependency) => dependency.id === change.dep)) return failure(400, "That dependency isn't there any more. Reload the page.", { field: "dep" });
       const same = change.name && parts.find((other) => other.id !== id && sameName(other.name, change.name!));
       if (same) return failure(409, `There's already a part called ${same.name}`, { field: "name" });
       const fresh = (): PlanPart => ({ id: randomUUID(), name: change.name!, kind: "api", ...freeSpot(parts), does: null, tech: null, ifStops: null, whenBusy: null, dep: null });

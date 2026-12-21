@@ -6,7 +6,9 @@ import { cache } from "react";
 import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
 import { beside } from "../learn/data";
+import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
+import { DEPENDENCY_KINDS } from "./rules";
 import { fullContent } from "./rules";
 
 /** A plan for something that isn't a product */
@@ -46,7 +48,16 @@ const loadPlans = cache(async () => {
           done: own.filter(({ live }) => live).length,
         };
       }),
-      design: { parts: withToFinish(content.parts, content.arrows), arrows: content.arrows, flows: content.flows, decisions: content.decisions },
+      design: {
+        parts: withToFinish(content.parts, content.arrows),
+        arrows: content.arrows,
+        flows: content.flows,
+        decisions: content.decisions,
+        /** What a part can say it's the same as */
+        dependencies: content.dependencies.map(({ id, name }) => ({ id, name })),
+      },
+      /** Each with the parts of the design built with it */
+      dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({ ...dependency, usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name) })),
     };
   });
 });
@@ -69,6 +80,7 @@ export async function getPlan(slug: string) {
         count: items.length,
       })),
       design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
+      dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
   );
 }
@@ -126,6 +138,34 @@ export async function getPlanDesign(slug: string) {
   return found && { plan: found.plan, design: found.design };
 }
 
+/** How far Dependencies has got */
+const dependencyCounts = ({ dependencies }: Loaded) => ({
+  all: dependencies.length,
+  live: dependencies.filter(({ live }) => live).length,
+  toFinish: dependencies.filter(({ toFinish }) => toFinish.length).length,
+  /** Services and hosting that don't say what breaks when they go down */
+  noPlanB: dependencies.filter((dependency) => canGoDown(dependency) && !dependency.ifDown).length,
+});
+
+export async function getPlanDependencies(slug: string) {
+  const found = await findPlan(slug);
+  return found && { plan: found.plan, dependencies: found.dependencies, counts: dependencyCounts(found) };
+}
+
+/** One kind's dependencies, and the kinds beside it */
+export async function getPlanDependencyKind(slug: string, kind: string) {
+  const found = await findPlan(slug);
+  const index = DEPENDENCY_KINDS.findIndex((other) => other === kind);
+  if (!found || index < 0) return;
+  return {
+    plan: found.plan,
+    kind: DEPENDENCY_KINDS[index],
+    dependencies: found.dependencies.filter((dependency) => dependency.kind === kind),
+    previous: DEPENDENCY_KINDS[index - 1],
+    next: DEPENDENCY_KINDS[index + 1],
+  };
+}
+
 export async function getPlanOverview(slug: string) {
   const all = await loadPlans();
   const index = all.findIndex(({ plan }) => plan.slug === slug);
@@ -135,6 +175,7 @@ export async function getPlanOverview(slug: string) {
     plan: all[index].plan,
     features: featureCounts(all[index]),
     design: designCounts(all[index]),
+    dependencies: dependencyCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };

@@ -32,7 +32,7 @@ export type Arrow = { id: string; from: string; to: string; how: How; what: stri
 export type FlowStep = { id: string; arrowId: string; say: string | null };
 export type Flow = { id: string; name: string; steps: FlowStep[] };
 export type Decision = { id: string; chose: string; why: string | null; insteadOf: string | null };
-export type Design = { parts: Part[]; arrows: Arrow[]; flows: Flow[]; decisions: Decision[] };
+export type Design = { parts: Part[]; arrows: Arrow[]; flows: Flow[]; decisions: Decision[]; /** What a part can say it's the same as */ dependencies: { id: string; name: string }[] };
 
 /** The size of a part in the drawing */
 export const BOX = { width: 176, height: 58 };

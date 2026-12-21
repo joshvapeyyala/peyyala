@@ -249,6 +249,34 @@ export type PlanFlow = { id: string; name: string; steps: { id: string; arrowId:
 /** A big choice, and why */
 export type PlanDecision = { id: string; chose: string; why: string | null; insteadOf: string | null };
 
+/** service: run by another company. library: code installed into the app. hosting: where it runs. tools: only for building it. */
+export type PlanDependencyKind = "service" | "library" | "hosting" | "tools";
+/** Where a library's code runs: only "both" adds to what the browser downloads */
+export type PlanDependencyRuns = "both" | "server" | "build";
+/** Something the plan relies on that someone else makes or runs */
+export type PlanDependency = {
+  id: string;
+  kind: PlanDependencyKind;
+  name: string;
+  /** What it's for, in a sentence */
+  does: string | null;
+  /** The live site uses it */
+  live: boolean;
+  /** A version (^1.2) or a plan (Free tier) */
+  version: string | null;
+  cost: string | null;
+  url: string | null;
+  /** What breaks if it goes down, and what you'd do */
+  ifDown: string | null;
+  note: string | null;
+  /** Libraries and tools: where it runs, what it adds to the browser's download, and its size on disk */
+  runs: PlanDependencyRuns | null;
+  kb: number | null;
+  diskMb: number | null;
+  /** The plan's APIs that use it */
+  apis: string[];
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -269,6 +297,7 @@ export type PlanContent = {
   arrows?: PlanArrow[];
   flows?: PlanFlow[];
   decisions?: PlanDecision[];
+  dependencies?: PlanDependency[];
 };
 
 /** One thing you're about to build, and everything written down about it */

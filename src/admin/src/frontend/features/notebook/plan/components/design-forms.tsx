@@ -22,19 +22,21 @@ import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
-import { arrowName, HOW_OPTIONS, KIND_OPTIONS, KINDS, stopsWith, type Arrow, type Decision, type Flow, type FlowStep, type How, type Kind, type Part } from "../design";
+import { arrowName, HOW_OPTIONS, KIND_OPTIONS, KINDS, stopsWith, type Arrow, type Decision, type Design, type Flow, type FlowStep, type How, type Kind, type Part } from "../design";
 import { itemOf } from "../features";
 import { diagramHref } from "../links";
 import type { Place } from "./feature-forms";
 
 // ── Parts ──
 
-type PartFacts = Pick<Part, "name" | "kind" | "does" | "tech" | "ifStops" | "whenBusy">;
-const partFields = ({ name, kind, does, tech, ifStops, whenBusy }: PartFacts): Field[] => [
+type PartFacts = Pick<Part, "name" | "kind" | "does" | "tech" | "ifStops" | "whenBusy" | "dep">;
+type Named = { id: string; name: string };
+const partFields = ({ name, kind, does, tech, ifStops, whenBusy, dep }: PartFacts, dependencies: Named[]): Field[] => [
   { kind: "text", name: "name", label: "Name", value: name, max: 60, example: "e.g. Admin server", half: true },
   { kind: "choice", name: "kind", label: "Kind", value: kind, options: KIND_OPTIONS, half: true },
   { kind: "words", name: "does", label: "What it does", value: does, rows: 2, example: "What this part is responsible for" },
-  { kind: "text", name: "tech", label: "Built with", hint: "optional", value: tech, max: 80, example: KINDS[kind].tech },
+  { kind: "text", name: "tech", label: "Built with", hint: "optional", value: tech, max: 80, example: KINDS[kind].tech, half: true },
+  { kind: "choice", name: "dep", label: "Same as dependency", value: dep, options: dependencies, none: "None", half: true },
   { kind: "text", name: "ifStops", label: "If it stops working", value: ifStops, max: 300, example: "What breaks, and what people see" },
   { kind: "text", name: "whenBusy", label: "When it gets busy", hint: "optional", value: whenBusy, max: 300, example: "e.g. add more copies behind a load balancer" },
 ];
@@ -45,9 +47,10 @@ const readPart = (form: FormData): PartFacts => ({
   tech: textOf(form, "tech"),
   ifStops: textOf(form, "ifStops"),
   whenBusy: textOf(form, "whenBusy"),
+  dep: textOf(form, "dep"),
 });
 
-export function AddPart({ plan, first }: { plan: Place; /** There are none yet */ first: boolean }) {
+export function AddPart({ plan, first, dependencies }: { plan: Place; /** There are none yet */ first: boolean; dependencies: Named[] }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -59,7 +62,7 @@ export function AddPart({ plan, first }: { plan: Place; /** There are none yet *
   }
 
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add a part" about="A big piece of the system. It goes in the first free place; drag it where it belongs." fields={partFields({ name: "", kind: "api", does: null, tech: null, ifStops: null, whenBusy: null })} action="Add part" save={add}>
+    <FormButton look={first ? "main" : "plain"} title="Add a part" about="A big piece of the system. It goes in the first free place; drag it where it belongs." fields={partFields({ name: "", kind: "api", does: null, tech: null, ifStops: null, whenBusy: null, dep: null }, dependencies)} action="Add part" save={add}>
       <Icon name="plus" /> Add part
     </FormButton>
   );
@@ -72,17 +75,17 @@ function stopsLine(parts: Part[], arrows: Arrow[], part: Part) {
 }
 
 /** The pop-up for a part: change it, or delete it with its arrows */
-export function usePartForm(plan: Place, part: Part, { parts, arrows }: { parts: Part[]; arrows: Arrow[] }): PopUpForm {
+export function usePartForm(plan: Place, part: Part, { parts, arrows, dependencies }: Pick<Design, "parts" | "arrows" | "dependencies">): PopUpForm {
   const { save } = useSave(savePlanPart);
   const { removeSoon } = useNotice();
-  const { id, name, kind, does, tech, ifStops, whenBusy } = part;
+  const { id, name, kind, does, tech, ifStops, whenBusy, dep } = part;
   const place = { plan: plan.id, id };
   const own = arrows.filter(({ from, to }) => from === id || to === id).length;
   return {
     title: name,
     about: `${KINDS[kind].name}. ${stopsLine(parts, arrows, part)}`,
-    fields: partFields(part),
-    save: (form) => save({ ...place, ...readPart(form) }, { said: "Saved the part", undo: { ...place, name, kind, does, tech, ifStops, whenBusy } }),
+    fields: partFields(part, dependencies),
+    save: (form) => save({ ...place, ...readPart(form) }, { said: "Saved the part", undo: { ...place, name, kind, does, tech, ifStops, whenBusy, dep: dep ?? "" } }),
     remove: { name: own ? `Delete it and its ${plural(own, "arrow")}` : "Delete part", run: () => removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanPart, place) }) },
   };
 }

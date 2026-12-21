@@ -139,7 +139,7 @@ export function Diagram({ plan, design, flow }: { plan: Place; design: Design; f
                 <KindIcon kind={part.kind} />
                 <span>
                   <b>{part.name}</b>
-                  <small>{part.tech ?? kind.name}</small>
+                  <small>{part.tech ?? design.dependencies.find(({ id }) => id === part.dep)?.name ?? kind.name}</small>
                 </span>
                 {part.toFinish.length > 0 && <i className={styles.toFinish} title={`To finish: ${part.toFinish.join(", ")}`} />}
               </div>

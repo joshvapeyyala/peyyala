@@ -32,7 +32,7 @@ export function DiagramScreen({ plan, design, flowId }: DiagramScreenProps) {
   const action = (
     <>
       <AddArrow plan={place} parts={parts} />
-      <AddPart plan={place} first={!parts.length} />
+      <AddPart plan={place} first={!parts.length} dependencies={design.dependencies} />
     </>
   );
   return (

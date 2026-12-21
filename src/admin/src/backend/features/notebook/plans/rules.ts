@@ -1,7 +1,7 @@
 // What a plan's content holds when nothing's been written yet
-import type { PlanArrowHow, PlanContent, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
+import type { PlanArrowHow, PlanContent, PlanDependencyKind, PlanDependencyRuns, PlanPartKind } from "@peyyala/db/peyyala/schema/index";
 
-const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [] } satisfies Partial<PlanContent>;
+const PARTS = { areas: [], features: [], parts: [], arrows: [], flows: [], decisions: [], dependencies: [] } satisfies Partial<PlanContent>;
 
 /** Every part there, empty when nothing's written */
 export const fullContent = (content: PlanContent) =>
@@ -23,3 +23,7 @@ export const WHO = {
 /** The kinds of part, and the ways one talks to another. The pages keep the same ids, in plan/design.ts. */
 export const PART_KINDS = ["user", "web", "api", "worker", "db", "cache", "queue", "store", "ext"] as const satisfies PlanPartKind[];
 export const ARROW_HOWS = ["call", "send", "read", "hook"] as const satisfies PlanArrowHow[];
+
+/** The kinds of dependency, and where one can run. The pages keep the same ids, in plan/dependencies.ts. */
+export const DEPENDENCY_KINDS = ["service", "library", "hosting", "tools"] as const satisfies PlanDependencyKind[];
+export const DEPENDENCY_RUNS = ["both", "server", "build"] as const satisfies PlanDependencyRuns[];
