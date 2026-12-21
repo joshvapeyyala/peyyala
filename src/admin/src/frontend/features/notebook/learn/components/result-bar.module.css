@@ -1,0 +1,23 @@
+.bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.knew {
+  background: var(--brand);
+}
+
+.due {
+  background: var(--info);
+}
+
+.miss {
+  background: var(--bad);
+}
+
+.skip {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}

@@ -1,0 +1,59 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--hue) 13%, transparent);
+  color: var(--hue);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.c0 {
+  --hue: #6d28d9;
+}
+
+.c1 {
+  --hue: #2f7a55;
+}
+
+.c2 {
+  --hue: #1d4ed8;
+}
+
+.c3 {
+  --hue: #b45309;
+}
+
+.c4 {
+  --hue: #be185d;
+}
+
+.c5 {
+  --hue: #475569;
+}
+
+:global(.dark) .c0 {
+  --hue: #c4b5fd;
+}
+
+:global(.dark) .c1 {
+  --hue: #6cc495;
+}
+
+:global(.dark) .c2 {
+  --hue: #93b4ff;
+}
+
+:global(.dark) .c3 {
+  --hue: #fbbf24;
+}
+
+:global(.dark) .c4 {
+  --hue: #f9a8d4;
+}
+
+:global(.dark) .c5 {
+  --hue: #cbd5e1;
+}

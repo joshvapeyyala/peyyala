@@ -1,0 +1,233 @@
+/* The drawing: a dotted card that scrolls sideways when it's wider than the page */
+.drawing {
+  overflow: auto;
+  max-height: 760px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--card);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+  box-shadow: var(--shadow);
+}
+
+.canvas {
+  position: relative;
+}
+
+.arrows {
+  position: absolute;
+  inset: 0;
+}
+
+.line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 42%, transparent);
+  stroke-width: 1.6;
+  transition: opacity 0.2s, stroke 0.2s;
+}
+
+.send {
+  stroke-dasharray: 6 4;
+}
+
+.hook {
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.head {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.litHead {
+  fill: var(--brand);
+}
+
+.line.on {
+  stroke: var(--brand);
+  stroke-width: 2.4;
+}
+
+/* A wide, see-through line over each arrow, so it's easy to click */
+.hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.dim {
+  opacity: 0.3;
+}
+
+.line.dim {
+  opacity: 0.16;
+}
+
+/* What goes along an arrow, in a pill at its middle */
+.label {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  transform: translate(-50%, calc(-50% - var(--up, 0px)));
+}
+
+.label:has(.number) {
+  --up: 13px;
+}
+
+.what {
+  max-width: 120px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.what:hover,
+.what:focus-visible {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.part {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--kind);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 0.2s, box-shadow 0.15s;
+}
+
+.part:hover {
+  box-shadow: 0 4px 14px rgb(16 24 40 / 10%);
+}
+
+.part:active {
+  cursor: grabbing;
+}
+
+.part:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.part > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.part b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Still missing something: an amber dot in the corner */
+.toFinish {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--kind) 14%, transparent);
+  color: var(--kind);
+}
+
+.icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.icon.small {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.icon.small svg {
+  width: 13px;
+  height: 13px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend .tip {
+  margin-left: auto;
+}

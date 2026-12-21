@@ -1,0 +1,9 @@
+.all {
+  margin: 10px 2px 0;
+  color: var(--brand);
+  font-size: 13.5px;
+}
+
+.all a:hover {
+  text-decoration: underline;
+}

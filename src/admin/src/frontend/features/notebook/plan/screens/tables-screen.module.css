@@ -1,0 +1,65 @@
+.hint {
+  margin: -4px 0 12px;
+  color: var(--soft);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A table: its name, how big it is, what one row is, and what it points to */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  box-shadow: 0 4px 14px rgb(16 24 40 / 7%);
+}
+
+.card h3,
+.card p {
+  margin: 0;
+}
+
+.card h3 {
+  overflow-wrap: anywhere;
+  font: 600 18px/1.3 var(--serif);
+}
+
+.card small {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card p {
+  flex: 1;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.card footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}

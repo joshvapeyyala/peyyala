@@ -1,0 +1,22 @@
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 18vh 20px 40px;
+}
+
+.message p {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.message > :is(a, button) {
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--card);
+  font-weight: 600;
+}

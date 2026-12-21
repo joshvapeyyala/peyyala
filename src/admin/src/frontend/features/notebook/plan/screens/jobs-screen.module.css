@@ -1,0 +1,31 @@
+/* When it runs, with the tables it touches under it */
+.when {
+  display: grid;
+  gap: 2px;
+  max-width: 240px;
+  text-align: right;
+}
+
+.when span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.webhooks {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.webhooks a {
+  color: var(--brand);
+}
+
+.webhooks a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .when {
+    text-align: left;
+  }
+}

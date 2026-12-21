@@ -1,0 +1,72 @@
+/* A folder's own parts of its details */
+.copy {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+
+.copy:hover {
+  background: var(--grid);
+  color: var(--ink);
+}
+
+.crumb {
+  margin-top: 4px;
+  color: var(--muted);
+  font: 500 13px var(--code);
+  overflow-wrap: anywhere;
+}
+
+.crumb button {
+  color: var(--brand);
+  font: inherit;
+}
+
+.crumb button:hover {
+  text-decoration: underline;
+}
+
+.crumb b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.code {
+  color: var(--soft);
+  font: 400 13px var(--code);
+  overflow-wrap: anywhere;
+}
+
+.kids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.kids button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font: 500 13px var(--code);
+}
+
+.kids button:hover {
+  border-color: var(--brand);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}

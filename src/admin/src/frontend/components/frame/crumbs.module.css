@@ -1,0 +1,77 @@
+.root {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.apps {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+  background: var(--grid);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.apps:hover {
+  color: var(--ink);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.crumbs a {
+  flex: none;
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.crumbs a:hover {
+  background: var(--grid);
+  color: var(--ink);
+}
+
+.crumbs a:first-child {
+  color: var(--ink);
+  font: 600 19px var(--serif);
+}
+
+.crumbs i {
+  color: var(--muted);
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.crumbs span {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+/* A phone: only the app, and the page you're on */
+@media (max-width: 700px) {
+  .apps {
+    padding: 0 8px;
+  }
+
+  .apps span,
+  .crumbs > :not(:first-child, :nth-last-child(-n + 2)) {
+    display: none;
+  }
+}

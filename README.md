@@ -1,5 +1,10 @@
 # peyyala.com
 
+> **December 2026:** this branch is being rebuilt as two separate apps: the
+> customer portal (`src/customer`) and a new admin portal (`src/admin`, sign-in
+> done, its apps next). "What it
+> does" and "Built with" below still describe the old site, which is the one live.
+
 The portfolio of **Joshva Peyyala**, a backend-focused full-stack developer.
 It covers his projects with case studies, the services he offers and his
 resume, plus a contact form. Everything on it is edited from a private admin,
@@ -58,39 +63,40 @@ You need **Node 22**, **pnpm** (`corepack enable` sets it up) and **Docker**.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # then fill it in, see below
+pnpm dev                     # the customer portal: http://localhost:3000
+
+# the admin portal also needs its settings and the database
+cp src/admin/.env.example src/admin/.env.local   # then fill it in, see below
 pnpm db:up                   # Postgres 18 in Docker
 pnpm db:migrate              # create the tables
-pnpm db:seed                 # load the starting content
-pnpm dev                     # http://localhost:3000, admin at /admin
+pnpm db:seed                 # load the starting settings
+pnpm dev:admin               # the admin portal: http://localhost:3100
 ```
 
-In `.env.local` (each setting is explained in `.env.example`):
+In `src/admin/.env.local` (each setting is explained in its `.env.example`):
 
-- `BETTER_AUTH_SECRET`: any long random string. The command to generate one
-  is in `.env.example`.
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAIL`, for the admin
-  sign-in. The OAuth client needs `http://localhost:3000` as an authorised
-  origin, and `http://localhost:3000/api/auth/callback/google` as a redirect URI.
-- `S3_*` and `STORAGE_PUBLIC_URL`, for uploads. The site runs without them,
-  but uploading in the admin needs a bucket. Setup steps:
-  [02-s3-storage.md](docs/deployment_october_2026/02-s3-storage.md).
-- Email is printed in the terminal locally (`MAIL_DRIVER=console`), so it
-  needs no setup.
+- `BETTER_AUTH_SECRET`: any long random string. The command to make one is there.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAIL`, for the sign-in.
+  The OAuth client needs `http://localhost:3100/api/auth/callback/google` as an
+  authorised redirect URI.
 
 ## Commands
 
 | Command                    | What it does                                                       |
 | -------------------------- | ------------------------------------------------------------------ |
-| `pnpm dev`                 | development server                                                 |
-| `pnpm build`               | checks the database is reachable and seeded, then builds           |
-| `pnpm start`               | runs a production build                                            |
-| `pnpm lint`                | ESLint                                                             |
+| `pnpm dev`                 | the customer portal's development server, on port 3000             |
+| `pnpm dev:admin`           | the admin portal's development server, on port 3100                |
+| `pnpm build`               | builds the customer portal                                         |
+| `pnpm start`               | runs the customer portal's production build                        |
+| `pnpm build:admin`, `pnpm start:admin` | the same two, for the admin portal                     |
+| `pnpm lint`                | ESLint, with the rules on which folder may import which            |
+| `pnpm typecheck`           | TypeScript, for every app                                          |
 | `pnpm db:up`               | starts the local Postgres (Docker)                                 |
-| `pnpm db:generate`         | writes a migration from changes to `src/server/db/schema.ts`       |
+| `pnpm db:generate`         | writes a migration from changes to `src/shared/db/peyyala/schema/`    |
 | `pnpm db:migrate`          | applies pending migrations, all or nothing                         |
 | `pnpm db:migrate --pending` | prints how many migrations are pending                            |
-| `pnpm db:seed`             | loads the starting content into an empty database (`--reset` replaces it, `--check` compares) |
+| `pnpm db:seed`             | loads the starting settings; never overwrites a saved one          |
+| `pnpm db:sample learn`     | fills one empty Notebook section with sample content (`learn`, then `work`), to try it on a laptop |
 | `pnpm db:studio`           | Drizzle Studio, to browse the database                             |
 
 Migrations must keep the previous release working, because they run before
@@ -101,14 +107,15 @@ the new code goes live. Add first, remove in a later deploy:
 
 ```
 src/
-  app/(site)/        public pages
-  app/admin/         admin pages and their server actions
-  app/api/           auth and the /api/health check
-  components/        site and admin components
-  content/           designs, palettes and content types
-  lib/               content queries (cached), schemas, link-preview helpers
-  server/            database, auth, storage (S3), mail, upload checks
-  server/db/         schema, migrations, migrate and seed scripts
+  customer/          CUSTOMER PORTAL, peyyala.com: its own Next.js app
+  admin/             ADMIN PORTAL, admin.peyyala.com: its own Next.js app
+    src/app/         (in both) addresses only
+    src/frontend/    (in both) what people see
+    src/backend/     (in both) what runs on the server
+  shared/            the little both use, each folder its own package
+    api/             the one response structure
+    db/              tables, migrations and the db scripts
+    lists/           plain lists: templates, choices, site settings
 scripts/deploy.sh    deploy and rollback, run on the server
 ecosystem.config.cjs PM2 config for the server
 docs/                deployment notes

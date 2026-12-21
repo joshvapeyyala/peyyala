@@ -1,0 +1,29 @@
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--muted);
+}
+
+.facts code {
+  font: 600 12px var(--code);
+}
+
+.now {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 30px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.now p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14.5px;
+}

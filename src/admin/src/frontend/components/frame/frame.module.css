@@ -1,0 +1,29 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--page) 90%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.page {
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+
+@media (max-width: 700px) {
+  .bar {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .page {
+    padding: 24px 16px 56px;
+  }
+}

@@ -1,0 +1,155 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--brand) 32%, var(--line));
+  box-shadow: 0 10px 28px rgb(16 24 40 / 7%);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+.icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.head h2 {
+  font: 600 20px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.head p {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 22px;
+}
+
+.counts span {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.counts b {
+  color: var(--ink);
+  font: 600 24px/1 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.inside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.inside span {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--grid);
+  color: var(--soft);
+  font-size: 12.5px;
+}
+
+/* At the bottom, also when the card beside it is taller */
+.last {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.last::before {
+  content: "";
+  display: block;
+  margin: 20px 0 14px;
+  border-top: 1px solid var(--line);
+}
+
+.last span {
+  margin: 0 3px 0 6px;
+  font-size: 15px;
+}
+
+.last b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Home gets the whole width, with its numbers on the right */
+@media (min-width: 901px) {
+  .cards li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cards li:first-child .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 48px;
+    align-items: center;
+  }
+
+  .cards li:first-child .counts {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+  }
+
+  .cards li:first-child .inside {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 18px 18px 16px;
+  }
+
+  .counts {
+    gap: 12px 24px;
+    margin-top: 18px;
+  }
+}

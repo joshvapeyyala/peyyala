@@ -3,41 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "tsx src/server/db/check.ts && next build",
-    "start": "next start",
+    "dev": "pnpm --filter @peyyala/customer dev",
+    "dev:admin": "pnpm --filter @peyyala/admin dev",
+    "build": "pnpm --filter @peyyala/customer build",
+    "build:admin": "pnpm --filter @peyyala/admin build",
+    "start": "pnpm --filter @peyyala/customer start",
+    "start:admin": "pnpm --filter @peyyala/admin start",
     "lint": "eslint",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit -p src/shared",
     "db:up": "docker compose up -d --wait",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx src/server/db/migrate.ts",
-    "db:seed": "tsx src/server/db/seed.ts",
-    "db:studio": "drizzle-kit studio"
-  },
-  "dependencies": {
-    "@aws-sdk/client-s3": "^3.1156.0",
-    "@fontsource/sora": "^5.3.0",
-    "better-auth": "^1.7.12",
-    "drizzle-orm": "^0.45.4",
-    "image-size": "2.0.4",
-    "next": "16.4.2",
-    "pg": "^8.23.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "4.6.7"
+    "db:generate": "pnpm --filter @peyyala/db generate",
+    "db:migrate": "pnpm --filter @peyyala/db migrate",
+    "db:seed": "pnpm --filter @peyyala/db seed",
+    "db:sample": "pnpm --filter @peyyala/db sample",
+    "db:studio": "pnpm --filter @peyyala/db studio"
   },
   "devDependencies": {
-    "@next/env": "16.4.2",
-    "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "drizzle-kit": "^0.31.11",
+    "typescript": "catalog:",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
-    "tailwindcss": "^4",
-    "tsx": "^4.23.15",
-    "typescript": "^5"
+    "eslint-config-next": "16.5.0"
   },
   "packageManager": "pnpm@11.5.2"
 }

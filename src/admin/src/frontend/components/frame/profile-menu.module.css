@@ -1,0 +1,165 @@
+.root {
+  position: relative;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: box-shadow 0.12s;
+}
+
+.avatar:hover,
+.avatar[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 290px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-pop);
+}
+
+.who {
+  display: grid;
+  padding: 8px 8px 12px;
+}
+
+.who span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+.part {
+  display: grid;
+  gap: 8px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+}
+
+.part h2 {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.part p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.part kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 500 11px var(--code);
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.themes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.themes button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.devices {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.devices li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.devices span {
+  display: grid;
+  flex: 1;
+  font-size: 12px;
+}
+
+.devices b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.devices button,
+.everywhere {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.devices button:hover,
+.everywhere:hover {
+  background: var(--grid);
+}
+
+.everywhere {
+  padding: 7px 9px;
+}
+
+.part .problem {
+  color: var(--bad);
+}
+
+.out {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.out:hover {
+  color: var(--bad);
+}

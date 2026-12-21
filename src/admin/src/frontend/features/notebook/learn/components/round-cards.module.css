@@ -1,0 +1,79 @@
+.rounds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rounds li {
+  position: relative;
+  display: grid;
+  flex: 1 1 240px;
+  align-content: start;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.rounds li:hover:not(.nothing) {
+  border-color: var(--brand);
+}
+
+.rounds h3 {
+  margin: 0;
+  font: 600 17px/1.3 var(--serif);
+}
+
+/* The whole card starts it */
+.rounds a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+
+.rounds p {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.rounds b {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rounds .nothing {
+  background: none;
+}
+
+.rounds .nothing h3 {
+  color: var(--muted);
+}
+
+/* Today's round, the one to start with */
+.rounds li:first-child {
+  flex-basis: 100%;
+}
+
+.rounds li:first-child:not(.nothing) {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  background: color-mix(in srgb, var(--brand) 5%, var(--card));
+}
+
+.rounds li:first-child h3 {
+  font-size: 20px;
+}
+
+.rounds li:first-child b {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 9px;
+  background: var(--brand-fill);
+  color: #fff;
+}

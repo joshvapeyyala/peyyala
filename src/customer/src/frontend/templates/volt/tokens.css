@@ -1,0 +1,63 @@
+/* Volt's design tokens (design 26). "ink" is a surface's background and
+   "paper" its main text. Volt has two surfaces that share these names, so
+   every rule in volt.css works on both: black (the page, and the dark cards
+   inside lime sections) and lime (How I build, the app slides, Experience
+   and the start card). */
+[data-template="volt"],
+[data-template="volt"] :is(.stage, .step, .step-group, .tl2, .skillrows) {
+  --ink: #121212;          /* surface background */
+  --ink-2: #1c1c1c;        /* raised surface */
+  --paper: #ffffff;        /* headings and main text */
+  --soft: #d6d6d6;         /* body text */
+  --muted: #9c9c9c;        /* secondary text */
+  --line: #2c2c2c;         /* hairline borders */
+  --edge: #474747;         /* stronger borders, connectors */
+  --accent: #94e021;       /* electric lime */
+  --accent-dark: #7fc814;
+  --accent-soft: #232e14;
+  --accent-glow: #3b5216;
+  --on-accent: #0e0e0e;
+  --live: #94e021;
+  --live-soft: #232e14;
+  --shadow: rgba(0, 0, 0, 0.6);
+}
+
+[data-template="volt"] :is(#how, #about, .proj, .start) {
+  --ink: #94e021;
+  --ink-2: #88d31a;
+  --paper: #0e0e0e;
+  --soft: #18230a;
+  --muted: #3a5212;
+  --line: rgba(14, 14, 14, 0.16);
+  --edge: #0e0e0e;
+  --accent: #0e0e0e;       /* on lime, black does the accent's job */
+  --accent-dark: #000000;
+  --accent-soft: #b4ee5f;
+  --accent-glow: #c8f488;
+  --on-accent: #94e021;
+  --live: #0e0e0e;
+  --live-soft: #b4ee5f;
+  --shadow: rgba(30, 50, 0, 0.45);
+}
+
+[data-template="volt"] {
+  --lime: #94e021;         /* the lime itself, for decoration on any surface */
+  --black: #0e0e0e;
+  --charcoal: #262626;
+  --teal: #174a56;
+  --teal-2: #0a2127;
+  --font-display: var(--font-volt-display), system-ui, sans-serif;
+  --font-label: var(--font-volt-label), system-ui, sans-serif;
+  --font-body: var(--font-volt-body), system-ui, sans-serif;
+  --radius: 20px;          /* cards */
+  --radius-sm: 8px;        /* buttons and inputs */
+  --cut: 90px;             /* depth of the diagonal cuts between sections */
+  /* Confetti on the How I build stage */
+  --conf-1: #94e021;
+  --conf-2: #ffffff;
+  --conf-3: #c8f488;
+  --conf-4: #7fc814;
+  --conf-5: #3a3a3a;
+  --conf-6: #fbbf24;
+}
+@media (max-width: 800px) { [data-template="volt"] { --cut: 44px } }

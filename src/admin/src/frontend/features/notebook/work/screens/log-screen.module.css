@@ -1,0 +1,15 @@
+.nudge {
+  margin-bottom: 28px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+}
+
+.nudge a {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.nudge a:hover {
+  text-decoration: underline;
+}

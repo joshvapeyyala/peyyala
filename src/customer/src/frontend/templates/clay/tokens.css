@@ -1,0 +1,30 @@
+/* Clay's design tokens: colours, fonts and shadows (design 22).
+   Only this block changes if Clay's look is retuned. */
+[data-template="clay"] {
+  --bg: #fff6ee;
+  --bg-2: #fcebdd;
+  --ink: #2d2a4a;
+  --text: #4a4666;
+  --muted: #625d7e;
+  --peach: #ffb89a;
+  --mint: #a8e6cf;
+  --lav: #c9b6ff;
+  --butter: #ffe38a;
+  --sky: #9ad3ff;
+  --rose: #ff9ec0;
+  --live: #1f9d61;
+  --live-dark: #1e7a4c;
+  --live-soft: #e3f8ec;
+  --live-glow: #7cf0b2;
+  --clay: inset -6px -8px 14px rgba(45, 42, 74, 0.1), inset 6px 8px 14px rgba(255, 255, 255, 0.75), 0 18px 34px -12px rgba(45, 42, 74, 0.22);
+  --clay-sm: inset -3px -4px 8px rgba(45, 42, 74, 0.1), inset 3px 4px 8px rgba(255, 255, 255, 0.75), 0 8px 18px -8px rgba(45, 42, 74, 0.25);
+  --font-display: var(--font-fredoka), system-ui, sans-serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
+  /* Confetti on the How I build stage */
+  --conf-1: #a8e6cf;
+  --conf-2: #c9b6ff;
+  --conf-3: #ffb89a;
+  --conf-4: #9ad3ff;
+  --conf-5: #ffe38a;
+  --conf-6: #ff9ec0;
+}

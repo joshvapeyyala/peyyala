@@ -1,0 +1,65 @@
+.find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  height: 44px;
+  margin-bottom: 26px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+}
+
+.find:focus-within {
+  border-color: var(--brand);
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.found {
+  display: grid;
+  gap: 8px;
+}
+
+.found > p {
+  margin-bottom: 4px;
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.found a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.found a:hover {
+  border-color: var(--brand);
+}
+
+.found small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.found span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

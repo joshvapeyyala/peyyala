@@ -1,0 +1,55 @@
+.apps {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.apps li + li {
+  border-top: 1px solid var(--line);
+}
+
+.apps li > * {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.apps a:hover {
+  background: var(--grid);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.text b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.end {
+  display: grid;
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}

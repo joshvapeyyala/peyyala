@@ -1,0 +1,61 @@
+.place {
+  position: fixed;
+  bottom: 20px;
+  left: 24px;
+  z-index: 40;
+  max-width: calc(100vw - 48px);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #1f2421;
+  box-shadow: var(--shadow-pop);
+  color: #fff;
+  font-weight: 500;
+  animation: rise 0.2s ease;
+}
+
+.notice span {
+  overflow-wrap: anywhere;
+}
+
+.notice button {
+  flex: none;
+  color: #8fdcb2;
+  font-weight: 700;
+}
+
+.notice button:focus-visible {
+  outline-color: #8fdcb2;
+}
+
+.bad {
+  background: #8f1d13;
+}
+
+:global(.dark) .notice {
+  border: 1px solid var(--line);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-width: 700px) {
+  .place {
+    right: 16px;
+    left: 16px;
+    max-width: none;
+  }
+
+  .notice {
+    justify-content: space-between;
+  }
+}

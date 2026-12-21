@@ -1,0 +1,470 @@
+/* Counts, the Tree | List switch, and Add */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 28px 0 12px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.bar > span:first-child {
+  flex: 1;
+}
+
+.finishToggle {
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: var(--warn);
+  font: inherit;
+  font-weight: 600;
+}
+
+.finishToggle:hover,
+.finishToggle.on {
+  background: var(--warn-bg);
+}
+
+.switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--grid);
+}
+
+.switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.switch button:hover {
+  color: var(--ink);
+}
+
+.switch button.on {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  color: var(--ink);
+}
+
+/* ── the tree: an explorer like an editor's ── */
+.explorer {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head > b {
+  flex: 1;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(210px, 32vw);
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg, var(--card));
+  color: var(--muted);
+}
+
+.find:focus-within {
+  border-color: var(--brand);
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.tools {
+  display: flex;
+  gap: 2px;
+}
+
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.tools button:hover,
+.tools button.on {
+  background: var(--grid);
+  color: var(--ink);
+}
+
+.body {
+  min-height: 300px;
+  padding: 6px 0 48px;
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding-right: 10px;
+  font-size: 14px;
+  user-select: none;
+}
+
+.line:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.line.picked {
+  background: var(--brand-soft);
+}
+
+/* A line down from each folder that's open, like an editor's */
+.guides {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  display: flex;
+  pointer-events: none;
+}
+
+.guides i {
+  width: 18px;
+  height: 100%;
+  margin-right: -9px;
+  margin-left: 9px;
+  border-left: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.turn {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 20px;
+  place-items: center;
+  color: var(--muted);
+  transition: transform 0.12s;
+}
+
+.turned {
+  transform: rotate(90deg);
+}
+
+/* The name keeps its room; what it's for gives way */
+.name {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 70%;
+  height: 24px;
+  padding: 0 6px 0 2px;
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderName span {
+  font-weight: 500;
+}
+
+.name em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.name mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, #f4c86a 55%, transparent);
+  color: inherit;
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+/* What it's for, beside the name, when "Show what each is for" is on */
+.said {
+  position: relative;
+  min-width: 0;
+  margin-left: 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.said em {
+  margin-right: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--grid);
+  color: var(--soft);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+.ask {
+  color: var(--warn);
+  font-style: normal;
+}
+
+/* Opens its details: shows on the line you point at, or the one picked */
+.about {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 22px;
+  margin-left: auto;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+  opacity: 0;
+}
+
+.line:hover .about,
+.line.picked .about,
+.about:focus-visible {
+  opacity: 1;
+}
+
+.about:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--brand);
+}
+
+.nothing {
+  padding: 40px 20px;
+  color: var(--soft);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.nothing button {
+  color: var(--brand);
+  font: inherit;
+}
+
+.nothing button:hover {
+  text-decoration: underline;
+}
+
+/* ── the list: a table for each folder at the top ── */
+.list {
+  display: grid;
+  gap: 26px;
+}
+
+.list section {
+  display: grid;
+  gap: 10px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 2px;
+  font: 600 18px/1.2 var(--serif);
+}
+
+.groupHead button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font: inherit;
+}
+
+.groupHead button:hover {
+  color: var(--brand);
+}
+
+.groupHead em {
+  color: var(--muted);
+  font: 600 12px var(--sans, inherit);
+  font-style: normal;
+}
+
+.groupFor {
+  margin: -4px 0 2px 2px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.tableHead,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) 110px 18px;
+  gap: 14px;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.tableHead {
+  height: 34px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--grid) 50%, var(--card));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.row {
+  width: 100%;
+  min-height: 54px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:hover {
+  background: var(--grid);
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.path code {
+  min-width: 0;
+  overflow: hidden;
+  font: 500 13.5px var(--code);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path code span {
+  color: var(--muted);
+}
+
+.for {
+  min-width: 0;
+  font-size: 14px;
+}
+
+.holds {
+  color: var(--soft);
+  font-size: 13.5px;
+}
+
+.none {
+  color: var(--muted);
+}
+
+.finish {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font: 600 11.5px var(--sans, inherit);
+}
+
+.go {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.row:hover .go {
+  color: var(--brand);
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .tableHead {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    row-gap: 4px;
+  }
+
+  .row .for {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .row .holds {
+    display: none;
+  }
+
+  .head > b {
+    display: none;
+  }
+
+  .find {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.waiting {
+  min-height: 360px;
+}

@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
 # Phase C, step 4: Caddy, the web server in front of every site. It gets and
 # renews HTTPS certificates by itself and passes visitors to each site's port.
-# Safe to run again; run once per project to add its site.
+# Safe to run again. With no arguments it only installs Caddy; run it once
+# per project, with arguments, to add its site.
 #
+#   sudo bash c4-caddy.sh                                (Caddy only, no site)
 #   sudo bash c4-caddy.sh <project> <domain> <port>
 #   sudo bash c4-caddy.sh peyyala peyyala.com 3001
 #
 # The domain must already point at this server (DNS), or the certificate
-# can't be issued. www.<domain> redirects to <domain>, http to https. While
+# can't be issued: add a site only after its DNS moves, or Caddy keeps
+# failing and Let's Encrypt may block it for a while.
+# www.<domain> redirects to <domain>, http to https. While
 # the site isn't running (before the first deploy, or if it's down), visitors
 # get a short "back soon" page instead of an error.
 # Notes: docs/deployment_october_2026/phase-c-04-caddy.md
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
-[[ $# -eq 3 ]] || { echo "Usage: sudo bash c4-caddy.sh <project> <domain> <port>" >&2; exit 1; }
-PROJECT=$1 DOMAIN=$2 PORT=$3
-[[ $PROJECT =~ ^[a-z0-9-]+$ && $DOMAIN =~ ^[a-z0-9.-]+$ && $PORT =~ ^[0-9]+$ ]] || { echo "Unexpected characters in the arguments." >&2; exit 1; }
+[[ $# -eq 0 || $# -eq 3 ]] || { echo "Usage: sudo bash c4-caddy.sh [<project> <domain> <port>]" >&2; exit 1; }
+PROJECT=${1:-} DOMAIN=${2:-} PORT=${3:-}
+[[ $# -eq 0 ]] || [[ $PROJECT =~ ^[a-z0-9-]+$ && $DOMAIN =~ ^[a-z0-9.-]+$ && $PORT =~ ^[0-9]+$ ]] || { echo "Unexpected characters in the arguments." >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -69,6 +73,7 @@ cat >/srv/shared/back-soon/index.html <<'EOF'
 EOF
 chmod 644 /srv/shared/back-soon/index.html
 
+if [[ -n $PROJECT ]]; then
 step "Site: $DOMAIN -> 127.0.0.1:$PORT"
 cat >"/etc/caddy/sites/$PROJECT.caddy" <<EOF
 # $PROJECT, written by scripts/server/c4-caddy.sh
@@ -94,6 +99,9 @@ www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent
 }
 EOF
+else
+  step "No site added (run again with <project> <domain> <port> once its DNS points here)"
+fi
 
 step "Checking the config and reloading"
 # As the caddy user: checking opens the log files, and a file root creates
@@ -105,4 +113,4 @@ systemctl enable caddy >/dev/null
 if systemctl is-active --quiet caddy; then systemctl reload caddy; else systemctl start caddy; fi
 
 step "Done"
-echo "$(caddy version | awk '{print "caddy", $1}'), sites: $(cd /etc/caddy/sites && printf '%s ' *.caddy)"
+echo "$(caddy version | awk '{print "caddy", $1}'), sites: $(cd /etc/caddy/sites && shopt -s nullglob && files=(*.caddy) && echo "${files[*]:-none}")"

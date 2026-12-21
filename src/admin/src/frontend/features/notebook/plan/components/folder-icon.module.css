@@ -1,0 +1,27 @@
+.folder {
+  flex: none;
+  fill: #f4c86a;
+  stroke: #c88a1c;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* One sign, like $ or #: a little bigger */
+.symbol {
+  font-weight: 600;
+  font-size: 1.5em;
+}
+
+/* Three letters, like TSX: a little smaller */
+.three {
+  font-size: 0.88em;
+}

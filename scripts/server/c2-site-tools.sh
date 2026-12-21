@@ -41,6 +41,14 @@ grep -q '^COREPACK_ENABLE_DOWNLOAD_PROMPT=' /etc/environment || echo 'COREPACK_E
 step "PM2"
 npm install -g --no-fund --no-audit pm2@6 >/dev/null
 
+step "Shared build lock /var/lock/shared-build.lock"
+# Every project's deploy.sh waits for it, so only one installs and builds at a
+# time. /var/lock is emptied at each boot, so systemd makes it again then:
+# owned by root, writable by all, so any project's user can lock and touch it
+# (one project creating it would lock the others out).
+echo 'f /run/lock/shared-build.lock 0666 root root -' >/etc/tmpfiles.d/shared-build-lock.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/shared-build-lock.conf
+
 step "Done"
 # PM2's version from its package file: running pm2 itself would start an idle
 # PM2 process for root

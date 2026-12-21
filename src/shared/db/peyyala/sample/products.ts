@@ -1,0 +1,132 @@
+// What's known about each product, from the design (pnpm db:sample products)
+import type { products as table } from "../schema";
+
+export const products: Omit<typeof table.$inferInsert, "position">[] = [
+  {
+    slug: "caredeck",
+    name: "CareDeck",
+    emoji: "🩺",
+    status: "live",
+    oneLine: "Appointments, patient records and billing for small clinics.",
+    guide: {
+      category: "Clinic management",
+      audience: "businesses",
+      address: "caredeck.in",
+      url: "https://caredeck.in",
+      later: "Stays on caredeck.in until about Dec 2027, then moves to caredeck.peyyala.com.",
+      tools: [
+        "Next.js",
+        "PostgreSQL",
+        "Prisma",
+        "Docker",
+        "AWS",
+      ],
+      say: "CareDeck is clinic software for small practices: homeopathy, dental and general medicine. It replaces the paper register, the appointment diary and the receipt book with one app: book the patient, keep their history, bill the visit. I built the whole thing, from the screens to the database and the servers it runs on.",
+      checks: [
+        "The portfolio says real clinics use it every day; the hosting plan says it has no users yet. Decide which is true before you say either.",
+        "Price and plans.",
+        "How a clinic signs up, and who can see what inside a clinic.",
+        "Its code isn't in repos/ on this laptop, so the feature topics are thin.",
+      ],
+    },
+  },
+  {
+    slug: "xpensefy",
+    name: "Xpensefy",
+    emoji: "💸",
+    status: "live",
+    oneLine: "An expense and budget tracker that tells you if you're on pace for the month.",
+    guide: {
+      category: "Expense & budget tracker",
+      audience: "people",
+      address: "xpensefy.vercel.app",
+      url: "https://xpensefy.vercel.app",
+      later: "Moves to xpensefy.peyyala.com later.",
+      tools: [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Prisma",
+        "Redis",
+      ],
+      say: "Xpensefy is a free expense tracker that tells you whether you're on pace for the month, not just what you spent. You add an expense in a few seconds, set a budget and category limits, and it warns you before a category runs over. Families can share totals or everything, each person choosing. It never touches your bank login. I built and run all of it: Next.js, Postgres, Google sign-in, rate limiting and an admin portal.",
+      checks: [
+        "When it moves to xpensefy.peyyala.com.",
+      ],
+    },
+  },
+  {
+    slug: "lineage",
+    name: "Lineage",
+    emoji: "🌳",
+    status: "live",
+    oneLine: "A private, invite-only family tree that works out how any two people are related.",
+    guide: {
+      category: "Private family tree",
+      audience: "people",
+      address: "lineage-family.vercel.app",
+      url: "https://lineage-family.vercel.app",
+      later: "Moves to lineage.peyyala.com later.",
+      tools: [
+        "Next.js",
+        "PostgreSQL",
+        "Prisma",
+        "Google sign-in",
+      ],
+      say: "Lineage is a private family tree. Only people the family invites can see it, and you can pick any two people and it tells you how they're related, even through marriages and half-siblings. I built it with Next.js and Postgres; the interesting part is the relationship finder, which is really a graph problem.",
+      checks: [
+        "Its code isn't in repos/ on this laptop.",
+        "“How are we related?” describes the usual method (closest common ancestor); check it matches the code.",
+        "How a tree starts, who can invite and who can edit.",
+        "Price.",
+      ],
+    },
+  },
+  {
+    slug: "bytenote",
+    name: "Bytenote",
+    emoji: "📓",
+    status: "built",
+    oneLine: "Your journal, study notes and passwords, in one calm place.",
+    guide: {
+      category: "Journal, notes & vault",
+      audience: "people",
+      later: "Gets bytenote.peyyala.com when it's hosted on the shared server (port 3004).",
+      tools: [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL",
+        "Prisma",
+        "TipTap",
+      ],
+      say: "Bytenote is one calm place for three private things: a journal with a page for every day, study notes with checklists and a glossary, and a password vault. The vault is encrypted in your browser with your master password, so even I can't read it. It's free with no ads. I built all of it, including the encryption and an admin-approved recovery with a three-day wait.",
+      checks: [
+        "Where it's live, and its address.",
+        "The Kitchen is in the app but not on the landing page yet.",
+      ],
+    },
+  },
+  {
+    slug: "onefold",
+    name: "Onefold",
+    emoji: "🕊️",
+    status: "building",
+    oneLine: "One shared website and admin portal for a family of churches, anywhere in the world.",
+    guide: {
+      category: "Church websites & portal",
+      audience: "businesses",
+      later: "Will get onefold.peyyala.com (port 3005 is kept for it).",
+      tools: [
+        "Next.js",
+        "TypeScript",
+        "ESLint rules",
+      ],
+      say: "Onefold gives a family of churches one website and one admin portal. Each church gets its own page, with service times, notices, prayer requests and ways to give, in any language, and head office keeps it all consistent. It's built for organisations anywhere: the structure, languages and ways to give are all data. The screens are built; the backend is next.",
+      checks: [
+        "It isn't live: screens only, on sample data.",
+        "Price, and who pays.",
+        "The Platform portal isn't designed yet.",
+      ],
+    },
+  },
+];
