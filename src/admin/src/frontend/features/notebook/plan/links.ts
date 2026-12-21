@@ -43,6 +43,8 @@ export const essentialsHref = (slug: string) => `${planHref(slug)}/essentials`;
 export const essentialGroupHref = (slug: string, group: string) => `${essentialsHref(slug)}/${group}`;
 export const ALL_ESSENTIALS = "all";
 
+export const checkHref = (slug: string) => `${planHref(slug)}/check`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },
@@ -58,7 +60,6 @@ export const pages = [
   { id: "check", name: "Check" },
 ];
 
-export const findPlanPage = (path: string[]) => (path.length === 1 ? pages.find(({ id }) => id && id === path[0]) : undefined);
 
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];

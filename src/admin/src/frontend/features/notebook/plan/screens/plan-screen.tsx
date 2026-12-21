@@ -12,7 +12,8 @@ import { EditPlan } from "../components/plan-forms";
 import type { DependencyCounts } from "./dependencies-screen";
 import type { DesignCounts } from "./design-screen";
 import type { TableCounts } from "./tables-screen";
-import { apisHref, dependenciesHref, designHref, essentialsHref, featuresHref, foldersHref, jobsHref, planHref, settingsHref, tablesHref } from "../links";
+import type { CheckCounts } from "../check";
+import { apisHref, checkHref, dependenciesHref, designHref, essentialsHref, featuresHref, foldersHref, jobsHref, planHref, settingsHref, tablesHref } from "../links";
 import type { ApiCounts } from "./apis-screen";
 import type { JobCounts } from "./jobs-screen";
 import type { EssentialCounts } from "../essentials";
@@ -31,9 +32,9 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; apis: ApiCounts; jobs: JobCounts; settings: SettingCounts; folders: FolderCounts; essentials: EssentialCounts; previous?: Plan; next?: Plan };
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; apis: ApiCounts; jobs: JobCounts; settings: SettingCounts; folders: FolderCounts; essentials: EssentialCounts; check: Omit<CheckCounts, "essentials">; previous?: Plan; next?: Plan };
 
-export function PlanScreen({ plan, features, design, dependencies, tables, apis, jobs, settings, folders, essentials, previous, next }: PlanScreenProps) {
+export function PlanScreen({ plan, features, design, dependencies, tables, apis, jobs, settings, folders, essentials, check, previous, next }: PlanScreenProps) {
   const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
   /** How far each page has got. More come as they're built. */
@@ -95,6 +96,14 @@ export function PlanScreen({ plan, features, design, dependencies, tables, apis,
       of: `of ${essentials.launch} ready for launch`,
       needsYou: essentials.open > 0 && `${essentials.open} to decide`,
       fine: `${essentials.done} done, ${essentials.planned} planned, ${essentials.no} not needed`,
+    },
+    {
+      name: "Check & build",
+      href: checkHref(slug),
+      count: check.live,
+      of: `of ${check.all} built`,
+      needsYou: check.toLook > 0 && `${check.toLook} to look at`,
+      fine: "Nothing to fix",
     },
   ];
   return (

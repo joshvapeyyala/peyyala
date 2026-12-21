@@ -7,6 +7,7 @@ import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
 import { beside } from "../learn/data";
 import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
+import { BUILT_BY_YOU, buildingOf, checksOf, columnsToAdd } from "./check/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
 import { withToFinish as jobsToFinish } from "./jobs/rules";
@@ -336,6 +337,7 @@ export async function getPlanOverview(slug: string) {
     settings: settingCounts(all[index]),
     folders: folderCounts(all[index]),
     essentials: essentialCounts(await essentialGroupsOf(all[index])),
+    check: await checkCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };
@@ -481,5 +483,32 @@ export async function getPlanEssentials(slug: string) {
     dependencies: namesOf(found.dependencies),
     /** The to-dos answers point to, if they're still in Work */
     work: Object.fromEntries(work.map(({ id, no, state }) => [id, { no, done: state === "done" }])),
+  };
+}
+
+/** What Check looks at, with this plan's answers to the essentials */
+const checkedOf = async (found: Loaded) => ({ ...found, essentials: await essentialGroupsOf(found), folders: found.folders });
+
+/** How far Check has got: things to look at, and how much you build is live */
+async function checkCounts(found: Loaded) {
+  const checked = await checkedOf(found);
+  const built = buildingOf(checked).filter(({ page }) => BUILT_BY_YOU.includes(page));
+  return {
+    toLook: checksOf(checked).reduce((sum, { items }) => sum + items.length, 0),
+    live: built.reduce((sum, { done }) => sum + done, 0),
+    all: built.reduce((sum, { all }) => sum + all, 0),
+  };
+}
+
+export async function getPlanCheck(slug: string) {
+  const found = await findPlan(slug);
+  if (!found) return;
+  const checked = await checkedOf(found);
+  return {
+    plan: found.plan,
+    checks: checksOf(checked),
+    building: buildingOf(checked),
+    columns: columnsToAdd(checked),
+    counts: { ...(await checkCounts(found)), essentials: essentialCounts(checked.essentials) },
   };
 }
