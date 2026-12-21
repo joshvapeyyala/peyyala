@@ -5,8 +5,10 @@
 #   sudo bash c1-system-basics.sh
 #
 # Updates, automatic security updates (no automatic reboots), time zone IST,
-# a 4 GB swap file, and fail2ban for SSH.
-# Notes: docs/deployment_october_2026/phase-c-01-system-basics.md
+# a 4 GB swap file, system logs kept to 200 MB, and fail2ban for SSH.
+# Works on Ubuntu 24.04 (shared-1) and 26.04.
+# Notes: docs/deployment_october_2026/phase-c-01-system-basics.md,
+#        docs/hosting_december_2026/02-server.md and 08-logs-and-monitoring.md
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
@@ -17,7 +19,8 @@ step "Installing updates"
 apt-get update -q
 # Keep existing config files if a package ships a new version of one
 apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade
-apt-get -y -q install unattended-upgrades fail2ban
+# python3-systemd lets fail2ban read the journal (backend = systemd below)
+apt-get -y -q install unattended-upgrades fail2ban python3-systemd
 apt-get -y -q autoremove
 
 step "Automatic security updates"
@@ -47,6 +50,16 @@ grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >>/etc/fst
 # Use RAM first; swap is for build peaks
 echo 'vm.swappiness=10' >/etc/sysctl.d/90-swappiness.conf
 sysctl -q -p /etc/sysctl.d/90-swappiness.conf
+
+step "System logs: 200 MB at most"
+# Every service logs to the journal; without a cap it grows into the shared disk
+mkdir -p /etc/systemd/journald.conf.d
+cat >/etc/systemd/journald.conf.d/90-size.conf <<'EOF'
+[Journal]
+SystemMaxUse=200M
+EOF
+systemctl restart systemd-journald
+journalctl --vacuum-size=200M -q
 
 step "fail2ban for SSH"
 # Ubuntu logs SSH to the systemd journal, so read it from there

@@ -10,8 +10,10 @@
 # uploads it to s3://joshua-peyyala-db-backups/<project>/<date_time>.dump with
 # the shared-backup key, which may only add files (no list, read or delete).
 # The bucket deletes copies after 30 days. healthchecks.io gets a ping per run
-# and emails if a night fails or is missed.
-# Notes: docs/deployment_october_2026/phase-c-07-backups.md
+# and emails if a night fails or is missed. The databases are on this server
+# (c3, c6), so it connects to localhost.
+# Notes: docs/deployment_october_2026/phase-c-07-backups.md,
+#        docs/hosting_december_2026/05-backups-and-restore.md
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
 RECONFIGURE=false
@@ -92,7 +94,7 @@ for env_file in /srv/*/prod/.env; do
   [[ -f $env_file ]] || continue
   project=$(basename "$(dirname "$(dirname "$env_file")")")
   url=$(grep -m 1 '^DATABASE_URL=' "$env_file" | cut -d= -f2- | sed -e "s/^[\"']//" -e "s/[\"']\$//")
-  # postgres://user:password@host:port/database?sslmode=...&sslrootcert=...
+  # postgres://user:password@localhost:5432/database, optionally ?sslmode=...&sslrootcert=...
   if [[ ! $url =~ ^postgres(ql)?://([^:]+):([^@]+)@([^:/]+):([0-9]+)/([^?]+)(\?(.*))?$ ]]; then
     echo "$project: DATABASE_URL not understood, skipped"
     failed+=("$project")
@@ -101,12 +103,15 @@ for env_file in /srv/*/prod/.env; do
   user=${BASH_REMATCH[2]} password=${BASH_REMATCH[3]} host=${BASH_REMATCH[4]} port=${BASH_REMATCH[5]} database=${BASH_REMATCH[6]} query=${BASH_REMATCH[8]:-}
   sslmode=$(sed -n 's/.*\(^\|&\)sslmode=\([^&]*\).*/\2/p' <<<"$query")
   sslrootcert=$(sed -n 's/.*\(^\|&\)sslrootcert=\([^&]*\).*/\2/p' <<<"$query")
+  # The database is on this server, so no encryption unless the URL asks for it
+  ssl=()
+  [[ -n $sslmode ]] && ssl+=("PGSSLMODE=$sslmode")
+  [[ -n $sslrootcert ]] && ssl+=("PGSSLROOTCERT=$sslrootcert")
   file=$work/$project.dump
   key=$project/$stamp.dump
   # Connection details through the environment, not the command line, where
   # other users' processes could read the password
-  if PGHOST=$host PGPORT=$port PGUSER=$user PGPASSWORD=$password PGDATABASE=$database \
-     PGSSLMODE=${sslmode:-verify-full} PGSSLROOTCERT=${sslrootcert:-/srv/shared/rds-ca.pem} \
+  if env PGHOST="$host" PGPORT="$port" PGUSER="$user" PGPASSWORD="$password" PGDATABASE="$database" "${ssl[@]}" \
      pg_dump --format=custom --no-owner --file="$file" &&
      aws s3 cp --only-show-errors --profile "$PROFILE" "$file" "s3://$BUCKET/$key"; then
     echo "$project: uploaded $key ($(du -h "$file" | cut -f1))"

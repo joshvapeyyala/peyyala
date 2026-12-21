@@ -33,6 +33,7 @@ setting up a project; never reuse a port while a project still has it.
 | `bytenote` | to decide | 3004 | `bytenote_prod` | to check | Decide when |
 | `onefold` | to decide | 3005 | `onefold_prod` | to check | Decide when |
 | `lineage` | to decide | 3006 | `lineage_prod` | to check | Decide when |
+| `peyyala` (admin portal) | admin.peyyala.com | 3007 | `peyyala_prod` (the same database) | | With peyyala.com (TD-29) |
 
 ## Adding a project
 

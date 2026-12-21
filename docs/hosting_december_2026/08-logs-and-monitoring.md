@@ -40,9 +40,19 @@ All free. Each one emails you.
 | Each site is up | UptimeRobot (free plan), `https://<domain>/api/health` every 5 min | Down for 2 checks |
 | Nightly backup ran | healthchecks.io (set up by `c7-backups.sh`) | A night fails or is missed |
 | Disk | `c8-alerts.sh`: a check every 30 min | Over 70% used |
-| Memory | `c8-alerts.sh` | Swap used for over 30 min outside a build, or memory over 80% for a day |
+| Memory | `c8-alerts.sh` | Over 50 MB read back from swap in 30 min with no build running, or memory over 80% for a day |
 | Server health | Lightsail metric alarm on status check failures (check its price first; skip if it charges) | Status check fails |
 | Spending | AWS Budgets and Cost Anomaly Detection ([09](09-costs-and-cleanup.md)) | Over budget or unusual spend |
 
-`c8-alerts.sh` sends its emails through SES (or, before SES is set up,
-through a healthchecks.io check that fails).
+`c8-alerts.sh` installs `/usr/local/sbin/check-server`, run every 30 minutes
+by `check-server.timer`. Each run pings one healthchecks.io check (period
+30 min, grace 1 hour): a plain ping when all is well, `/fail` with the reason
+when not. healthchecks.io emails on a failure and when the pings stop, so a
+server that's down is caught too. The limits are in `/etc/server-alerts.conf`.
+By hand: `sudo check-server`; history: `journalctl -u check-server`.
+
+Why swap *read back* and not swap *used*: after a build, Linux leaves some
+old pages in swap for days even though memory is fine again. Swap in use
+would alert after every deploy; pages read back from swap mean the apps need
+more memory than there is. A build counts as running when `deploy.sh` holds
+`/var/lock/shared-build.lock`, or touched it in the last 35 minutes.

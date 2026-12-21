@@ -20,6 +20,14 @@ push to main → GitHub Actions: lint + type-check
 | Old releases cleaned | `KEEP_RELEASES=3` per project (as now): disk stays bounded |
 | pnpm store shared | One pnpm store per user, pruned monthly (`pnpm store prune`) |
 | Health check per project | `/api/health` on its own port; failing → back to the previous release |
+| A project with more than one portal | `PORTALS` at the top of `deploy.sh`: each is linked to its own settings file, built one after the other inside the lock, and health-checked; one unhealthy portal switches all of them back |
+
+peyyala.com has two portals: the public site (port 3001, settings in
+`/srv/peyyala/prod/customer.env`, no secrets, made empty if missing) and the
+admin (port 3007, settings in `/srv/peyyala/prod/.env`, where c6 and
+`env-set.sh` write). Tested on shared-1 on 2026-12-22: a first deploy (7
+migrations, both portals built, peak 1.4 GB, no swap), a second (cache reused,
+39 seconds) and a rollback.
 
 ## Build on the server or on GitHub
 

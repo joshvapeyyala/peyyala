@@ -14,6 +14,19 @@ One Lightsail server for every project. Name: **`shared-1`**.
 | Automatic snapshots | On, daily at 03:30 IST, last 7 kept | See [05](05-backups-and-restore.md) |
 | Tag | `project = shared` | See [09](09-costs-and-cleanup.md#tags) |
 
+## As built (2026-12-22, TD-22)
+
+| | |
+|---|---|
+| Name | `shared-1`, Mumbai `ap-south-1a`, tag `project = shared` |
+| Plan | `small_3_1`: 2 GB, 2 vCPU, 60 GB disk, 1.5 TB traffic a month, $12 a month |
+| Image | **Ubuntu 24.04 LTS** (24.04.5): the newest Lightsail offers. The October scripts were written for 26.04, so TD-23 checks them on 24.04 |
+| Static IP | `shared-1-ip`: **`16.4.91.45`** |
+| SSH | `ssh -i ~/.ssh/shared-web-key.pem ubuntu@16.4.91.45`. The key pair in Lightsail is `shared-web-key` (public half imported) |
+| Firewall | 22, 80, 443 open to anywhere (IPv4 and IPv6); nothing else |
+| Snapshots | Automatic, 22:00 UTC (03:30 IST), the last 7 kept |
+| Made | Before the account upgrade (TD-20): **upgrade by 2 January**, or the server closes with the account |
+
 Lightsail plans are burstable: short busy spells (a build) are fine; a CPU
 that stays busy for long slows down. One build at a time ([07](07-deploys.md)).
 

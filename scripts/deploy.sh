@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # Puts the latest code from main live, or goes back to the previous release.
-# Runs on the server, as the project's user (peyyala):
+# Runs on the server, as the project's user (peyyala). Builds and restarts both
+# portals together: the public site and the admin.
 #
 #   deploy.sh            deploy the latest main
 #   deploy.sh rollback   switch back to the previous release
 #
 # Each deploy gets its own folder in releases/; "current" points at the live
-# one. Until the switch (step 5) visitors see the old release, so any earlier
+# one. Until the switch (step 8) visitors see the old release, so any earlier
 # failure leaves the site untouched. After the switch, a failed health check
-# switches straight back. The site has no database, so there are no migrations.
+# switches straight back. Migrations run before the build (the build reads the
+# database); when any are pending, a copy of the database is saved first.
+# Rollback switches the code only, which is why migrations follow the
+# safe-change rule (docs/deployment_october_2026/05-migrations.md).
 #
 # The server keeps its own copy at $BASE/deploy.sh and replaces it from each
 # release that goes live. Full notes: docs/deployment_october_2026/06-deploy-script.md
@@ -19,20 +23,35 @@
 set -Eeuo pipefail
 
 # --- This project. For another project, copy the file and change these. ---
-APP=peyyala-prod                                      # PM2 process name
-PORTAL=src/customer                                   # the Next.js app this puts live; must match ecosystem.config.cjs
 BASE=${DEPLOY_BASE:-/srv/peyyala/prod}                # releases/, current, .env, backups/
 REPO=${DEPLOY_REPO:-https://github.com/joshvapeyyala/peyyala.git}
 BRANCH=${DEPLOY_BRANCH:-main}
-PORT=${DEPLOY_PORT:-3001}                             # must match ecosystem.config.cjs
+# Each portal: PM2 name, folder, port (these three must match
+# ecosystem.config.cjs), its settings file in $BASE, what its /api/health
+# says when well, and a page that must answer 200.
+#   .env: the admin's, with DATABASE_URL (c6) and the secrets (env-set.sh)
+#   customer.env: the public site's, no secrets (made empty if missing)
+PORTALS=(
+  'peyyala-prod       src/customer 3001 customer.env "ok":true        /'
+  'peyyala-admin-prod src/admin    3007 .env         "hasError":false /login'
+)
 KEEP_RELEASES=3
+KEEP_BACKUPS=5                                        # database copies saved before migrations
 HEALTH_WAIT=60                                        # seconds to wait for a healthy start
 # ----------------------------------------------------------------------------
+
+# Shared by every project on the server: one install and build at a time, so
+# two never fill the memory together. The server makes this file at boot
+# (c2-site-tools.sh), writable by every project; the alerts (c8-alerts.sh)
+# read it to tell a build from a memory problem.
+BUILD_LOCK=${DEPLOY_BUILD_LOCK:-/var/lock/shared-build.lock}
+BUILD_LOCK_WAIT=900                                   # seconds to wait for another project's build
+BUILD_MEMORY_MB=1024                                  # Node's memory limit while building; swap covers peaks
 
 RELEASES=$BASE/releases
 CURRENT=$BASE/current
 BACKUPS=$BASE/backups
-ENV_FILE=$BASE/.env
+ENV_FILE=$BASE/.env                                   # also where the deploy reads DATABASE_URL
 
 # A release that isn't live yet: deleted if the deploy stops before the switch
 DISCARD=""
@@ -67,34 +86,61 @@ restart_app() {
   pm2 save >/dev/null
 }
 
-# Waits until /api/health says ok for the given commit, then checks the home
-# page too: it goes through proxy.ts, which /api/health doesn't
-healthy() {
-  local commit=$1 answer="" page=""
+# Waits until a portal's /api/health says it's well for the given commit, then
+# checks one page too: it goes through proxy.ts, which /api/health doesn't
+portal_healthy() {
+  local app=$1 port=$2 ok=$3 path=$4 commit=$5 answer="" page=""
   for ((i = 0; i < HEALTH_WAIT; i += 2)); do
     # Not -f: a 503's body says what's wrong
-    answer=$(curl -sS --max-time 5 "http://127.0.0.1:$PORT/api/health" 2>/dev/null || true)
-    if [[ $answer == *'"ok":true'* && $answer == *"\"commit\":\"$commit\""* ]]; then
-      page=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$PORT/" 2>/dev/null || true)
+    answer=$(curl -sS --max-time 5 "http://127.0.0.1:$port/api/health" 2>/dev/null || true)
+    if [[ $answer == *"$ok"* && $answer == *"\"commit\":\"$commit\""* ]]; then
+      page=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$port$path" 2>/dev/null || true)
       if [[ $page == 200 ]]; then
-        echo "Healthy: $answer, home page $page"
+        echo "$app healthy: $answer, $path $page"
         return 0
       fi
-      answer="$answer, but the home page answered ${page:-nothing}"
+      answer="$answer, but $path answered ${page:-nothing}"
     fi
     sleep 2
   done
-  echo "Not healthy after ${HEALTH_WAIT}s. Last answer: ${answer:-none}" >&2
+  echo "$app not healthy after ${HEALTH_WAIT}s. Last answer: ${answer:-none}" >&2
   return 1
 }
 
+# Every portal healthy for the given commit (each is checked, so the output
+# names every one that isn't)
+healthy() {
+  local commit=$1 well=0 portal app folder port env ok path
+  for portal in "${PORTALS[@]}"; do
+    read -r app folder port env ok path <<<"$portal"
+    portal_healthy "$app" "$port" "$ok" "$path" "$commit" || well=1
+  done
+  return "$well"
+}
+
+
 commit_of() { cat "$1/.commit" 2>/dev/null || echo unknown; }
+
+# Waits until no other project is installing or building, then holds the lock
+# until build_done (or until this script ends). Opened read-only: the file
+# belongs to root, and a lock doesn't need to write. The touch tells the alerts
+# a build just started.
+wait_for_build_turn() {
+  [[ -e $BUILD_LOCK ]] || fail "$BUILD_LOCK is missing: run c2-site-tools.sh on the server (it makes it at every boot)."
+  exec 8<"$BUILD_LOCK"
+  if ! flock -n 8; then
+    echo "Another project is building; waiting up to $((BUILD_LOCK_WAIT / 60)) minutes"
+    flock -w "$BUILD_LOCK_WAIT" 8 || fail "Still waiting after $((BUILD_LOCK_WAIT / 60)) minutes. The live site was not changed."
+  fi
+  touch -c "$BUILD_LOCK"
+}
+build_done() { exec 8<&-; }
 
 deploy() {
   local previous release commit name
   previous=$(live_release)
 
-  step "1/7 Downloading $BRANCH"
+  step "1/10 Downloading $BRANCH"
   local incoming=$RELEASES/.incoming
   rm -rf "$incoming"
   git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$incoming"
@@ -106,37 +152,76 @@ deploy() {
   echo "Release $name"
   DISCARD=$release
 
-  step "2/7 Installing packages"
+  step "2/10 Installing packages"
+  wait_for_build_turn
   (cd "$release" && pnpm install --frozen-lockfile --reporter=silent)
 
-  step "3/7 Linking settings"
-  ln -s "$ENV_FILE" "$release/$PORTAL/.env.local"
+  step "3/10 Linking settings"
+  local portal app folder port env ok path
+  for portal in "${PORTALS[@]}"; do
+    read -r app folder port env ok path <<<"$portal"
+    ln -s "$BASE/$env" "$release/$folder/.env.local"
+  done
 
-  step "4/7 Building"
-  if [[ -n $previous && -d $previous/$PORTAL/.next/cache ]]; then
-    mkdir -p "$release/$PORTAL/.next"
-    cp -a "$previous/$PORTAL/.next/cache" "$release/$PORTAL/.next/cache"
+  # The database scripts take DATABASE_URL from the environment when it's set
+  local url pending
+  url=$(grep -m 1 '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2- | sed -e "s/^[\"']//" -e "s/[\"']\$//")
+  [[ -n $url ]] || fail "DATABASE_URL is missing from $ENV_FILE."
+
+  step "4/10 Checking for migrations"
+  pending=$(cd "$release" && DATABASE_URL=$url pnpm --silent db:migrate --pending | tail -n 1)
+  [[ $pending =~ ^[0-9]+$ ]] || fail "Couldn't count pending migrations (got: $pending)."
+  echo "$pending pending"
+
+  if ((pending > 0)); then
+    step "5/10 Saving a copy of the database first"
+    local backup
+    backup=$BACKUPS/$(date +%Y-%m-%d_%H%M%S)_before_$commit.dump
+    (umask 077 && pg_dump --format=custom --no-owner --file="$backup" "$url")
+    echo "Saved $(du -h "$backup" | cut -f1) to $backup"
+    ls -1t "$BACKUPS"/*.dump | tail -n +$((KEEP_BACKUPS + 1)) | xargs -r rm --
+  else
+    step "5/10 No migrations, no copy needed"
   fi
-  (cd "$release/$PORTAL" && pnpm --silent build)
 
-  step "5/7 Going live"
+  step "6/10 Migrating"
+  (cd "$release" && DATABASE_URL=$url pnpm --silent db:migrate)
+  # The starting rows (settings, essentials). Adds only what's missing, so it's
+  # safe on every deploy; on the first one it fills the empty database the
+  # build reads from.
+  (cd "$release" && DATABASE_URL=$url pnpm --silent db:seed)
+
+  step "7/10 Building"
+  # One after the other, never together: each build alone fits the memory
+  for portal in "${PORTALS[@]}"; do
+    read -r app folder port env ok path <<<"$portal"
+    echo "Building $app ($folder)"
+    if [[ -n $previous && -d $previous/$folder/.next/cache ]]; then
+      mkdir -p "$release/$folder/.next"
+      cp -a "$previous/$folder/.next/cache" "$release/$folder/.next/cache"
+    fi
+    (cd "$release/$folder" && NODE_OPTIONS=--max-old-space-size=$BUILD_MEMORY_MB pnpm --silent build)
+  done
+  build_done
+
+  step "8/10 Going live"
   DISCARD=""
   point_current_at "$release"
   restart_app
 
-  step "6/7 Health check"
+  step "9/10 Health check"
   if ! healthy "$commit"; then
     if [[ -n $previous ]]; then
       echo "Switching back to $(basename "$previous")" >&2
       point_current_at "$previous"
       restart_app
-      healthy "$(commit_of "$previous")" || echo "The previous release isn't healthy either. Check: pm2 logs $APP" >&2
+      healthy "$(commit_of "$previous")" || echo "The previous release isn't healthy either. Check: pm2 logs" >&2
     fi
     rm -rf "$release"
-    fail "Release $name failed its health check and was removed. See: pm2 logs $APP"
+    fail "Release $name failed its health check and was removed. See: pm2 logs"
   fi
 
-  step "7/7 Tidying up"
+  step "10/10 Tidying up"
   # Newest first by name (names start with the date); never the live one
   ls -1 "$RELEASES" | sort -r | tail -n +$((KEEP_RELEASES + 1)) | while read -r old; do
     [[ $RELEASES/$old == "$release" ]] || rm -rf "${RELEASES:?}/$old"
@@ -163,14 +248,16 @@ rollback() {
   restart_app
 
   step "Health check"
-  healthy "$(commit_of "$RELEASES/$target")" || fail "$target isn't healthy. Check: pm2 logs $APP"
+  healthy "$(commit_of "$RELEASES/$target")" || fail "$target isn't healthy. Check: pm2 logs"
   printf '\n✓ Live: %s\n' "$target"
 }
 
 main() {
-  [[ -f $ENV_FILE ]] || fail "$ENV_FILE is missing. Create it first (see the deploy doc)."
+  [[ -f $ENV_FILE ]] || fail "$ENV_FILE is missing. Create it first (c6-project-database.sh)."
+  # The public site's settings are all optional: an empty file is fine
+  [[ -f $BASE/customer.env ]] || (umask 077 && : >"$BASE/customer.env")
   mkdir -p "$RELEASES" "$BACKUPS"
-  # Old database copies, from when the site had a database: this user only
+  # Database copies saved before migrations: this user only
   chmod 700 "$BACKUPS"
   # One deploy or rollback at a time
   exec 9>"$BASE/.deploy.lock"
