@@ -39,7 +39,7 @@ export const planFeatures: Record<
         name: "See the day: a greeting, the date and your focus",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad27"],
         note: "Your focus is the same one Work shows; change it right there.",
       },
       {
@@ -57,7 +57,7 @@ export const planFeatures: Record<
         name: "Start, finish, pause or snooze today's top three to-dos",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11"],
         note: null,
       },
       {
@@ -75,7 +75,7 @@ export const planFeatures: Record<
         name: "Start today's practice round, and see what to read next",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad22"],
         note: null,
       },
       {
@@ -93,7 +93,7 @@ export const planFeatures: Record<
         name: "Add a to-do, a log entry or a topic without leaving Home",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11", "ad14", "ad18"],
         note: null,
       },
       {
@@ -102,7 +102,7 @@ export const planFeatures: Record<
         name: "Write why for a to-do you finished without a log entry",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad14"],
         note: null,
       },
       {
@@ -138,7 +138,7 @@ export const planFeatures: Record<
         name: "Write a plan's basics: what it's for, who uses it, its links and what's not in scope",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -147,7 +147,7 @@ export const planFeatures: Record<
         name: "List features by area, and link each one to the APIs it needs",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -156,7 +156,7 @@ export const planFeatures: Record<
         name: "Add tables with their columns, keys and links between them",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -165,7 +165,7 @@ export const planFeatures: Record<
         name: "Add APIs in groups, with what each one reads and writes",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -174,7 +174,7 @@ export const planFeatures: Record<
         name: "Add jobs that run on a schedule",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -183,7 +183,7 @@ export const planFeatures: Record<
         name: "List dependencies: services, libraries, hosting and tools",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -192,7 +192,7 @@ export const planFeatures: Record<
         name: "List settings and secrets, and where each one is set",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -201,7 +201,7 @@ export const planFeatures: Record<
         name: "Lay out the folders",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -210,7 +210,7 @@ export const planFeatures: Record<
         name: "Draw the system design and write down key decisions",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25"],
         note: null,
       },
       {
@@ -219,7 +219,7 @@ export const planFeatures: Record<
         name: "Answer the essentials: security, backups, limits and the rest",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad25", "adsaveess", "addeless"],
         note: null,
       },
       {
@@ -264,7 +264,7 @@ export const planFeatures: Record<
         name: "Read and edit a product's topics, in groups",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad23"],
         note: null,
       },
       {
@@ -273,7 +273,7 @@ export const planFeatures: Record<
         name: "Read and edit workflows: their steps, who does each one, what they use from the Stack, and the hand-offs",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad23"],
         note: null,
       },
       {
@@ -282,7 +282,7 @@ export const planFeatures: Record<
         name: "Read and edit the Stack: services in groups, where each one stands, and which other products share it",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad23"],
         note: null,
       },
       {
@@ -291,7 +291,7 @@ export const planFeatures: Record<
         name: "Read and edit the questions people ask, grouped by who asks, with your answers",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad23"],
         note: null,
       },
       {
@@ -300,7 +300,7 @@ export const planFeatures: Record<
         name: "Practise a product's questions",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad23"],
         note: null,
       },
       {
@@ -309,7 +309,7 @@ export const planFeatures: Record<
         name: "Find and fill in gaps marked [in brackets]",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad18", "ad20"],
         note: null,
       },
       {
@@ -318,7 +318,7 @@ export const planFeatures: Record<
         name: "See the Learn overview and your goal; change your goal right there",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad27"],
         note: null,
       },
       {
@@ -336,7 +336,7 @@ export const planFeatures: Record<
         name: "Add, change and delete categories and topics",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad16", "ad17", "ad18", "ad19"],
         note: null,
       },
       {
@@ -345,7 +345,7 @@ export const planFeatures: Record<
         name: "Add, change and delete a topic's sections and questions",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad18", "ad20", "ad21"],
         note: null,
       },
       {
@@ -354,7 +354,7 @@ export const planFeatures: Record<
         name: "Link related topics",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad18"],
         note: null,
       },
       {
@@ -363,7 +363,7 @@ export const planFeatures: Record<
         name: "Check yourself on a topic's questions",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad22"],
         note: null,
       },
       {
@@ -372,7 +372,7 @@ export const planFeatures: Record<
         name: "Practise today's round, a category, a topic or your decisions",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad22"],
         note: "Your answers are kept, so missed ones come back and known ones come back later.",
       },
       {
@@ -390,7 +390,7 @@ export const planFeatures: Record<
         name: "Find and fill in gaps marked [in brackets]",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad18", "ad20"],
         note: null,
       },
       {
@@ -399,7 +399,7 @@ export const planFeatures: Record<
         name: "See the overview: your focus, what's next, what's coming up, done lately and the log",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad27"],
         note: null,
       },
       {
@@ -408,7 +408,7 @@ export const planFeatures: Record<
         name: "Add, change and delete to-dos",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11", "ad12"],
         note: null,
       },
       {
@@ -417,7 +417,7 @@ export const planFeatures: Record<
         name: "Put to-dos in your order",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad13"],
         note: null,
       },
       {
@@ -426,7 +426,7 @@ export const planFeatures: Record<
         name: "Start, finish, pause, snooze or reopen a to-do",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11"],
         note: "Snoozed and waiting to-dos come back on their own.",
       },
       {
@@ -435,7 +435,7 @@ export const planFeatures: Record<
         name: "Write why a to-do matters and its steps, and tick steps off",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11"],
         note: null,
       },
       {
@@ -444,7 +444,7 @@ export const planFeatures: Record<
         name: "Say what a to-do needs first and what to read first",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11"],
         note: null,
       },
       {
@@ -453,7 +453,7 @@ export const planFeatures: Record<
         name: "Write log entries: what you did, why, and what else you looked at",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad14", "ad15"],
         note: null,
       },
       {
@@ -462,7 +462,7 @@ export const planFeatures: Record<
         name: "Practise explaining a decision from the log",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad22"],
         note: null,
       },
       {
@@ -471,7 +471,7 @@ export const planFeatures: Record<
         name: "Undo a change from the note that appears after it",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad11", "ad14", "ad18", "ad20", "ad23", "ad25"],
         note: null,
       },
       {
@@ -498,7 +498,7 @@ export const planFeatures: Record<
         name: "Keep your own notes on any page",
         who: "you",
         live: false,
-        apis: [],
+        apis: ["ad27"],
         note: null,
       },
     ],
