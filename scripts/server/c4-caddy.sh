@@ -5,19 +5,25 @@
 # per project, with arguments, to add its site.
 #
 #   sudo bash c4-caddy.sh                                (Caddy only, no site)
-#   sudo bash c4-caddy.sh <project> <domain> <port>
+#   sudo bash c4-caddy.sh <site> <domain> <port>
 #   sudo bash c4-caddy.sh peyyala peyyala.com 3001
+#   sudo bash c4-caddy.sh peyyala-admin admin.peyyala.com 3007
+#
+# <site> names the site's file and log (/etc/caddy/sites/<site>.caddy): one
+# per domain, so a project's second portal needs its own (peyyala-admin), or
+# it would replace the first.
 #
 # The domain must already point at this server (DNS), or the certificate
 # can't be issued: add a site only after its DNS moves, or Caddy keeps
 # failing and Let's Encrypt may block it for a while.
-# www.<domain> redirects to <domain>, http to https. While
+# www.<domain> redirects to <domain> for a main domain (peyyala.com), not for
+# a subdomain (admin.peyyala.com has no www). http redirects to https. While
 # the site isn't running (before the first deploy, or if it's down), visitors
 # get a short "back soon" page instead of an error.
 # Notes: docs/deployment_october_2026/phase-c-04-caddy.md
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run with sudo." >&2; exit 1; }
-[[ $# -eq 0 || $# -eq 3 ]] || { echo "Usage: sudo bash c4-caddy.sh [<project> <domain> <port>]" >&2; exit 1; }
+[[ $# -eq 0 || $# -eq 3 ]] || { echo "Usage: sudo bash c4-caddy.sh [<site> <domain> <port>]" >&2; exit 1; }
 PROJECT=${1:-} DOMAIN=${2:-} PORT=${3:-}
 [[ $# -eq 0 ]] || [[ $PROJECT =~ ^[a-z0-9-]+$ && $DOMAIN =~ ^[a-z0-9.-]+$ && $PORT =~ ^[0-9]+$ ]] || { echo "Unexpected characters in the arguments." >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
@@ -95,10 +101,17 @@ $DOMAIN {
 	}
 }
 
+EOF
+# Main domains only: www.admin.peyyala.com has no DNS, so its certificate
+# would keep failing
+if [[ $DOMAIN != *.*.* ]]; then
+  cat >>"/etc/caddy/sites/$PROJECT.caddy" <<EOF
+
 www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent
 }
 EOF
+fi
 else
   step "No site added (run again with <project> <domain> <port> once its DNS points here)"
 fi
