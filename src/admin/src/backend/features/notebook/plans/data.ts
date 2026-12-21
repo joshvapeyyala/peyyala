@@ -6,6 +6,7 @@ import { cache } from "react";
 import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
 import { beside } from "../learn/data";
+import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
 import { DEPENDENCY_KINDS } from "./rules";
@@ -58,6 +59,8 @@ const loadPlans = cache(async () => {
       },
       tableGroups: content.tableGroups,
       tables: content.tables,
+      apiGroups: content.apiGroups,
+      apis: apisToFinish(content.apis),
       /** Each with the parts of the design built with it */
       dependencies: dependenciesToFinish(content.dependencies).map((dependency) => ({ ...dependency, usedBy: content.parts.filter(({ dep }) => dep === dependency.id).map(({ name }) => name) })),
     };
@@ -83,6 +86,7 @@ export async function getPlan(slug: string) {
       })),
       design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
       tables: tableGroupsOf(found).map(({ id, name, tables }) => ({ id, name, count: tables.length })),
+      apis: apiGroupsOf(found).map(({ id, name, apis }) => ({ id, name, count: apis.length })),
       dependencies: Object.fromEntries(DEPENDENCY_KINDS.map((kind) => [kind, found.dependencies.filter((dependency) => dependency.kind === kind).length])) as Record<(typeof DEPENDENCY_KINDS)[number], number>,
     }
   );
@@ -229,8 +233,68 @@ export async function getPlanTable(slug: string, name: string) {
     pointedToBy: found.tables.filter((other) => other.id !== table.id && other.columns.some(({ pointsTo }) => tableOf(pointsTo) === table.name)).map(({ name }) => name),
     /** What a column can point to: every key or unique column */
     targets: found.tables.flatMap((other) => other.columns.filter(({ key, unique }) => key || unique).map((column) => `${other.name}.${column.name}`)),
+    /** APIs that read or write it */
+    usedBy: found.apis.filter(({ reads, writes }) => reads.includes(table.name) || writes.includes(table.name)).map(apiLine),
     previous: named(order[index - 1]),
     next: named(order[index + 1]),
+  };
+}
+
+type LoadedApi = Loaded["apis"][number];
+/** Enough of an API to name it and link to it */
+const apiLine = ({ id, groupId, method, path }: LoadedApi) => ({ id, groupId, method, path });
+
+/** Each group with its APIs, in order; APIs in no group come last, under Other */
+function apiGroupsOf({ apiGroups, apis }: Loaded) {
+  const groups = apiGroups.map((group) => ({ ...group, apis: apis.filter(({ groupId }) => groupId === group.id) }));
+  const loose = apis.filter(({ groupId }) => !apiGroups.some(({ id }) => id === groupId));
+  return loose.length ? [...groups, { id: "other", name: "Other", about: "APIs in no group yet", apis: loose }] : groups;
+}
+
+/** How far APIs has got */
+const apiCounts = ({ apis, apiGroups }: Loaded) => ({
+  all: apis.length,
+  groups: apiGroups.length,
+  live: apis.filter(({ live }) => live).length,
+  open: apis.filter(({ who }) => who === "public").length,
+  webhooks: apis.filter(isWebhook).length,
+  toFinish: apis.filter(({ toFinish }) => toFinish.length).length,
+});
+
+export async function getPlanApis(slug: string) {
+  const found = await findPlan(slug);
+  return found && { plan: found.plan, groups: apiGroupsOf(found), counts: apiCounts(found) };
+}
+
+/** What an API's pop-up picks from: its group, and the service that calls it */
+const apiChoices = ({ apiGroups, dependencies }: Loaded) => ({ groups: namesOf(apiGroups), services: namesOf(dependencies.filter(({ kind }) => kind === "service")) });
+
+/** One group of APIs, with the groups beside it */
+export async function getPlanApiGroup(slug: string, id: string) {
+  const found = await findPlan(slug);
+  const groups = found ? apiGroupsOf(found) : [];
+  const index = groups.findIndex((group) => group.id === id);
+  if (!found || index < 0) return;
+  const named = (other?: { id: string; name: string }) => other && { id: other.id, name: other.name };
+  return { plan: found.plan, group: groups[index], choices: apiChoices(found), previous: named(groups[index - 1]), next: named(groups[index + 1]) };
+}
+
+/** One API, with what its pop-up can pick from, and the APIs beside it in its group */
+export async function getPlanApi(slug: string, group: string, id: string) {
+  const found = await findPlan(slug);
+  const own = found ? apiGroupsOf(found).find((other) => other.id === group) : undefined;
+  const index = own?.apis.findIndex((api) => api.id === id) ?? -1;
+  if (!found || !own || index < 0) return;
+  const api = own.apis[index];
+  return {
+    plan: found.plan,
+    group: { id: own.id, name: own.name },
+    api,
+    sentBy: found.dependencies.find((dependency) => dependency.id === api.sentBy)?.name ?? null,
+    choices: apiChoices(found),
+    previous: own.apis[index - 1] && apiLine(own.apis[index - 1]),
+    next: own.apis[index + 1] && apiLine(own.apis[index + 1]),
+    place: { at: index + 1, of: own.apis.length },
   };
 }
 
@@ -245,6 +309,7 @@ export async function getPlanOverview(slug: string) {
     design: designCounts(all[index]),
     dependencies: dependencyCounts(all[index]),
     tables: tableCounts(all[index]),
+    apis: apiCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };

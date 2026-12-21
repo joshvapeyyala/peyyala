@@ -12,7 +12,8 @@ import { EditPlan } from "../components/plan-forms";
 import type { DependencyCounts } from "./dependencies-screen";
 import type { DesignCounts } from "./design-screen";
 import type { TableCounts } from "./tables-screen";
-import { dependenciesHref, designHref, featuresHref, planHref, tablesHref } from "../links";
+import { apisHref, dependenciesHref, designHref, featuresHref, planHref, tablesHref } from "../links";
+import type { ApiCounts } from "./apis-screen";
 import { linkOf, statusOf, type Plan } from "../plan";
 
 const beside = (plan?: Plan) => plan && { name: plan.name, href: planHref(plan.slug) };
@@ -26,9 +27,9 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; previous?: Plan; next?: Plan };
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; dependencies: DependencyCounts; tables: TableCounts; apis: ApiCounts; previous?: Plan; next?: Plan };
 
-export function PlanScreen({ plan, features, design, dependencies, tables, previous, next }: PlanScreenProps) {
+export function PlanScreen({ plan, features, design, dependencies, tables, apis, previous, next }: PlanScreenProps) {
   const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
   /** How far each page has got. More come as they're built. */
@@ -51,6 +52,14 @@ export function PlanScreen({ plan, features, design, dependencies, tables, previ
       fine: dependencies.all ? "Nothing to finish" : "None yet",
     },
     { name: "Tables", href: tablesHref(slug), count: tables.tables, of: `tables, ${tables.columns} columns`, needsYou: false as const, fine: tables.tables ? `${tables.live} live, ${tables.links} links` : "None yet" },
+    {
+      name: "APIs",
+      href: apisHref(slug),
+      count: apis.live,
+      of: `of ${apis.all} live`,
+      needsYou: apis.toFinish > 0 && `${apis.toFinish} to finish`,
+      fine: apis.all ? "Nothing to finish" : "None yet",
+    },
   ];
   return (
     <>

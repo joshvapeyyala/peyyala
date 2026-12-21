@@ -8,15 +8,16 @@ import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
 import { AddColumn, EditColumn, EditTable } from "../components/table-forms";
 import { itemOf } from "../features";
-import { planHref, tableGroupHref, tableHref, tablesHref } from "../links";
+import type { ApiLine } from "../apis";
+import { apiHref, planHref, tableGroupHref, tableHref, tablesHref } from "../links";
 import { statusOf, type Plan } from "../plan";
 import { RULES, tableOf, type Table, type TableCard } from "../tables";
 import styles from "./table-screen.module.css";
 
 type Named = { id: string; name: string };
-type TableScreenProps = { plan: Plan; table: Table; card: TableCard; groups: Named[]; pointedToBy: string[]; targets: string[]; previous?: { name: string }; next?: { name: string } };
+type TableScreenProps = { plan: Plan; table: Table; card: TableCard; groups: Named[]; pointedToBy: string[]; /** APIs that read or write it */ usedBy: ApiLine[]; targets: string[]; previous?: { name: string }; next?: { name: string } };
 
-export function TableScreen({ plan, table, card, groups, pointedToBy, targets, previous, next }: TableScreenProps) {
+export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, targets, previous, next }: TableScreenProps) {
   const { id, slug, name } = plan;
   const place = { id, slug };
   const status = statusOf(table.live);
@@ -29,6 +30,16 @@ export function TableScreen({ plan, table, card, groups, pointedToBy, targets, p
     { name: "Group", value: group ? <Link href={tableGroupHref(slug, group.id)} className={styles.group}>{group.name}</Link> : <i>None</i> },
     { name: "Points to", value: tables(card.pointsTo) },
     { name: "Pointed to by", value: tables(pointedToBy) },
+    {
+      name: "Used by",
+      value: usedBy.length
+        ? usedBy.map((api) => (
+            <Link key={api.id} href={apiHref(slug, api)} className={styles.api}>
+              {api.path}
+            </Link>
+          ))
+        : <i>No APIs</i>,
+    },
   ];
   const beside = (other?: { name: string }) => other && { name: other.name, href: tableHref(slug, other.name) };
   const action = (

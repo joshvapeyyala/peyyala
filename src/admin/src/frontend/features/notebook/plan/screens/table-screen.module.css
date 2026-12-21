@@ -42,6 +42,13 @@
   font: 500 13px var(--code);
 }
 
+.facts dd .api {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+}
+
 .facts dd .group {
   font-family: var(--sans);
 }

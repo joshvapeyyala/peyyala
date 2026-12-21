@@ -308,6 +308,35 @@ export type PlanColumn = {
 /** One kind of thing the plan keeps. Each row is one of them. */
 export type PlanTable = { id: string; name: string; groupId: string | null; /** What one row is */ about: string | null; live: boolean; columns: PlanColumn[] };
 
+/** A group of a plan's APIs: the part of the app they serve */
+export type PlanApiGroup = { id: string; name: string; /** Where they're written, and what they share */ about: string | null };
+/** How it's called. ACTION is a server action, named by its function. */
+export type PlanApiMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "ACTION";
+/** Who can call it. service is another service calling in: a webhook. */
+export type PlanApiWho = "public" | "member" | "admin" | "you" | "service";
+/** One thing someone can ask the app to do */
+export type PlanApi = {
+  id: string;
+  groupId: string | null;
+  method: PlanApiMethod;
+  /** /api/todos, or a server action's function: saveTodo() */
+  path: string;
+  who: PlanApiWho;
+  does: string | null;
+  /** Names of the tables it reads and writes */
+  reads: string[];
+  writes: string[];
+  /** What it's sent, what it answers, and its errors, one a line: "401  Please sign in" */
+  request: string | null;
+  response: string | null;
+  errors: string | null;
+  live: boolean;
+  /** For a webhook: the dependency that calls it, what makes it call, and what happens when it fails */
+  sentBy: string | null;
+  event: string | null;
+  ifFails: string | null;
+};
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -331,6 +360,8 @@ export type PlanContent = {
   dependencies?: PlanDependency[];
   tableGroups?: PlanTableGroup[];
   tables?: PlanTable[];
+  apiGroups?: PlanApiGroup[];
+  apis?: PlanApi[];
 };
 
 /** One thing you're about to build, and everything written down about it */
