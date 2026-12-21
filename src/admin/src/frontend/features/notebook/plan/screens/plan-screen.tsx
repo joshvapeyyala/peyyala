@@ -9,7 +9,8 @@ import { Words } from "../../../../components/ui/words";
 // The same card as a product's Overview
 import styles from "../../products/screens/overview-screen.module.css";
 import { EditPlan } from "../components/plan-forms";
-import { featuresHref, planHref } from "../links";
+import type { DesignCounts } from "./design-screen";
+import { designHref, featuresHref, planHref } from "../links";
 import { linkOf, statusOf, type Plan } from "../plan";
 
 const beside = (plan?: Plan) => plan && { name: plan.name, href: planHref(plan.slug) };
@@ -23,13 +24,23 @@ const DETAILS = [
   { key: "repo", name: "Code" },
 ] as const;
 
-type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; previous?: Plan; next?: Plan };
+type PlanScreenProps = { plan: Plan; features: { areas: number; all: number; live: number }; design: DesignCounts; previous?: Plan; next?: Plan };
 
-export function PlanScreen({ plan, features, previous, next }: PlanScreenProps) {
+export function PlanScreen({ plan, features, design, previous, next }: PlanScreenProps) {
   const { slug, name, emoji, live, about, not } = plan;
   const status = statusOf(live);
   /** How far each page has got. More come as they're built. */
-  const parts = [{ name: "Features", href: featuresHref(slug), count: features.live, of: `of ${features.all} live`, needsYou: false as const, fine: features.all ? `in ${features.areas} areas` : "None yet" }];
+  const parts = [
+    { name: "Features", href: featuresHref(slug), count: features.live, of: `of ${features.all} live`, needsYou: false as const, fine: features.all ? `in ${features.areas} areas` : "None yet" },
+    {
+      name: "System design",
+      href: designHref(slug),
+      count: design.parts,
+      of: `parts, ${design.arrows} arrows`,
+      needsYou: design.toFinish > 0 && `${design.toFinish} to finish`,
+      fine: design.parts || design.decisions ? `${design.flows} flows, ${design.decisions} decisions` : "Not drawn yet",
+    },
+  ];
   return (
     <>
       <Trail steps={[{ name }]} />

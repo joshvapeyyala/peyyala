@@ -40,9 +40,12 @@ export function FormButton({ look, children, label, ...popUp }: FormButtonProps)
   );
 }
 
-type PopUpProps = Omit<FormButtonProps, "look" | "children" | "label"> & { close: () => void };
+/** What a pop-up shows and does: the same for a button's and for one opened another way */
+export type PopUpForm = Omit<FormButtonProps, "look" | "children" | "label">;
+type PopUpProps = PopUpForm & { close: () => void };
 
-function PopUp({ title, about, fields, action = "Save", save, remove, close }: PopUpProps) {
+/** The pop-up alone, for something that isn't a button, like a part in a drawing. Put it in document.body. */
+export function PopUp({ title, about, fields, action = "Save", save, remove, close }: PopUpProps) {
   const root = useRef<HTMLDialogElement>(null);
   /** What was in it when it opened */
   const start = useRef("");

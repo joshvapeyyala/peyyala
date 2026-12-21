@@ -10,6 +10,7 @@ import * as learn from "./peyyala/sample/learn";
 import { productTopics } from "./peyyala/sample/product-topics";
 import { productServices } from "./peyyala/sample/product-services";
 import { productWorkflows } from "./peyyala/sample/product-workflows";
+import { planDesign } from "./peyyala/sample/plan-design";
 import { planFeatures } from "./peyyala/sample/plan-features";
 import { plans as samplePlans } from "./peyyala/sample/plans";
 import { products as sampleProducts } from "./peyyala/sample/products";
@@ -103,13 +104,18 @@ async function fillProducts(db: Db) {
 }
 
 async function fillPlans(db: Db) {
-  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug] } }));
+  const rows = samplePlans.map((row) => ({ ...row, content: { ...row.content, ...planFeatures[row.slug], ...planDesign[row.slug] } }));
   if (!(await db.$count(plans))) {
     await db.insert(plans).values(rows.map((row, i) => ({ ...row, position: i + 1 })));
     return `${rows.length} plans`;
   }
   // Plans added before a part of them was: only those with none of that part get it
-  const parts = [{ name: "features", fill: (content: (typeof rows)[number]["content"]) => ({ areas: content.areas, features: content.features }) }];
+  type Content = (typeof rows)[number]["content"];
+  const parts = [
+    { name: "features", fill: ({ areas, features }: Content) => ({ areas, features }) },
+    { name: "parts", fill: ({ parts, arrows, flows }: Content) => ({ parts, arrows, flows }) },
+    { name: "decisions", fill: ({ decisions }: Content) => ({ decisions }) },
+  ];
   const filled: string[] = [];
   for (const { name, fill } of parts) {
     let count = 0;

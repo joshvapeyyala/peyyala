@@ -7,6 +7,11 @@ export const planHref = (slug: string) => `${PLANS_PAGE}/${slug}`;
 export const featuresHref = (slug: string) => `${planHref(slug)}/features`;
 export const areaHref = (slug: string, id: string) => `${featuresHref(slug)}/${id}`;
 
+export const designHref = (slug: string) => `${planHref(slug)}/design`;
+/** The drawing, with a flow picked or not */
+export const diagramHref = (slug: string, flow?: string) => `${designHref(slug)}/diagram${flow ? `?flow=${flow}` : ""}`;
+export const decisionsHref = (slug: string) => `${designHref(slug)}/decisions`;
+
 /** The pages every plan has, in the order you write them */
 export const pages = [
   { id: "", name: "Overview" },
@@ -24,11 +29,15 @@ export const pages = [
 
 export const findPlanPage = (path: string[]) => (path.length === 1 ? pages.find(({ id }) => id && id === path[0]) : undefined);
 
-/** A plan as the side list shows it */
 /** What's under its pages in the side list */
 type Counted = { id: string; name: string; count: number }[];
-export const planGroups = (slug: string, { areas }: { areas: Counted }): Record<string, NavGroup[]> => ({
+type Groups = { areas: Counted; design: { parts: number; decisions: number } };
+export const planGroups = (slug: string, { areas, design }: Groups): Record<string, NavGroup[]> => ({
   [featuresHref(slug)]: areas.map(({ id, name, count }) => ({ name, href: areaHref(slug, id), count })),
+  [designHref(slug)]: [
+    { name: "The design", href: diagramHref(slug), count: design.parts },
+    { name: "Key decisions", href: decisionsHref(slug), count: design.decisions },
+  ],
 });
 
 export const planSection = ({ slug, name, emoji }: { slug: string; name: string; emoji: string }): NavSection => ({ id: slug, name, emoji, about: "", icon: "grid", pages, inside: [] });

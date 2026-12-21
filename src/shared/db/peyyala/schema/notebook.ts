@@ -220,6 +220,35 @@ export type PlanFeature = {
   note: string | null;
 };
 
+/** What kind of piece a part of the system is */
+export type PlanPartKind = "user" | "web" | "api" | "worker" | "db" | "cache" | "queue" | "store" | "ext";
+/** A big piece of the system: who uses it, the website, the server, the database, an outside service */
+export type PlanPart = {
+  id: string;
+  name: string;
+  kind: PlanPartKind;
+  /** Where it is in the drawing, from the top left */
+  x: number;
+  y: number;
+  /** What it's responsible for */
+  does: string | null;
+  /** What it's built with: Next.js, PostgreSQL 18 */
+  tech: string | null;
+  /** What breaks, and what people see */
+  ifStops: string | null;
+  whenBusy: string | null;
+  /** The same thing on the Dependencies page */
+  dep: string | null;
+};
+/** call: asks and waits. send: sends and moves on. read: reads and writes. hook: calls back. */
+export type PlanArrowHow = "call" | "send" | "read" | "hook";
+/** One part talking to another */
+export type PlanArrow = { id: string; from: string; to: string; how: PlanArrowHow; /** What goes along it */ what: string | null; note: string | null };
+/** One thing someone does, step by step along the arrows */
+export type PlanFlow = { id: string; name: string; steps: { id: string; arrowId: string; say: string | null }[] };
+/** A big choice, and why */
+export type PlanDecision = { id: string; chose: string; why: string | null; insteadOf: string | null };
+
 /** Everything in a plan but its name, status and what it's for. Each Plan page adds its part. */
 export type PlanContent = {
   /** Who uses it */
@@ -235,6 +264,11 @@ export type PlanContent = {
   /** In order */
   areas?: PlanArea[];
   features?: PlanFeature[];
+  /** System design: the parts, the arrows between them, and flows along the arrows */
+  parts?: PlanPart[];
+  arrows?: PlanArrow[];
+  flows?: PlanFlow[];
+  decisions?: PlanDecision[];
 };
 
 /** One thing you're about to build, and everything written down about it */

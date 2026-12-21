@@ -6,6 +6,7 @@ import { cache } from "react";
 import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
 import { beside } from "../learn/data";
+import { withToFinish } from "./design/rules";
 import { fullContent } from "./rules";
 
 /** A plan for something that isn't a product */
@@ -45,6 +46,7 @@ const loadPlans = cache(async () => {
           done: own.filter(({ live }) => live).length,
         };
       }),
+      design: { parts: withToFinish(content.parts, content.arrows), arrows: content.arrows, flows: content.flows, decisions: content.decisions },
     };
   });
 });
@@ -66,6 +68,7 @@ export async function getPlan(slug: string) {
         name,
         count: items.length,
       })),
+      design: { parts: found.design.parts.length, decisions: found.design.decisions.length },
     }
   );
 }
@@ -102,6 +105,27 @@ export async function getPlanArea(slug: string, id: string) {
   };
 }
 
+/** How far the design has got */
+const designCounts = ({ design }: Loaded) => ({
+  parts: design.parts.length,
+  arrows: design.arrows.length,
+  flows: design.flows.length,
+  decisions: design.decisions.length,
+  toFinish: design.parts.filter(({ toFinish }) => toFinish.length).length,
+});
+
+/** System design's first page: how far it's got, and a small drawing */
+export async function getPlanDesignOverview(slug: string) {
+  const found = await findPlan(slug);
+  return found && { plan: found.plan, design: found.design, counts: designCounts(found) };
+}
+
+/** The drawing, its flows, and the decisions */
+export async function getPlanDesign(slug: string) {
+  const found = await findPlan(slug);
+  return found && { plan: found.plan, design: found.design };
+}
+
 export async function getPlanOverview(slug: string) {
   const all = await loadPlans();
   const index = all.findIndex(({ plan }) => plan.slug === slug);
@@ -110,6 +134,7 @@ export async function getPlanOverview(slug: string) {
   return {
     plan: all[index].plan,
     features: featureCounts(all[index]),
+    design: designCounts(all[index]),
     previous: previous?.plan,
     next: next?.plan,
   };

@@ -1,0 +1,22 @@
+.mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mini path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke-width: 2.5;
+}
+
+.mini rect {
+  fill: var(--card);
+  stroke-width: 3;
+}
+
+.mini text {
+  fill: var(--ink);
+  font: 600 17px var(--sans);
+  text-anchor: middle;
+}
