@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { siteUrl } from "@/frontend/content/address";
 import { currentTemplate, templateParams } from "@/frontend/templates/current";
 
-const title = "Joshva Peyyala";
-const description = "I build web apps, start to finish.";
+// What the browser tab and search results say
+const title = "Joshva Peyyala · Full-stack web developer";
+const description = "Full-stack developer who designs, builds and puts web apps online, ready for people to use. Available for projects and roles.";
+// What a shared link says: shorter, as its picture says the rest
+const shared = { title: "Joshva Peyyala", description: "I build web apps, start to finish." };
 
 // The picture a shared link shows is the template's own, so it changes with the template
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     // The one address search engines list, whatever is added after it (?utm_source=…)
     alternates: { canonical: "/" },
-    openGraph: { type: "website", siteName: title, title, description, url: "/", images: [{ url: src, width, height, alt: `${title}. ${description}` }] },
+    openGraph: { type: "website", siteName: shared.title, ...shared, url: "/", images: [{ url: src, width, height, alt: `${shared.title}. ${shared.description}` }] },
     twitter: { card: "summary_large_image" },
   };
 }
