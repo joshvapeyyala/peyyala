@@ -39,7 +39,7 @@
 }
 
 textarea.box {
-  max-height: 50vh;
+  max-height: calc(50vh / var(--zoom));
   field-sizing: content;
   resize: vertical;
 }

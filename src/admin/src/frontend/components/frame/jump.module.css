@@ -33,7 +33,7 @@
   width: min(560px, calc(100vw - 32px));
   max-width: none;
   max-height: none;
-  margin: 12vh auto 0;
+  margin: calc(12vh / var(--zoom)) auto 0;
   padding: 0;
   border: 0;
   background: none;
@@ -48,7 +48,7 @@
 .box {
   display: flex;
   flex-direction: column;
-  max-height: 70vh;
+  max-height: calc(70vh / var(--zoom));
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;

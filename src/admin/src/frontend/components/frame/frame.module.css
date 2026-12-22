@@ -6,16 +6,17 @@
   align-items: center;
   gap: 18px;
   height: 56px;
-  padding: 0 20px;
+  /* In line with the page under it */
+  padding: 0 max(20px, calc((100% - var(--page-width)) / 2 + var(--page-side)));
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--page) 90%, transparent);
   backdrop-filter: blur(10px);
 }
 
 .page {
-  max-width: 1328px;
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: 40px 24px 72px;
+  padding: 40px var(--page-side) 72px;
 }
 
 @media (max-width: 700px) {
