@@ -53,8 +53,10 @@ export function Diagram({ plan, design, flow }: { plan: Place; design: Design; f
   function dragging(event: PointerEvent<HTMLDivElement>, part: Part) {
     const now = drag.current;
     if (!now || now.id !== part.id) return;
-    const dx = event.clientX - now.x;
-    const dy = event.clientY - now.y;
+    // The pointer moves in screen pixels; the drawing may be zoomed (tokens.css)
+    const zoom = event.currentTarget.currentCSSZoom ?? 1;
+    const dx = (event.clientX - now.x) / zoom;
+    const dy = (event.clientY - now.y) / zoom;
     if (!now.to && Math.hypot(dx, dy) < DRAG) return;
     const to = { x: snap(now.fromX + dx), y: snap(now.fromY + dy) };
     now.to = to;

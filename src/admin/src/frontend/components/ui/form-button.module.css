@@ -2,7 +2,7 @@
   width: min(600px, calc(100vw - 32px));
   max-width: none;
   max-height: none;
-  margin: 8vh auto 0;
+  margin: calc(8vh / var(--zoom)) auto 0;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -19,7 +19,7 @@
 .dialog form {
   display: flex;
   flex-direction: column;
-  max-height: 84vh;
+  max-height: calc(84vh / var(--zoom));
 }
 
 .dialog header {
@@ -140,7 +140,7 @@
   }
 
   .dialog form {
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh / var(--zoom) - 32px);
   }
 
   /* Nothing to say: takes no room, not even a gap */

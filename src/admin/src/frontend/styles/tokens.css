@@ -34,6 +34,49 @@
   --serif: var(--font-fraunces), Georgia, serif;
   --code: var(--font-mono), ui-monospace, monospace;
   color-scheme: light;
+  /* The widest a page gets, with its own space at the sides */
+  --page-width: 1328px;
+  --page-side: 24px;
+  --zoom: 1;
+}
+
+/* A bigger screen shows everything bigger, so a page fills it as it does a
+   laptop's. The body takes the zoom (base.css). Screen heights don't follow
+   it: divide them, as in calc(80vh / var(--zoom)). */
+@media (min-width: 1600px) {
+  :root {
+    --zoom: 1.1;
+  }
+}
+
+@media (min-width: 1760px) {
+  :root {
+    --zoom: 1.2;
+  }
+}
+
+@media (min-width: 1900px) {
+  :root {
+    --zoom: 1.25;
+  }
+}
+
+@media (min-width: 2240px) {
+  :root {
+    --zoom: 1.45;
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --zoom: 1.6;
+  }
+}
+
+@media (min-width: 3200px) {
+  :root {
+    --zoom: 2;
+  }
 }
 
 .dark {
