@@ -23,3 +23,6 @@ export function useAdded() {
     });
   };
 }
+
+/** Says it was added, for forms made outside a component */
+export type Added = ReturnType<typeof useAdded>;

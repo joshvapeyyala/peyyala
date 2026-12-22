@@ -1,18 +1,3 @@
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 26px;
-  color: var(--soft);
-  font-weight: 500;
-}
-
-.facts a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-}
-
 .code,
 .terms {
   margin: 0;
@@ -57,12 +42,6 @@
   border-left: 3px solid var(--brand);
   border-radius: 0 12px 12px 0;
   background: var(--brand-soft);
-}
-
-.unwritten {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .hint {

@@ -1,18 +1,3 @@
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 26px;
-  color: var(--soft);
-  font-weight: 500;
-}
-
-.facts a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-}
-
 .part + .part {
   margin-top: 30px;
 }

@@ -30,7 +30,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .facts dd a,
@@ -79,7 +81,7 @@
 .head,
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 1fr) 100px 52px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 1fr) 100px 20px;
   gap: 16px;
   align-items: start;
   padding: 12px 16px;
@@ -93,6 +95,14 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
+}
+
+.row {
+  position: relative;
+}
+
+.go {
+  color: var(--muted);
 }
 
 .row + .row {
@@ -156,6 +166,11 @@
   font: 400 12px var(--sans);
 }
 
+/* Over the line, which opens the column */
+.points a {
+  position: relative;
+}
+
 .points a:hover {
   color: var(--brand);
   text-decoration: underline;
@@ -176,7 +191,7 @@
   }
 
   .row {
-    grid-template-columns: minmax(0, 1fr) auto 52px;
+    grid-template-columns: minmax(0, 1fr) auto 20px;
     gap: 8px 12px;
   }
 

@@ -7,7 +7,8 @@
 #
 #   sudo bash env-set.sh peyyala GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ADMIN_EMAIL
 #
-# Names containing SECRET, KEY or PASSWORD are asked for without echoing. Known
+# Names containing SECRET, KEY, PASSWORD or TOKEN, or ending in _URL (a database
+# address holds its password), are asked for without echoing. Known
 # names are checked for the right shape before anything is written. The file
 # stays readable by the project user only. Restart the site afterwards (a
 # deploy does): the running site read the old values when it started.
@@ -45,7 +46,7 @@ for arg in "$@"; do
     name=${arg%%=*} value=${arg#*=}
   else
     name=$arg
-    if [[ $name =~ SECRET|KEY|PASSWORD ]]; then
+    if [[ $name =~ SECRET|KEY|PASSWORD|TOKEN|_URL$ ]]; then
       read -rsp "$name (hidden): " value </dev/tty
       echo
     else

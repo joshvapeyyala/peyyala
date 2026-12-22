@@ -7,12 +7,15 @@
 
 .places a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--brand);
   font-weight: 600;
+  /* An API's address is one long word */
+  overflow-wrap: anywhere;
 }
 
 .places a:hover {

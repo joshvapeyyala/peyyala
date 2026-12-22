@@ -1,0 +1,15 @@
+.open {
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.open:hover {
+  color: var(--brand);
+}
+
+.open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}

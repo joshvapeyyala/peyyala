@@ -9,6 +9,7 @@ import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
+import { changesIn } from "../../../../lib/changes";
 import { productHref, PRODUCTS_PAGE } from "../links";
 import { AUDIENCE, STATUS, type Audience, type Product, type Status } from "../product";
 
@@ -54,7 +55,7 @@ export function EditProduct({ product }: { product: Product }) {
   const { save } = useSave(saveProduct);
   const { removeSoon } = useNotice();
   const router = useRouter();
-  const { id, slug, name, emoji, status, oneLine, category, audience, address, url, later, tools } = product;
+  const { id, slug, name, emoji, status, oneLine, category, audience, address, url, later, tools, say, checks } = product;
 
   const fields: Field[] = [
     ...basicFields(product),
@@ -64,16 +65,25 @@ export function EditProduct({ product }: { product: Product }) {
     { kind: "text", name: "url", label: "Link", value: url, example: "https://…", half: true },
     { kind: "text", name: "later", label: "Later", hint: "a move that's planned", value: later, max: 300, example: "e.g. Moves to caredeck.peyyala.com in 2027" },
     { kind: "text", name: "tools", label: "Built with", hint: "commas between", value: tools.join(", "), example: "Next.js, PostgreSQL" },
+    { kind: "words", name: "say", label: "What to say", hint: "about 30 seconds, out loud", value: say, rows: 6 },
+    { kind: "words", name: "checks", label: "Check before you say it", hint: "facts you're not sure of yet, one per line", value: checks.join("\n"), rows: 4, example: "e.g. Price and plans." },
   ];
-  const read = (form: FormData) => ({
+  const read = (form: FormData): Partial<Product> => ({
     ...basicsOf(form),
     category: textOf(form, "category"),
-    audience: textOf(form, "audience") as Audience | "",
+    audience: textOf(form, "audience") as Audience,
     address: textOf(form, "address"),
     url: textOf(form, "url"),
     later: textOf(form, "later"),
     tools: split(textOf(form, "tools"), ","),
+    say: textOf(form, "say"),
+    checks: split(textOf(form, "checks"), "\n"),
   });
+
+  function saveAll(form: FormData) {
+    const { before, after } = changesIn<Partial<Product>>({ name, emoji, status, oneLine, category, audience, address, url, later, tools, say, checks }, read(form));
+    return save({ id, ...after }, { said: "Saved the product", undo: { id, ...before } });
+  }
 
   function remove() {
     router.push(PRODUCTS_PAGE);
@@ -83,44 +93,11 @@ export function EditProduct({ product }: { product: Product }) {
   return (
     <FormButton
       title="Edit the product"
-      about="What to say about it, and what to check, are edited on the page."
       fields={fields}
-      save={(form) => save({ id, ...read(form) }, { said: "Saved the product", undo: { id, name, emoji, status, oneLine, category, audience, address, url, later, tools } })}
+      save={saveAll}
       remove={{ name: "Delete product", run: remove }}
     >
       <Icon name="edit" /> Edit product
-    </FormButton>
-  );
-}
-
-export function EditSay({ product: { id, say } }: { product: Product }) {
-  const { save } = useSave(saveProduct);
-  return (
-    <FormButton
-      look="small"
-      label={say ? "What to say: edit" : undefined}
-      title="What to say"
-      about="About 30 seconds, out loud."
-      fields={[{ kind: "words", name: "say", label: "How you'd describe it", value: say, rows: 8 }]}
-      save={(form) => save({ id, say: textOf(form, "say") }, { said: "Saved what to say", undo: { id, say } })}
-    >
-      {say ? "Edit" : "Write"}
-    </FormButton>
-  );
-}
-
-export function EditChecks({ product: { id, checks } }: { product: Product }) {
-  const { save } = useSave(saveProduct);
-  return (
-    <FormButton
-      look="small"
-      label={checks.length ? "Check before you say it: edit" : undefined}
-      title="Check before you say it"
-      about="Facts you're not sure of yet."
-      fields={[{ kind: "words", name: "checks", label: "One per line", value: checks.join("\n"), rows: 7, example: "e.g. Price and plans." }]}
-      save={(form) => save({ id, checks: split(textOf(form, "checks"), "\n") }, { said: "Saved what to check", undo: { id, checks } })}
-    >
-      {checks.length ? "Edit" : "Add"}
     </FormButton>
   );
 }

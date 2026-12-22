@@ -2,12 +2,13 @@
 // flow lights up its steps in the drawing.
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
-import { AddArrow, AddFlow, AddFlowStep, AddPart, EditFlow, EditFlowStep } from "../components/design-forms";
+import { AddToDesign, EditFlow } from "../components/design-forms";
 import { Diagram } from "../components/diagram";
 import { arrowName, type Design } from "../design";
 import { itemOf } from "../features";
@@ -29,22 +30,25 @@ export function DiagramScreen({ plan, design, flowId }: DiagramScreenProps) {
     { name: "Flows", count: flows.length, of: "step by step" },
     { name: "To finish", count: toFinish, of: toFinish ? "parts missing something" : "nothing missing" },
   ];
-  const action = (
+  const actions = (
     <>
-      <AddArrow plan={place} parts={parts} />
-      <AddPart plan={place} first={!parts.length} dependencies={design.dependencies} />
+      {flow && <EditFlow plan={place} flow={flow} parts={parts} arrows={arrows} />}
+      <AddToDesign plan={place} design={design} flow={flow} />
     </>
   );
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "System design", href: designHref(slug) }, { name: "The design" }]} />
-      <PageTitle title="The design" action={action}>
+      <PageTitle title="The design">
         The parts {name} is made of and how they talk to each other. Drag a part to move it; click a part or an arrow to change it.
       </PageTitle>
       <Counts counts={numbers} />
+      <ActionLine actions={actions}>
+        {plural(parts.length, "part")} · {plural(arrows.length, "arrow")}
+      </ActionLine>
       {parts.length ? <Diagram plan={place} design={design} flow={flow} /> : <Empty>Nothing drawn yet. Add a part for each big piece: who uses it, the website, the server, the database, and any outside services. Then add the arrows between them.</Empty>}
 
-      <Section title="Flows" aside={flows.length ? plural(flows.length, "flow") : undefined} action={parts.length > 1 && <AddFlow plan={place} />}>
+      <Section title="Flows" aside={flows.length ? plural(flows.length, "flow") : undefined}>
         {flows.length ? (
           <div className={styles.flows}>
             {flows.map((one) => (
@@ -61,17 +65,13 @@ export function DiagramScreen({ plan, design, flowId }: DiagramScreenProps) {
             <header>
               <h3>{flow.name}</h3>
               <span>{plural(flow.steps.length, "step")}</span>
-              <EditFlow plan={place} flow={flow} />
-              <AddFlowStep plan={place} flow={flow} parts={parts} arrows={arrows} />
             </header>
             {flow.steps.length ? (
               <Rows>
                 {flow.steps.map((step, at) => {
                   const arrow = arrows.find((one) => one.id === step.arrowId);
                   return (
-                    <Row key={step.id} item={itemOf(id, flow.id, step.id)} number={at + 1} title={arrow ? arrowName(parts, arrow) : "An arrow that's gone"} note={step.say ?? "What happens here isn't written yet"}>
-                      <EditFlowStep plan={place} flow={flow} parts={parts} arrows={arrows} step={step} number={at + 1} />
-                    </Row>
+                    <Row key={step.id} item={itemOf(id, flow.id, step.id)} number={at + 1} title={arrow ? arrowName(parts, arrow) : "An arrow that's gone"} note={step.say ?? "What happens here isn't written yet"} />
                   );
                 })}
               </Rows>

@@ -1,6 +1,7 @@
 // The log by month, newest first; and one month on its own
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
@@ -21,9 +22,8 @@ const beside = (found?: Month) => found && { name: formatMonth(found.month), hre
 export function LogScreen({ months, withoutWhy, choices }: { months: Month[]; choices: Choices; withoutWhy: { no: number; title: string }[] }) {
   return (
     <>
-      <PageTitle title="Log" action={<AddEntry choices={choices} />}>
-        What you did, why, and what else you looked at. Newest first.
-      </PageTitle>
+      <PageTitle title="Log">What you did, why, and what else you looked at. Newest first.</PageTitle>
+      <ActionLine actions={<AddEntry choices={choices} />}>{plural(months.reduce((sum, { entries }) => sum + entries.length, 0), "entry", "entries")}</ActionLine>
       {withoutWhy.length > 0 && (
         <p className={styles.nudge}>
           {plural(withoutWhy.length, "to-do")} done without a why:{" "}

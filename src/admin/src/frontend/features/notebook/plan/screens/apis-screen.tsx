@@ -5,13 +5,16 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { CategoryCards, type CategoryCard } from "../../components/category-cards";
 import { WHO, type ApiGroup } from "../apis";
-import { AddApiGroup } from "../components/api-forms";
+import { AddToApis } from "../components/api-forms";
 import { itemOf } from "../features";
 import { apiGroupHref, apiHref, planHref } from "../links";
 import { statusOf, type Plan } from "../plan";
 
 /** Each group's card shows its first few; the rest are on the group's page */
 const SHOWN = 3;
+
+/** Not a real group: APIs in none */
+const OTHER = "other";
 
 /** How far APIs has got */
 export type ApiCounts = { all: number; groups: number; live: number; open: number; webhooks: number; toFinish: number };
@@ -35,6 +38,7 @@ const toCards = (plan: Plan, groups: ApiGroup[]): CategoryCard[] =>
 
 export function ApisScreen({ plan, groups, counts }: { plan: Plan; groups: ApiGroup[]; counts: ApiCounts }) {
   const { id, slug, name } = plan;
+  const real = groups.filter((group) => group.id !== OTHER).map(({ id, name }) => ({ id, name }));
   const numbers = [
     { name: "APIs", count: counts.all, of: `in ${counts.groups} groups` },
     { name: "Live", count: counts.live, of: `of ${counts.all}` },
@@ -44,11 +48,11 @@ export function ApisScreen({ plan, groups, counts }: { plan: Plan; groups: ApiGr
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "APIs" }]} />
-      <PageTitle title="APIs" action={<AddApiGroup plan={{ id, slug }} first={!groups.length} />}>
+      <PageTitle title="APIs">
         Everything someone can ask {name} to do. Each is a method and a path, like GET /api/todos; ACTION is a server action, named by its function. Say who can call it, and which tables it reads and writes, so you can see what each change touches.
       </PageTitle>
       <Counts counts={numbers} />
-      <Section title="Groups">
+      <Section title="Groups" action={<AddToApis plan={{ id, slug }} groups={real} first={!groups.length} />}>
         {groups.length ? <CategoryCards categories={toCards(plan, groups)} done="live" items="APIs" max={SHOWN} /> : <Empty>No APIs yet. Add a group first, one for each part of the app, then its APIs.</Empty>}
       </Section>
     </>

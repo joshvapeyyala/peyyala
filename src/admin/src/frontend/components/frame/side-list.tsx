@@ -5,7 +5,7 @@
 // phone it's a row above the page.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../ui/icon";
 import { findPlace, sectionHref, type NavGroup, type NavSection } from "./nav";
 import styles from "./side-list.module.css";
@@ -16,6 +16,16 @@ export function WithSideList({ base, sections, groups = {}, kind = { name: "Sect
   const pathname = usePathname();
   const { section, page, exact } = findPlace(base, sections, pathname);
   const [folded, setFolded] = useState<string[]>([]);
+  const row = useRef<HTMLDivElement>(null);
+
+  // On a phone the row starts at the page you're on, not at the first one
+  useEffect(() => {
+    const link = row.current?.querySelector<HTMLElement>(`.${styles.page}[aria-current]`);
+    if (!row.current || !link) return;
+    const [around, here] = [row.current.getBoundingClientRect(), link.getBoundingClientRect()];
+    row.current.scrollLeft += here.left + here.width / 2 - (around.left + around.width / 2);
+  }, [pathname]);
+
   // Nothing to list: the page gets the whole width
   if (!section || section.pages.length < 2) return children;
 
@@ -25,7 +35,7 @@ export function WithSideList({ base, sections, groups = {}, kind = { name: "Sect
         <span className={styles.folded} aria-hidden="true">
           <Icon name="menu" size={20} />
         </span>
-        <div className={styles.inside}>
+        <div ref={row} className={styles.inside}>
           <Link href={base} className={styles.section} title={kind.all}>
             <span aria-hidden="true">{section.emoji ?? <Icon name={section.icon} size={18} />}</span>
             <small>{kind.name}</small>

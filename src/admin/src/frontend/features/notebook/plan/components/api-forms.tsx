@@ -4,10 +4,10 @@
 import { useRouter } from "next/navigation";
 import { deletePlanApi, deletePlanApiGroup, savePlanApi, savePlanApiGroup } from "@/backend/features/notebook/plans/apis/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import { useAdded, type Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
 import { isWebhook, METHOD_OPTIONS, WHO_OPTIONS, type Api, type Method, type Who } from "../apis";
@@ -29,9 +29,7 @@ const groupFields = ({ name, about }: GroupFacts): Field[] => [
 ];
 const readGroup = (form: FormData) => ({ name: textOf(form, "name"), about: textOf(form, "about") });
 
-export function AddApiGroup({ plan, first }: { plan: Place; first: boolean }) {
-  const added = useAdded();
-
+function addGroupForm(plan: Place, added: Added): Form {
   async function add(form: FormData) {
     const facts = readGroup(form);
     const answer = await send(savePlanApiGroup, { plan: plan.id, ...facts });
@@ -40,11 +38,7 @@ export function AddApiGroup({ plan, first }: { plan: Place; first: boolean }) {
     return answer;
   }
 
-  return (
-    <FormButton look={first ? "main" : "plain"} title="Add a group" about="APIs for one part of the app, like Inbox or Settings." fields={groupFields({ name: "", about: null })} action="Add group" save={add}>
-      <Icon name="plus" /> Add group
-    </FormButton>
-  );
+  return { title: "Add a group", about: "APIs for one part of the app, like Inbox or Settings.", fields: groupFields({ name: "", about: null }), action: "Add group", save: add };
 }
 
 export function EditApiGroup({ plan, group, apis }: { plan: Place; group: Named & { about: string | null }; apis: number }) {
@@ -128,9 +122,8 @@ function read(form: FormData) {
 
 const NEW_API: Facts = { groupId: null, method: "ACTION", path: "", who: "admin", does: null, reads: [], writes: [], request: null, response: null, errors: null, live: false, sentBy: null, checkedWith: null, event: null, ifFails: null };
 
-export function AddApi({ plan, choices, groupId, first }: { plan: Place; choices: ApiChoices; /** Picked when it opens */ groupId: string | null; first: boolean }) {
-  const added = useAdded();
-
+/** groupId: the one picked when it opens. A new API isn't a webhook yet, so it only asks for its group. */
+function addApiForm(plan: Place, groups: Named[], groupId: string | null, added: Added): Form {
   async function add(form: FormData) {
     const facts = read(form);
     const answer = await send(savePlanApi, { plan: plan.id, ...facts });
@@ -139,8 +132,34 @@ export function AddApi({ plan, choices, groupId, first }: { plan: Place; choices
     return answer;
   }
 
+  return { title: "Add an API", about: "One thing someone can ask the app to do.", fields: fields({ ...NEW_API, groupId }, { groups, services: [], secrets: [] }), action: "Add API", save: add };
+}
+
+/** The one Add on APIs: an API, or a group to keep them in */
+export function AddToApis({ plan, groups, first }: { plan: Place; groups: Named[]; /** There are no APIs or groups yet */ first: boolean }) {
+  const added = useAdded();
+  const group = addGroupForm(plan, added);
+  const api = first ? undefined : addApiForm(plan, groups, groups[0]?.id ?? null, added);
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add an API" about="One thing someone can ask the app to do." fields={fields({ ...NEW_API, groupId }, choices)} action="Add API" save={add}>
+    <FormButton
+      look="main"
+      {...(api ?? group)}
+      tabs={
+        api && [
+          { name: "API", form: api },
+          { name: "Group", form: group },
+        ]
+      }
+    >
+      <Icon name="plus" /> Add
+    </FormButton>
+  );
+}
+
+/** Add on a group's page */
+export function AddApi({ plan, groups, groupId }: { plan: Place; groups: Named[]; groupId: string | null }) {
+  return (
+    <FormButton look="main" {...addApiForm(plan, groups, groupId, useAdded())}>
       <Icon name="plus" /> Add API
     </FormButton>
   );
@@ -178,7 +197,7 @@ export function EditApi({ plan, api, choices }: { plan: Place; api: Api; choices
 
   return (
     <FormButton title={`${api.method} ${api.path}`} about="Moving it to another group gives it a new address." fields={fields(api, choices)} save={change} remove={{ name: "Delete API", run: remove }}>
-      <Icon name="edit" /> Edit
+      <Icon name="edit" /> Edit API
     </FormButton>
   );
 }
