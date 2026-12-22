@@ -113,6 +113,13 @@
   border-top: 1px solid var(--line);
 }
 
+/* Cancel and Save stay together, on the right */
+.answers {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .changed,
 .problem {
   flex: 1;
@@ -134,6 +141,11 @@
 
   .dialog form {
     max-height: calc(100dvh - 32px);
+  }
+
+  /* Nothing to say: takes no room, not even a gap */
+  .dialog footer > span:empty {
+    margin-left: -10px;
   }
 
   .dialog footer > span:not(:empty) {

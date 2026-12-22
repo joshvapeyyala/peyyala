@@ -181,10 +181,12 @@ export function PopUp({ tabs, pick, close, ...first }: PopUpProps) {
           <span className={problem ? styles.problem : styles.changed} role="status">
             {problem?.message ?? (changed && "Unsaved changes")}
           </span>
-          <Button onClick={(event) => event.currentTarget.closest("dialog")?.close()}>{changed ? "Discard" : "Cancel"}</Button>
-          <Button type="submit" look="main" disabled={saving}>
-            {saving ? "Saving…" : action}
-          </Button>
+          <div className={styles.answers}>
+            <Button onClick={(event) => event.currentTarget.closest("dialog")?.close()}>{changed ? "Discard" : "Cancel"}</Button>
+            <Button type="submit" look="main" disabled={saving}>
+              {saving ? "Saving…" : action}
+            </Button>
+          </div>
         </footer>
       </form>
     </dialog>
