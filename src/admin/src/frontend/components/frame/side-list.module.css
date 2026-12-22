@@ -179,13 +179,6 @@
   }
 }
 
-/* A wide screen: part of the strip sits in the margin */
-@media (min-width: 1440px) {
-  .layout {
-    margin-left: -56px;
-  }
-}
-
 /* A phone: a row to swipe, above the page */
 @media (max-width: 820px) {
   .folded,
