@@ -11,7 +11,7 @@ import { Words } from "../../../../components/ui/words";
 import { plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Checks } from "../components/checks";
-import { EditChecks, EditProduct, EditSay } from "../components/product-forms";
+import { EditProduct } from "../components/product-forms";
 import { productHref, questionsHref, stackHref, topicsHref, workflowsHref } from "../links";
 import { AUDIENCE, STATUS, type Product } from "../product";
 import styles from "./overview-screen.module.css";
@@ -56,9 +56,7 @@ export function OverviewScreen({ product, topics, workflows, stack, questions, n
   return (
     <>
       <Trail steps={[{ name }]} />
-      <PageTitle title={name} action={<EditProduct product={product} />}>
-        {oneLine}
-      </PageTitle>
+      <PageTitle title={name}>{oneLine}</PageTitle>
       <div className={styles.card}>
         <div className={styles.head}>
           <span aria-hidden="true">{emoji}</span>
@@ -76,6 +74,9 @@ export function OverviewScreen({ product, topics, workflows, stack, questions, n
         ) : (
           <Empty>No details yet. Add them with Edit product.</Empty>
         )}
+        <div>
+          <EditProduct product={product} />
+        </div>
       </div>
 
       <Section title="Part by part">
@@ -84,7 +85,7 @@ export function OverviewScreen({ product, topics, workflows, stack, questions, n
 
       <div className={styles.parts}>
         <SideBySide>
-          <Section title="What to say" aside={say ? `about ${secondsToSay(say)} seconds` : undefined} action={<EditSay product={product} />}>
+          <Section title="What to say" aside={say ? `about ${secondsToSay(say)} seconds` : undefined}>
             {say ? (
               <blockquote className={styles.say}>
                 <Words>{say}</Words>
@@ -93,7 +94,7 @@ export function OverviewScreen({ product, topics, workflows, stack, questions, n
               <Empty>Not written yet: how you&apos;d describe it out loud.</Empty>
             )}
           </Section>
-          <Section title="Check before you say it" aside={checks.length || undefined} action={<EditChecks product={product} />}>
+          <Section title="Check before you say it" aside={checks.length || undefined}>
             {checks.length ? <Checks product={product} /> : <Empty>Nothing to check.</Empty>}
           </Section>
         </SideBySide>

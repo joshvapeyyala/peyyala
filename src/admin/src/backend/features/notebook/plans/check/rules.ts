@@ -76,6 +76,22 @@ export type CheckId = (typeof CHECKS)[number]["id"];
 export const checksOf = (plan: Checked) =>
   CHECKS.map(({ id, page, find }) => ({ id: id as CheckId, page: page as string, items: find(plan) as CheckItem[] })).filter(({ items }) => items.length);
 
+/** What to fix first: what isn't safe, then what isn't decided, then the rest in order */
+const UNSAFE: CheckId[] = ["secretInBrowser", "webhookOpen"];
+const FIX_FIRST: CheckId[] = [...UNSAFE, "undecided"];
+const PART_COUNT = new Set(CHECKS.map(({ page }) => page).filter(Boolean)).size;
+
+/** How many parts have nothing left to look at, and where to start on the rest */
+export function startOf(plan: Checked) {
+  const checks = checksOf(plan);
+  const first = FIX_FIRST.map((wanted) => checks.find(({ id }) => id === wanted)).find(Boolean) ?? checks[0];
+  return {
+    parts: PART_COUNT,
+    planned: PART_COUNT - new Set(checks.map(({ page }) => page).filter(Boolean)).size,
+    first: first && { id: first.id, count: first.items.length, name: first.items[0].name, unsafe: UNSAFE.includes(first.id) },
+  };
+}
+
 /** How much of each part is live, and the names of what isn't yet */
 export const buildingOf = ({ tables, apis, jobs, dependencies, settings }: Checked) => {
   const part = <T>(page: string, all: T[], on: (one: T) => boolean, name: (one: T) => string) => ({ page, all: all.length, done: all.filter(on).length, left: all.filter((one) => !on(one)).map(name) });

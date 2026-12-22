@@ -109,7 +109,7 @@ export function PlanScreen({ plan, features, design, dependencies, tables, apis,
   return (
     <>
       <Trail steps={[{ name }]} />
-      <PageTitle title={name} action={<EditPlan plan={plan} />}>
+      <PageTitle title={name}>
         {about ?? "Nothing about what it does yet. Add it with Edit plan."}
       </PageTitle>
       <div className={styles.card}>
@@ -138,6 +138,9 @@ export function PlanScreen({ plan, features, design, dependencies, tables, apis,
             );
           })}
         </dl>
+        <div>
+          <EditPlan plan={plan} />
+        </div>
       </div>
 
       <Section title="Part by part">

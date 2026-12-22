@@ -2,6 +2,7 @@
 // workflow steps that use it, and the other products that have it too
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -46,11 +47,11 @@ export function ServiceScreen({ product, service, group, steps, others, note, ch
   return (
     <>
       <Trail steps={[{ name: product.name, href: productHref(slug) }, { name: "Stack", href: stackHref(slug) }, { name: group.name, href: inGroup }, { name }]} />
-      <PageTitle title={name} action={<EditService product={{ id: product.id, slug }} service={service} groups={choices.groups} todos={choices.todos} />}>
-        {oneLine}
-      </PageTitle>
+      <PageTitle title={name}>{oneLine}</PageTitle>
       <OnThisPage parts={PARTS}>
-        <div className={styles.facts}>
+        <ActionLine
+          actions={<EditService product={{ id: product.id, slug }} service={service} groups={choices.groups} todos={choices.todos} />}
+        >
           <Link href={inGroup}>{group.name}</Link>
           <Pill tone={SERVICE_STATE[state].tone}>{SERVICE_STATE[state].name}</Pill>
           <span>{own ? "Its own" : "Shared"}</span>
@@ -59,7 +60,7 @@ export function ServiceScreen({ product, service, group, steps, others, note, ch
               Waiting on {todoCode(todo.no)}: {todo.title}
             </Link>
           )}
-        </div>
+        </ActionLine>
         <div className={styles.part}>
           <Section id="for" title="What it's for">
             {text ? <Written text={text} /> : <Empty>Not written yet.</Empty>}

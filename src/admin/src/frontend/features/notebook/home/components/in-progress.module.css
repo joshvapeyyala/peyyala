@@ -1,0 +1,245 @@
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.slider {
+  position: relative;
+  min-width: 0;
+}
+
+.slides {
+  display: flex;
+  gap: 14px;
+  height: 100%;
+  border-radius: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.now {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 336px;
+  padding: 26px 28px 22px;
+  border-radius: 20px;
+  background: var(--now);
+  color: var(--now-ink);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.now:focus-visible {
+  outline-color: var(--now-ink);
+  outline-offset: -6px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--now-soft);
+  font-size: 13.5px;
+}
+
+.top b {
+  color: var(--now-ink);
+}
+
+.due {
+  margin-left: auto;
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.steps i {
+  flex: 1;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--now-line);
+}
+
+.steps .done {
+  background: var(--now-done);
+}
+
+.step {
+  margin: auto 0;
+  padding: 26px 0;
+}
+
+/* A step can be long: the to-do's page has all of it */
+.step h3,
+.then span,
+.next strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.step h3 {
+  margin: 0;
+  max-width: 26em;
+  font: 500 clamp(24px, 2.8vw, 34px) / 1.26 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+}
+
+.now:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.step small {
+  display: block;
+  margin-top: 8px;
+  color: var(--now-soft);
+  font-size: 13.5px;
+}
+
+.then {
+  padding-top: 16px;
+  border-top: 1px solid var(--now-line);
+  color: var(--now-soft);
+  font-size: 13.5px;
+}
+
+/* Clear of the arrows */
+.room {
+  min-height: 58px;
+  padding-right: 150px;
+}
+
+.turn {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--now-soft);
+  font-size: 13px;
+}
+
+/* Between the arrows, but read after them */
+.turn span {
+  order: 1;
+  min-width: 44px;
+  text-align: center;
+}
+
+.turn button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--now-line);
+  border-radius: 50%;
+  color: var(--now-ink);
+}
+
+.turn button:last-of-type {
+  order: 2;
+}
+
+.turn button:hover:not(:disabled) {
+  background: var(--now-line);
+}
+
+.turn button:disabled {
+  opacity: 0.35;
+}
+
+.turn button:focus-visible {
+  outline-color: var(--now-ink);
+}
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  min-width: 0;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  text-align: left;
+}
+
+.next:hover {
+  border-color: var(--brand);
+}
+
+.next small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Always two lines high, so the page below stays still while the card slides */
+.next strong {
+  min-height: 2.7em;
+  margin: 3px 0 10px;
+  font: 500 18px/1.35 var(--serif);
+}
+
+.next span {
+  width: 100%;
+  margin-top: auto;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .focus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beside {
+    grid-auto-rows: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .now {
+    min-height: 280px;
+    padding: 22px 20px 20px;
+  }
+  .top b,
+  .due {
+    width: 100%;
+    margin: 0;
+  }
+  .room {
+    margin-bottom: 50px;
+    padding-right: 0;
+  }
+  .turn {
+    left: 20px;
+    justify-content: space-between;
+  }
+  .turn button {
+    width: 40px;
+    height: 40px;
+  }
+}

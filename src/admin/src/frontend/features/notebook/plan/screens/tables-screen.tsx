@@ -1,12 +1,13 @@
 // What a plan needs to remember: its tables, group by group
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
-import { AddTable, AddTableGroup, EditTableGroup } from "../components/table-forms";
+import { AddToTables, EditTableGroups } from "../components/table-forms";
 import { itemOf } from "../features";
 import { planHref, tableHref } from "../links";
 import { statusOf, type Plan } from "../plan";
@@ -29,22 +30,23 @@ export function TablesScreen({ plan, groups, counts }: { plan: Plan; groups: Tab
     { name: "Links", count: counts.links, of: "columns pointing to another table" },
     { name: "Live", count: counts.live, of: `of ${counts.tables} tables` },
   ];
-  const action = (
+  const actions = (
     <>
-      <AddTableGroup plan={place} first={!groups.length} />
-      {groups.length > 0 && <AddTable plan={place} groups={real} groupId={real[0]?.id ?? null} />}
+      <EditTableGroups plan={place} groups={real} />
+      <AddToTables plan={place} groups={real} first={!groups.length} />
     </>
   );
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "Tables" }]} />
-      <PageTitle title="Tables" action={action}>
+      <PageTitle title="Tables">
         What {name} needs to remember: a table for each kind of thing, and a row for each one of them. Name tables in lowercase. Every table has a key, usually id, and a column that holds another table&apos;s key points to it.
       </PageTitle>
       <Counts counts={numbers} />
+      <ActionLine actions={actions}>{plural(counts.tables, "table")}</ActionLine>
       {groups.length ? (
         groups.map((group) => (
-          <Section key={group.id} id={group.id} title={group.name} aside={plural(group.tables.length, "table")} action={group.id !== OTHER && <EditTableGroup plan={place} group={group} />}>
+          <Section key={group.id} id={group.id} title={group.name} aside={plural(group.tables.length, "table")}>
             {group.hint && <p className={styles.hint}>{group.hint}</p>}
             {group.tables.length ? (
               <ul className={styles.cards}>

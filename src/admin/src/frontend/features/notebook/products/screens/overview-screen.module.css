@@ -1,6 +1,7 @@
 .card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
   gap: 20px 26px;
   padding: 20px 22px;
   border: 1px solid var(--line);

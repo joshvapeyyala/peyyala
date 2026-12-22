@@ -51,11 +51,11 @@ export function DependenciesScreen({ plan, dependencies, counts }: DependenciesS
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "Dependencies" }]} />
-      <PageTitle title="Dependencies" action={<AddDependency plan={{ id, slug }} kind="library" first={!dependencies.length} />}>
+      <PageTitle title="Dependencies">
         Everything {name} relies on that someone else makes or runs. Say what each one is for. For a service or hosting, say what breaks if it goes down: that&apos;s your plan B. Mark it Live once the live site uses it.
       </PageTitle>
       <Counts counts={numbers} />
-      <Section title="Kinds">
+      <Section title="Kinds" action={<AddDependency plan={{ id, slug }} kind="library" />}>
         <CategoryCards categories={toCards(plan, dependencies)} done="live" items="dependencies" max={SHOWN} />
       </Section>
     </>

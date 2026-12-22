@@ -15,6 +15,8 @@ export type Setting = {
   /** What's still missing, said by the backend */
   toFinish: string[];
 };
+/** Whether the live server has it, as a pill */
+export const setLookOf = (setLive: boolean) => (setLive ? ({ name: "Set live", tone: "good" } as const) : ({ name: "Not set", tone: "info" } as const));
 export type SettingGroup = { id: string; name: string; settings: Setting[] };
 
 /** Yes-or-no answers in a pop-up, by what they mean */

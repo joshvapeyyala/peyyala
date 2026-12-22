@@ -1,0 +1,23 @@
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 50px;
+  /* A little space on either side: narrower than the other pages */
+  max-width: 1136px;
+  margin: 0 auto;
+}
+
+.home > * {
+  margin-top: 0;
+}
+
+/* The greeting belongs to what's right under it */
+.home > header {
+  margin-bottom: -22px;
+}
+
+@media (max-width: 700px) {
+  .home {
+    gap: 42px;
+  }
+}

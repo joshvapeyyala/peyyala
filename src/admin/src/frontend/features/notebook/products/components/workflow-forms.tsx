@@ -3,16 +3,17 @@
 // The pop-ups that add and change a product's workflows and their steps
 import { useRouter } from "next/navigation";
 import { deleteProductStep, deleteProductWorkflow, saveProductStep, saveProductWorkflow } from "@/backend/features/notebook/products/workflows/actions";
+import { wrong } from "../../../../components/call-api";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import { useAdded, type Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { workflowGroupHref, workflowHref } from "../links";
 import { itemOf, type Named } from "../topics";
 import { toLines, type Step, type Workflow } from "../workflows";
-import type { Place } from "./topic-forms";
+import type { AddTo, Place } from "./topic-forms";
 
 const GAPS = "put what you don't know yet [in square brackets]";
 
@@ -24,10 +25,7 @@ const nameFields = ({ name, oneLine, groupId }: Facts, groups: Named[]): Field[]
 ];
 const readNames = (form: FormData): Facts => ({ name: textOf(form, "name"), oneLine: textOf(form, "oneLine"), groupId: textOf(form, "groupId") });
 
-/** groups: where it can go. groupId: the one picked when it opens. */
-export function AddWorkflow({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string; topics?: Named[] }) {
-  const added = useAdded();
-
+export function addWorkflowForm({ product, groups, groupId = groups[0].id }: AddTo, added: Added): Form {
   async function add(form: FormData) {
     const facts = readNames(form);
     const answer = await send(saveProductWorkflow, { product: product.id, ...facts });
@@ -37,52 +35,11 @@ export function AddWorkflow({ product, groups, groupId = groups[0].id }: { produ
     return answer;
   }
 
-  return (
-    <FormButton look="main" title="Add a workflow" about="Its steps are written on its page." fields={nameFields({ name: "", oneLine: null, groupId }, groups)} action="Add workflow" save={add}>
-      <Icon name="plus" /> Add workflow
-    </FormButton>
-  );
+  return { title: "Add a workflow", about: "Its steps are written on its page.", fields: nameFields({ name: "", oneLine: null, groupId }, groups), action: "Add workflow", save: add };
 }
 
 type Picks = { name: string; options: Named[] }[];
 type Choices = { groups: Named[]; topics: Picks; services: Picks };
-
-export function EditWorkflow({ product, workflow, choices }: { product: Place; workflow: Workflow; choices: Choices }) {
-  const { save } = useSave(saveProductWorkflow);
-  const { removeSoon } = useNotice();
-  const router = useRouter();
-  const { id, name, oneLine, groupId, start, end, fails, topics } = workflow;
-  const place = { product: product.id, id };
-  const fields: Field[] = [
-    ...nameFields(workflow, choices.groups),
-    { kind: "words", name: "start", label: "Starts when", hint: GAPS, value: start, rows: 2, example: "e.g. They open the app and click Log in." },
-    { kind: "words", name: "end", label: "Ends with", hint: GAPS, value: end, rows: 2, example: "e.g. They see their dashboard." },
-    { kind: "words", name: "fails", label: "Anything else that can go wrong", hint: "one per line; what goes wrong at a step goes on the step", value: fails.join("\n"), rows: 3 },
-    { kind: "picks", name: "topics", label: "Related topics", value: topics, groups: choices.topics, empty: "This product has no topics yet." },
-  ];
-
-  function remove() {
-    router.push(workflowGroupHref(product.slug, groupId));
-    removeSoon({ item: itemOf(product.id, id), text: `Deleted ${name}`, remove: () => send(deleteProductWorkflow, place), back: () => router.push(workflowHref(product.slug, id)) });
-  }
-
-  return (
-    <FormButton
-      title="Edit the workflow"
-      about="Its steps are edited where they are, on the page."
-      fields={fields}
-      save={(form) =>
-        save(
-          { ...place, ...readNames(form), start: textOf(form, "start"), end: textOf(form, "end"), fails: toLines(textOf(form, "fails")), topics: form.getAll("topics").map(String) },
-          { said: "Saved the workflow", undo: { ...place, name, oneLine, groupId, start, end, fails, topics } },
-        )
-      }
-      remove={{ name: "Delete workflow", run: remove }}
-    >
-      <Icon name="edit" /> Edit workflow
-    </FormButton>
-  );
-}
 
 /** A workflow, for saves: its id, and its product's */
 export type WorkflowPlace = { product: string; workflow: string };
@@ -117,40 +74,94 @@ const readStep = (form: FormData) => ({
   at: Number(textOf(form, "at")),
 });
 
-type StepsProps = { place: WorkflowPlace; actors: Named[]; steps: Step[]; /** What a step can use, from Stack */ services: Picks };
+/** The one Edit on a workflow's page: the workflow, or any of its steps */
+export function EditWorkflow({ product, workflow, actors, choices }: { product: Place; workflow: Workflow; actors: Named[]; choices: Choices }) {
+  const { save } = useSave(saveProductWorkflow);
+  const { save: saveStep } = useSave(saveProductStep);
+  const { removeSoon } = useNotice();
+  const router = useRouter();
+  const { id, name, oneLine, groupId, start, end, steps, fails, topics } = workflow;
+  const itself = { product: product.id, id };
+  const place: WorkflowPlace = { product: product.id, workflow: id };
 
-export function AddStep({ place, actors, steps, services }: StepsProps) {
-  const added = useAdded();
+  const workflowForm: Form = {
+    title: "Edit the workflow",
+    fields: [
+      ...nameFields(workflow, choices.groups),
+      { kind: "words", name: "start", label: "Starts when", hint: GAPS, value: start, rows: 2, example: "e.g. They open the app and click Log in." },
+      { kind: "words", name: "end", label: "Ends with", hint: GAPS, value: end, rows: 2, example: "e.g. They see their dashboard." },
+      { kind: "words", name: "fails", label: "Anything else that can go wrong", hint: "one per line; what goes wrong at a step goes on the step", value: fails.join("\n"), rows: 3 },
+      { kind: "picks", name: "topics", label: "Related topics", value: topics, groups: choices.topics, empty: "This product has no topics yet." },
+    ],
+    save: (form) =>
+      save(
+        { ...itself, ...readNames(form), start: textOf(form, "start"), end: textOf(form, "end"), fails: toLines(textOf(form, "fails")), topics: form.getAll("topics").map(String) },
+        { said: "Saved the workflow", undo: { ...itself, name, oneLine, groupId, start, end, fails, topics } },
+      ),
+    remove: {
+      name: "Delete workflow",
+      run: () => {
+        router.push(workflowGroupHref(product.slug, groupId));
+        removeSoon({ item: itemOf(product.id, id), text: `Deleted ${name}`, remove: () => send(deleteProductWorkflow, itself), back: () => router.push(workflowHref(product.slug, id)) });
+      },
+    },
+  };
+  const stepForm = (step: Step, at: number): Form => ({
+    title: `Edit step ${at + 1}`,
+    fields: stepFields(step, actors, steps, at, choices.services),
+    save: (form) => saveStep({ ...place, id: step.id, ...readStep(form) }, { said: `Saved step ${at + 1}`, undo: { ...place, ...step, at } }),
+    remove: {
+      name: "Delete step",
+      run: () => removeSoon({ item: itemOf(product.id, id, step.id), text: `Deleted step ${at + 1}`, remove: () => send(deleteProductStep, { ...place, id: step.id }) }),
+    },
+  });
 
-  async function add(form: FormData) {
-    const answer = await send(saveProductStep, { ...place, ...readStep(form) });
-    if (answer.hasError) return answer;
-    const { id } = answer.data;
-    added("Added the step", undefined, () => send(deleteProductStep, { ...place, id }));
-    return answer;
-  }
-
+  const tabs = [
+    { name: `The workflow: ${name}`, form: workflowForm },
+    ...steps.map((step, at) => ({ group: "Steps", name: `${at + 1}. ${cut(step.does)}`, item: itemOf(product.id, id, step.id), form: stepForm(step, at) })),
+  ];
   return (
-    <FormButton look="main" title="Add a step" about="Who does what, one thing at a time." fields={stepFields({}, actors, steps, steps.length, services)} action="Add step" save={add}>
-      <Icon name="plus" /> Add step
+    <FormButton {...workflowForm} {...(tabs.length > 1 && { tabs, pick: "What to edit" })}>
+      <Icon name="edit" /> Edit workflow
     </FormButton>
   );
 }
 
-export function EditStep({ place, step, number, actors, steps, services }: StepsProps & { step: Step; number: number }) {
-  const { save } = useSave(saveProductStep);
-  const { removeSoon } = useNotice();
-  const { id, by, does, how, fails, uses } = step;
+/** The one Add on a workflow's page: a step, or something that can go wrong */
+export function AddToWorkflow({ place, workflow, actors, services }: { place: WorkflowPlace; workflow: Workflow; actors: Named[]; /** What a step can use, from Stack */ services: Picks }) {
+  const added = useAdded();
+  const { save: saveWorkflow } = useSave(saveProductWorkflow);
+  const { save: saveStep } = useSave(saveProductStep);
+  const { id, name, steps, fails } = workflow;
+  const shared = { title: `Add to ${name}`, about: "A step in it, or something that can go wrong." };
+
+  async function addStep(form: FormData) {
+    const answer = await send(saveProductStep, { ...place, ...readStep(form) });
+    if (!answer.hasError) added("Added the step", undefined, () => send(deleteProductStep, { ...place, id: answer.data.id }));
+    return answer;
+  }
+  async function addFail(form: FormData) {
+    const lines = toLines(textOf(form, "fail"));
+    if (!lines.length) return wrong("Write what can go wrong", "fail");
+    const at = steps.findIndex((step) => step.id === textOf(form, "where"));
+    const step = steps[at];
+    if (step) return saveStep({ ...place, ...step, at, fails: [...step.fails, ...lines] }, { said: `Added it to step ${at + 1}`, undo: { ...place, ...step, at } });
+    return saveWorkflow({ product: place.product, id, fails: [...fails, ...lines] }, { said: "Added it", undo: { product: place.product, id, fails } });
+  }
+
+  const step: Form = { ...shared, fields: stepFields({}, actors, steps, steps.length, services), action: "Add step", save: addStep };
+  const fail: Form = {
+    ...shared,
+    fields: [
+      { kind: "words", name: "fail", label: "What can go wrong", hint: "one per line", rows: 3, example: "e.g. The password is wrong." },
+      { kind: "choice", name: "where", label: "Where", options: steps.map(({ id, does }, i) => ({ id, name: `Step ${i + 1}: ${cut(does)}` })), none: "Anywhere in the workflow" },
+    ],
+    action: "Add it",
+    save: addFail,
+  };
   return (
-    <FormButton
-      look="small"
-      label={`Edit step ${number}`}
-      title={`Edit step ${number}`}
-      fields={stepFields(step, actors, steps, number - 1, services)}
-      save={(form) => save({ ...place, id, ...readStep(form) }, { said: `Saved step ${number}`, undo: { ...place, id, by, does, how, fails, uses, at: number - 1 } })}
-      remove={{ name: "Delete step", run: () => removeSoon({ item: itemOf(place.product, place.workflow, id), text: `Deleted step ${number}`, remove: () => send(deleteProductStep, { ...place, id }) }) }}
-    >
-      Edit
+    <FormButton look="main" {...step} tabs={[{ name: "Step", form: step }, { name: "What can go wrong", form: fail }]}>
+      <Icon name="plus" /> Add
     </FormButton>
   );
 }

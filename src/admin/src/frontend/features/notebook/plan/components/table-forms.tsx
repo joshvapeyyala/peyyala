@@ -5,10 +5,10 @@
 import { useRouter } from "next/navigation";
 import { deletePlanColumn, deletePlanTable, deletePlanTableGroup, savePlanColumn, savePlanTable, savePlanTableGroup } from "@/backend/features/notebook/plans/tables/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import { useAdded, type Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
 import { itemOf } from "../features";
@@ -28,9 +28,7 @@ const groupFields = ({ name, hint }: { name: string; hint: string | null }): Fie
   { kind: "words", name: "hint", label: "What's in it", hint: "and which database it's in", value: hint, rows: 2, example: "e.g. Google sign-in for the admin. In peyyala_prod." },
 ];
 
-export function AddTableGroup({ plan, first }: { plan: Place; first: boolean }) {
-  const added = useAdded();
-
+function addGroupForm(plan: Place, added: Added): Form {
   async function add(form: FormData) {
     const name = textOf(form, "name");
     const answer = await send(savePlanTableGroup, { plan: plan.id, name, hint: textOf(form, "hint") });
@@ -39,29 +37,31 @@ export function AddTableGroup({ plan, first }: { plan: Place; first: boolean }) 
     return answer;
   }
 
-  return (
-    <FormButton look={first ? "main" : "plain"} title="Add a group" about="Tables that belong together, like the ones for sign-in." fields={groupFields({ name: "", hint: null })} action="Add group" save={add}>
-      <Icon name="plus" /> Add group
-    </FormButton>
-  );
+  return { title: "Add a group", about: "Tables that belong together, like the ones for sign-in.", fields: groupFields({ name: "", hint: null }), action: "Add group", save: add };
 }
 
-export function EditTableGroup({ plan, group }: { plan: Place; group: TableGroup }) {
+/** The one Edit on Tables: any of its groups */
+export function EditTableGroups({ plan, groups }: { plan: Place; groups: TableGroup[] }) {
   const { save } = useSave(savePlanTableGroup);
   const { removeSoon } = useNotice();
-  const { id, name, hint, tables } = group;
-  const place = { plan: plan.id, id };
+  if (!groups.length) return null;
+
+  const tabs = groups.map((group) => {
+    const { id, name, hint, tables } = group;
+    const place = { plan: plan.id, id };
+    const item = itemOf(plan.id, id);
+    const form: Form = {
+      title: "Edit the group",
+      about: tables.length ? `${plural(tables.length, "table")} in it. To delete it, move or delete them first.` : "It's empty, so you can delete it.",
+      fields: groupFields(group),
+      save: (form) => save({ ...place, name: textOf(form, "name"), hint: textOf(form, "hint") }, { said: "Saved the group", undo: { ...place, name, hint } }),
+      remove: tables.length ? undefined : { name: "Delete group", run: () => removeSoon({ item, text: `Deleted ${name}`, remove: () => send(deletePlanTableGroup, place) }) },
+    };
+    return { name, item, form };
+  });
   return (
-    <FormButton
-      look="small"
-      label={`Edit the group ${name}`}
-      title="Edit the group"
-      about={tables.length ? `${plural(tables.length, "table")} in it. To delete it, move or delete them first.` : "It's empty, so you can delete it."}
-      fields={groupFields(group)}
-      save={(form) => save({ ...place, name: textOf(form, "name"), hint: textOf(form, "hint") }, { said: "Saved the group", undo: { ...place, name, hint } })}
-      remove={tables.length ? undefined : { name: "Delete group", run: () => removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanTableGroup, place) }) }}
-    >
-      <Icon name="edit" /> Edit
+    <FormButton {...tabs[0].form} {...(tabs.length > 1 && { tabs, pick: "Which group" })}>
+      <Icon name="edit" /> Edit groups
     </FormButton>
   );
 }
@@ -77,9 +77,7 @@ const tableFields = ({ name, groupId, about, live }: TableFacts, groups: Named[]
 ];
 const readTable = (form: FormData): TableFacts => ({ name: textOf(form, "name"), groupId: textOf(form, "groupId") || null, about: textOf(form, "about"), live: textOf(form, "status") === "live" });
 
-export function AddTable({ plan, groups, groupId }: { plan: Place; groups: Named[]; /** Picked when it opens */ groupId: string | null }) {
-  const added = useAdded();
-
+function addTableForm(plan: Place, groups: Named[], added: Added): Form {
   async function add(form: FormData) {
     const facts = readTable(form);
     const answer = await send(savePlanTable, { plan: plan.id, ...facts });
@@ -88,9 +86,26 @@ export function AddTable({ plan, groups, groupId }: { plan: Place; groups: Named
     return answer;
   }
 
+  return { title: "Add a table", about: "One kind of thing it keeps. It starts with an id column as its key.", fields: tableFields({ name: "", groupId: groups[0]?.id ?? null, about: null, live: false }, groups), action: "Add table", save: add };
+}
+
+/** The one Add on Tables: a table, or a group to keep tables in */
+export function AddToTables({ plan, groups, first }: { plan: Place; groups: Named[]; /** There are no tables or groups yet */ first: boolean }) {
+  const added = useAdded();
+  const group = addGroupForm(plan, added);
+  const table = first ? undefined : addTableForm(plan, groups, added);
   return (
-    <FormButton look="main" title="Add a table" about="One kind of thing it keeps. It starts with an id column as its key." fields={tableFields({ name: "", groupId, about: null, live: false }, groups)} action="Add table" save={add}>
-      <Icon name="plus" /> Add table
+    <FormButton
+      look="main"
+      {...(table ?? group)}
+      tabs={
+        table && [
+          { name: "Table", form: table },
+          { name: "Group", form: group },
+        ]
+      }
+    >
+      <Icon name="plus" /> Add
     </FormButton>
   );
 }
@@ -200,25 +215,23 @@ export function AddColumn(props: ColumnsProps) {
   );
 }
 
-export function EditColumn({ column, ...props }: ColumnsProps & { column: Column }) {
+/** Edit's pop-up, in a column's details */
+export function useColumnForm(props: ColumnsProps) {
   const { plan, table } = props;
   const { save } = useSave(savePlanColumn);
   const { removeSoon } = useNotice();
-  const { id, ...before } = column;
-  const at = table.columns.indexOf(column);
-  const place = { plan: plan.id, table: table.id, id };
-  const undo = { ...place, ...before, default: before.default ?? "", values: before.values ?? "", pointsTo: before.pointsTo ?? "", onDelete: before.onDelete ?? ("" as const), note: before.note ?? "", at };
-  return (
-    <FormButton
-      look="small"
-      label={`Edit the column ${column.name}`}
-      title={`${table.name}.${column.name}`}
-      about="Renaming it changes what points to it too."
-      fields={columnFields(column, props, at, column)}
-      save={(form) => save({ ...place, ...readColumn(form) }, { said: `Saved ${textOf(form, "name")}`, undo })}
-      remove={{ name: "Delete column", run: () => removeSoon({ item: itemOf(plan.id, table.id, id), text: `Deleted ${column.name}`, remove: () => send(deletePlanColumn, place) }) }}
-    >
-      Edit
-    </FormButton>
-  );
+  return (column: Column): Form => {
+    const { id, ...before } = column;
+    const at = table.columns.indexOf(column);
+    const place = { plan: plan.id, table: table.id, id };
+    const undo = { ...place, ...before, default: before.default ?? "", values: before.values ?? "", pointsTo: before.pointsTo ?? "", onDelete: before.onDelete ?? ("" as const), note: before.note ?? "", at };
+    return {
+      kicker: "Editing the column",
+      title: `${table.name}.${column.name}`,
+      about: "Renaming it changes what points to it too.",
+      fields: columnFields(column, props, at, column),
+      save: (form) => save({ ...place, ...readColumn(form) }, { said: `Saved ${textOf(form, "name")}`, undo }),
+      remove: { name: "Delete column", run: () => removeSoon({ item: itemOf(plan.id, table.id, id), text: `Deleted ${column.name}`, remove: () => send(deletePlanColumn, place) }) },
+    };
+  };
 }

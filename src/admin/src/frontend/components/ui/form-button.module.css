@@ -113,6 +113,13 @@
   border-top: 1px solid var(--line);
 }
 
+/* Cancel and Save stay together, on the right */
+.answers {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .changed,
 .problem {
   flex: 1;
@@ -136,9 +143,45 @@
     max-height: calc(100dvh - 32px);
   }
 
+  /* Nothing to say: takes no room, not even a gap */
+  .dialog footer > span:empty {
+    margin-left: -10px;
+  }
+
   .dialog footer > span:not(:empty) {
     flex-basis: 100%;
     order: -1;
     text-align: left;
   }
+}
+
+/* What to edit, when there's a list of it */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 22px 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--grid);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pick select {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: 500 14px var(--sans);
+  text-overflow: ellipsis;
+}
+
+.pick select:disabled {
+  opacity: 0.6;
 }

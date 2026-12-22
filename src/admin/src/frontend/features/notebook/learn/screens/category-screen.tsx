@@ -1,5 +1,6 @@
 // One category: its topics, and how you're doing on each
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { ButtonLink } from "../../../../components/ui/button";
 import { Icon } from "../../../../components/ui/icon";
 import { PageTitle } from "../../../../components/ui/page-title";
@@ -7,6 +8,7 @@ import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
+import { plural } from "../../../../lib/format";
 import { EditCategory } from "../components/category-forms";
 import { AddTopic } from "../components/topic-forms";
 import { categoryHref, roundHref, topicHref } from "../links";
@@ -20,7 +22,7 @@ const beside = (category?: Named) => category && { name: category.name, href: ca
 
 export function CategoryScreen({ category, choices, previous, next }: CategoryScreenProps) {
   const { id, name, hint, topics, done } = category;
-  const action = (
+  const actions = (
     <>
       {topics.some(({ counts }) => counts.all > 0) && (
         <ButtonLink href={roundHref("all", { category: id })}>
@@ -34,9 +36,8 @@ export function CategoryScreen({ category, choices, previous, next }: CategorySc
   return (
     <>
       <Trail steps={[{ name }]} />
-      <PageTitle title={name} action={action}>
-        {hint}
-      </PageTitle>
+      <PageTitle title={name}>{hint}</PageTitle>
+      <ActionLine actions={actions}>{plural(topics.length, "topic")}</ActionLine>
       <Section title="Topics" aside={topics.length ? `${done} of ${topics.length} you can answer` : undefined}>
         {topics.length ? (
           <Rows>

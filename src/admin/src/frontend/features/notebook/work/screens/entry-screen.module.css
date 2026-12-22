@@ -1,9 +1,8 @@
-.facts {
-  display: flex;
-  margin-bottom: 26px;
-}
-
 .todo:hover {
   color: var(--brand);
   text-decoration: underline;
+}
+
+.bare {
+  margin-bottom: 30px;
 }

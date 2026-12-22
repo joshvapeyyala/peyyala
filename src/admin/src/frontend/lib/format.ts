@@ -7,6 +7,10 @@ export function formatDay(day: string) {
   return `${date} ${MONTHS[month - 1]}`;
 }
 
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** Monday, from a day */
+export const formatWeekday = (day: string) => WEEKDAYS[new Date(day).getUTCDay()];
+
 /** 7 Dec 2026 */
 export const formatDate = (day: string) => `${formatDay(day)} ${day.slice(0, 4)}`;
 

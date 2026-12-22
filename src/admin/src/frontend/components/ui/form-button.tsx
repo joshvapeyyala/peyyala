@@ -31,7 +31,7 @@ type FormButtonProps = {
 
 const written = (form: HTMLFormElement) => JSON.stringify([...new FormData(form)]);
 
-export function FormButton({ look, children, label, ...popUp }: FormButtonProps & Pick<PopUpForm, "tabs">) {
+export function FormButton({ look, children, label, ...popUp }: FormButtonProps & Pick<PopUpForm, "tabs" | "pick">) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -47,12 +47,16 @@ export function FormButton({ look, children, label, ...popUp }: FormButtonProps 
 /** What a pop-up shows and does: the same for a button's and for one opened another way */
 export type PopUpForm = Omit<FormButtonProps, "look" | "children" | "label"> & {
   /** Other forms it can switch to, as tabs under the title: "Feature | Area". The first is this one. */
-  tabs?: { name: string; form: Omit<PopUpForm, "tabs"> }[];
+  tabs?: { name: string; form: Form; /** Its heading in the list */ group?: string; /** Its data-item, so a deleted one leaves the list */ item?: string }[];
+  /** Many forms: a list with this label, instead of tabs */
+  pick?: string;
 };
+/** One form on its own */
+export type Form = Omit<PopUpForm, "tabs" | "pick">;
 type PopUpProps = PopUpForm & { close: () => void };
 
 /** The pop-up alone, for something that isn't a button, like a part in a drawing. Put it in document.body. */
-export function PopUp({ tabs, close, ...first }: PopUpProps) {
+export function PopUp({ tabs, pick, close, ...first }: PopUpProps) {
   const [tab, setTab] = useState(0);
   const { kicker, title, about, fields, after, action = "Save", save, remove } = tabs?.[tab]?.form ?? first;
   const root = useRef<HTMLDialogElement>(null);
@@ -69,7 +73,7 @@ export function PopUp({ tabs, close, ...first }: PopUpProps) {
     if (!dialog.open) dialog.showModal();
   }, []);
 
-  const tabbed = Boolean(tabs);
+  const tabbed = Boolean(tabs) && !pick;
   // On opening, and on each tab: a fresh form
   useEffect(() => {
     const form = root.current!.querySelector("form")!;
@@ -78,8 +82,15 @@ export function PopUp({ tabs, close, ...first }: PopUpProps) {
       height.current ||= form.offsetHeight;
       form.style.minHeight = `${height.current}px`;
     }
-    form.querySelector<HTMLElement>("input, textarea, select")?.focus();
-  }, [tab, tabbed]);
+    // Picking from the list keeps you on the list
+    if (!pick || !tab) form.querySelector<HTMLElement>(`.${styles.body} :is(input, textarea, select)`)?.focus();
+  }, [tab, tabbed, pick]);
+
+  function show(index: number) {
+    setTab(index);
+    setChanged(false);
+    setProblem(undefined);
+  }
 
   async function submit(form: HTMLFormElement) {
     setSaving(true);
@@ -123,7 +134,19 @@ export function PopUp({ tabs, close, ...first }: PopUpProps) {
             <Icon name="close" />
           </button>
         </header>
-        {tabs && (
+        {tabs && pick && (
+          <label className={styles.pick}>
+            <span>{pick}</span>
+            {/* Not while there are changes: they would be lost */}
+            <select value={tab} disabled={changed || saving} title={changed ? "Save or discard your changes first" : undefined} onChange={(event) => show(Number(event.target.value))}>
+              {[...new Set(tabs.map(({ group }) => group))].map((group) => {
+                const options = tabs.map(({ name, group: its, item }, index) => its === group && <option key={index} value={index} data-item={item}>{name}</option>);
+                return group ? <optgroup key={group} label={group}>{options}</optgroup> : options;
+              })}
+            </select>
+          </label>
+        )}
+        {tabs && !pick && (
           <div className={styles.tabs} role="tablist">
             {tabs.map(({ name }, index) => (
               <button
@@ -131,11 +154,7 @@ export function PopUp({ tabs, close, ...first }: PopUpProps) {
                 type="button"
                 role="tab"
                 aria-selected={index === tab}
-                onClick={() => {
-                  setTab(index);
-                  setChanged(false);
-                  setProblem(undefined);
-                }}
+                onClick={() => show(index)}
               >
                 {name}
               </button>
@@ -162,10 +181,12 @@ export function PopUp({ tabs, close, ...first }: PopUpProps) {
           <span className={problem ? styles.problem : styles.changed} role="status">
             {problem?.message ?? (changed && "Unsaved changes")}
           </span>
-          <Button onClick={(event) => event.currentTarget.closest("dialog")?.close()}>{changed ? "Discard" : "Cancel"}</Button>
-          <Button type="submit" look="main" disabled={saving}>
-            {saving ? "Saving…" : action}
-          </Button>
+          <div className={styles.answers}>
+            <Button onClick={(event) => event.currentTarget.closest("dialog")?.close()}>{changed ? "Discard" : "Cancel"}</Button>
+            <Button type="submit" look="main" disabled={saving}>
+              {saving ? "Saving…" : action}
+            </Button>
+          </div>
         </footer>
       </form>
     </dialog>

@@ -1,17 +1,3 @@
-/* Above the title: how it's called, where it stands, and where it is in its group */
-.method {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: -6px;
-}
-
-.method small {
-  margin-left: 4px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .toFinish {
   margin: 0 0 16px;
   padding: 10px 14px;

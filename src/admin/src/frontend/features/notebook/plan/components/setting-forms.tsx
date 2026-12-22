@@ -4,7 +4,7 @@
 // asked for: only where it comes from.
 import { deletePlanSetting, savePlanSetting } from "@/backend/features/notebook/plans/settings/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
@@ -51,7 +51,7 @@ function read(form: FormData) {
 
 const NEW_SETTING: Omit<Facts, "group"> = { name: "", does: null, secret: false, setLive: false, local: null, liveValue: null, how: null, dep: null, note: null };
 
-export function AddSetting({ plan, dependencies, group, first }: { plan: Place; dependencies: Named[]; /** Filled in when it opens */ group: string | null; first: boolean }) {
+export function AddSetting({ plan, dependencies, group }: { plan: Place; dependencies: Named[]; /** Filled in when it opens */ group: string | null }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -63,28 +63,24 @@ export function AddSetting({ plan, dependencies, group, first }: { plan: Place; 
   }
 
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add a setting" about="A value it's told when it starts. For a secret, say only where its value comes from." fields={fields({ ...NEW_SETTING, group }, dependencies)} action="Add setting" save={add}>
+    <FormButton look="main" title="Add a setting" about="A value it's told when it starts. For a secret, say only where its value comes from." fields={fields({ ...NEW_SETTING, group }, dependencies)} action="Add setting" save={add}>
       <Icon name="plus" /> Add setting
     </FormButton>
   );
 }
 
-export function EditSetting({ plan, setting, dependencies, checks }: { plan: Place; setting: Setting; dependencies: Named[]; /** Webhooks checked with it */ checks: string[] }) {
+/** Edit's pop-up, in a setting's details */
+export function useSettingForm(plan: Place, dependencies: Named[]) {
   const { save } = useSave(savePlanSetting);
   const { removeSoon } = useNotice();
-  const place = { plan: plan.id, id: setting.id };
-  const about = checks.length ? `Webhooks checked with it: ${checks.join(", ")}.` : setting.secret ? "No webhook is checked with it." : "A value it's told when it starts.";
-  return (
-    <FormButton
-      look="small"
-      label={`Edit ${setting.name}`}
-      title={setting.name}
-      about={about}
-      fields={fields(setting, dependencies)}
-      save={(form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...setting, ...place, dep: setting.dep ?? "" } })}
-      remove={{ name: "Delete setting", run: () => removeSoon({ item: itemOf(plan.id, setting.id), text: `Deleted ${setting.name}`, remove: () => send(deletePlanSetting, place) }) }}
-    >
-      Edit
-    </FormButton>
-  );
+  return (setting: Setting): Form => {
+    const place = { plan: plan.id, id: setting.id };
+    return {
+      kicker: "Editing the setting",
+      title: setting.name,
+      fields: fields(setting, dependencies),
+      save: (form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...setting, ...place, dep: setting.dep ?? "" } }),
+      remove: { name: "Delete setting", run: () => removeSoon({ item: itemOf(plan.id, setting.id), text: `Deleted ${setting.name}`, remove: () => send(deletePlanSetting, place) }) },
+    };
+  };
 }

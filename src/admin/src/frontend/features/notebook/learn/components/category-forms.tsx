@@ -4,10 +4,10 @@
 import { useRouter } from "next/navigation";
 import { deleteCategory, saveCategory } from "@/backend/features/notebook/learn/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import type { Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
 import { categoryHref, TOPICS_PAGE } from "../links";
@@ -20,9 +20,7 @@ const fields = ({ name, hint }: Facts): Field[] => [
 ];
 const factsOf = (form: FormData): Facts => ({ name: textOf(form, "name"), hint: textOf(form, "hint") });
 
-export function AddCategory({ first }: { /** There are none yet */ first?: boolean }) {
-  const added = useAdded();
-
+export function addCategoryForm(added: Added): Form {
   async function add(form: FormData) {
     const facts = factsOf(form);
     const answer = await send(saveCategory, facts);
@@ -32,11 +30,7 @@ export function AddCategory({ first }: { /** There are none yet */ first?: boole
     return answer;
   }
 
-  return (
-    <FormButton look={first ? "main" : "plain"} title="Add a category" about="Topics live in categories." fields={fields({ name: "", hint: null })} action="Add category" save={add}>
-      <Icon name="plus" /> Add category
-    </FormButton>
-  );
+  return { title: "Add a category", about: "Topics live in categories.", fields: fields({ name: "", hint: null }), action: "Add category", save: add };
 }
 
 export function EditCategory({ category }: { category: Facts & { id: string; topics: unknown[] } }) {

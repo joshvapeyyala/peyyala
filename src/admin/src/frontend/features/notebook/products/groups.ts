@@ -5,7 +5,7 @@ import type { CategoryCard } from "../components/category-cards";
 import { plural } from "../../../lib/format";
 import { askerHref, categoryHref, questionHref, questionsHref, serviceGroupHref, serviceHref, stackHref, topicHref, topicsHref, workflowGroupHref, workflowHref, workflowsHref } from "./links";
 import { RESULT } from "../learn/states";
-import { serviceLook, type Service } from "./stack";
+import { SERVICE_STATE, serviceLook, type Service } from "./stack";
 import { itemOf, type Named, type QuestionLine } from "./topics";
 
 const TONES = { empty: "plain", gaps: "warn", written: "good" } as const;
@@ -74,6 +74,16 @@ function questionLook({ state, gaps, answer, topic }: QuestionLine) {
   return { name, tone, text: gaps ? plural(gaps, "gap") : answer ? topic.name : "no answer", needsYou: Boolean(gaps || !answer) };
 }
 export type GroupKind = keyof typeof GROUP_KINDS;
+
+/** What the dots on a part's cards mean */
+export const keyOf = (kind: "categories" | "workflowGroups" | "serviceGroups"): { name: string; tone: Tone }[] =>
+  kind === "serviceGroups"
+    ? Object.values(SERVICE_STATE)
+    : [
+        { name: STATES[kind].written, tone: TONES.written },
+        { name: "Gaps to fill in", tone: TONES.gaps },
+        { name: STATES[kind].empty, tone: TONES.empty },
+      ];
 
 /** What a topic or workflow is called when it's done, or has nothing in it */
 const STATES = {

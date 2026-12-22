@@ -4,10 +4,10 @@
 import { useRouter } from "next/navigation";
 import { deleteProductGroup, saveProductGroup } from "@/backend/features/notebook/products/groups/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import type { Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
 import { GROUP_KINDS, type Group, type GroupKind } from "../groups";
@@ -21,8 +21,7 @@ const fields = (kind: GroupKind, { name, hint }: Facts): Field[] => [
 ];
 const read = (form: FormData): Facts => ({ name: textOf(form, "name"), hint: textOf(form, "hint") });
 
-export function AddGroup({ product, kind, first }: { product: Place; kind: GroupKind; /** There are none yet */ first: boolean }) {
-  const added = useAdded();
+export function addGroupForm(product: Place, kind: GroupKind, added: Added): Form {
   const { one, items, groupHref } = GROUP_KINDS[kind];
 
   async function add(form: FormData) {
@@ -34,11 +33,7 @@ export function AddGroup({ product, kind, first }: { product: Place; kind: Group
     return answer;
   }
 
-  return (
-    <FormButton look={first ? "main" : "plain"} title={`Add a ${one}`} about={`Its ${items} are sorted into ${GROUP_KINDS[kind].many}.`} fields={fields(kind, { name: "", hint: null })} action={`Add ${one}`} save={add}>
-      <Icon name="plus" /> Add {one}
-    </FormButton>
-  );
+  return { title: `Add a ${one}`, about: `Its ${items} are sorted into ${GROUP_KINDS[kind].many}.`, fields: fields(kind, { name: "", hint: null }), action: `Add ${one}`, save: add };
 }
 
 export function EditGroup({ product, kind, group }: { product: Place; kind: GroupKind; group: Group }) {
