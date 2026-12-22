@@ -1,5 +1,6 @@
 // Every product: what it is, and where it stands
 import Link from "next/link";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -17,12 +18,12 @@ export function ProductsScreen({ products }: { products: Product[] }) {
   ];
   return (
     <>
-      <PageTitle title="Products" action={<AddProduct />}>
+      <PageTitle title="Products">
         A guide to everything you&apos;ve built, so you can answer anyone who asks about it.
       </PageTitle>
+      {products.length > 0 && <Counts counts={counts} />}
+      <ActionLine actions={<AddProduct />}>{plural(products.length, "product")}</ActionLine>
       {products.length ? (
-        <>
-          <Counts counts={counts} />
           <ul className={styles.cards}>
             {products.map(({ id, slug, name, emoji, status, oneLine, category, address, checks }) => (
               <li key={id} data-item={id}>
@@ -44,7 +45,6 @@ export function ProductsScreen({ products }: { products: Product[] }) {
               </li>
             ))}
           </ul>
-        </>
       ) : (
         <Empty>No products yet. Add the first one.</Empty>
       )}

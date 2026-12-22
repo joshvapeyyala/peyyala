@@ -1,5 +1,6 @@
 // To do: what's next in your order, then what's waiting, snoozed and done
 import Link from "next/link";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { Counts } from "../../../../components/ui/counts";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
@@ -22,10 +23,11 @@ export function TodosScreen({ upNext, byStatus, choices }: { upNext: TodoLine[];
 
   return (
     <>
-      <PageTitle title="To do" action={<AddTodo choices={choices} />}>
+      <PageTitle title="To do">
         What to do next, in your order. What&apos;s waiting or snoozed comes back on its own.
       </PageTitle>
       <Counts counts={counts} />
+      <ActionLine actions={<AddTodo choices={choices} />}>Move to-dos up or down to set your order.</ActionLine>
       <Section title="Up next" aside={plural(upNext.length, "to-do")}>
         {upNext.length ? <TodoRows todos={upNext} numbered movable /> : <Empty>Nothing to do. Nice.</Empty>}
       </Section>

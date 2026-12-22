@@ -4,16 +4,16 @@
 import { useRouter } from "next/navigation";
 import { deleteProductService, saveProductService } from "@/backend/features/notebook/products/stack/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import type { Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { todoCode } from "../../work/links";
 import { serviceGroupHref, serviceHref } from "../links";
 import { SERVICE_STATE, SHARED, type Service, type ServiceState, type Todo } from "../stack";
 import { itemOf, type Named } from "../topics";
-import type { Place } from "./topic-forms";
+import type { AddTo, Place } from "./topic-forms";
 
 const STATES = Object.entries(SERVICE_STATE).map(([id, { name }]) => ({ id, name }));
 
@@ -35,10 +35,7 @@ const read = (form: FormData): Facts => ({
   text: textOf(form, "text"),
 });
 
-/** groups: where it can go. groupId: the one picked when it opens. */
-export function AddService({ product, groups, groupId = groups[0].id }: { product: Place; groups: Named[]; groupId?: string; topics?: Named[] }) {
-  const added = useAdded();
-
+export function addServiceForm({ product, groups, groupId = groups[0].id }: AddTo, added: Added): Form {
   async function add(form: FormData) {
     const facts = read(form);
     const answer = await send(saveProductService, { product: product.id, ...facts });
@@ -49,11 +46,7 @@ export function AddService({ product, groups, groupId = groups[0].id }: { produc
   }
 
   const fresh = { name: "", oneLine: null, groupId, state: "plan" as const, own: true, text: null };
-  return (
-    <FormButton look="main" title="Add a service" about="Something this product runs on." fields={fields(fresh, groups)} action="Add service" save={add}>
-      <Icon name="plus" /> Add service
-    </FormButton>
-  );
+  return { title: "Add a service", about: "Something this product runs on.", fields: fields(fresh, groups), action: "Add service", save: add };
 }
 
 export function EditService({ product, service, groups, todos }: { product: Place; service: Service; groups: Named[]; /** The open ones */ todos: Todo[] }) {

@@ -1,6 +1,7 @@
 // One question: answer it out loud, check, and the other questions on its topic
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -46,16 +47,18 @@ export function QuestionScreen({ product, question, asker, same, note, choices, 
   return (
     <>
       <Trail steps={[{ name: product.name, href: productHref(slug) }, { name: "Questions", href: questionsHref(slug) }, { name: asker.name, href: askerHref(slug, asker.id) }, { name }]} />
-      <PageTitle title={name} action={edit}>
+      <PageTitle title={name}>
         Asked by {asker.name.toLowerCase()}.
       </PageTitle>
       <OnThisPage parts={PARTS}>
-        <div className={styles.facts}>
+        <ActionLine
+          actions={edit}
+        >
           <Link href={askerHref(slug, asker.id)}>{asker.name}</Link>
           <Link href={topicHref(slug, topic.id)}>{topic.name}</Link>
           <Pill tone={result.tone}>{result.name}</Pill>
           {gaps > 0 && <Pill tone="warn">{plural(gaps, "gap")} to fill in</Pill>}
-        </div>
+        </ActionLine>
         <div className={styles.part} id="practise">
           <Practise key={question.id} place={{ product: product.id, topic: topic.id, id: ownId }} answer={answer} knew={knew} asker={asker.name} />
         </div>

@@ -1,6 +1,7 @@
 // One log entry: what we did, why, and what else we looked at
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { ButtonLink } from "../../../../components/ui/button";
 import { Icon } from "../../../../components/ui/icon";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
@@ -47,18 +48,21 @@ export function EntryScreen({ entry, note, choices, newer, older }: { entry: Ent
         )}
       </PageTitle>
       <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>
-        <div className={styles.facts}>
+        <ActionLine
+          actions={
+            <>
+              {entry.why && (
+                <ButtonLink href={roundHref("all", { entry: id })}>
+                  <Icon name="play" /> Practise
+                </ButtonLink>
+              )}
+              <EditEntry entry={entry} choices={choices} />
+              <AddToEntry entry={entry} />
+            </>
+          }
+        >
           {category && <Pill>{category}</Pill>}
-          <div className={styles.actions}>
-            {entry.why && (
-              <ButtonLink href={roundHref("all", { entry: id })}>
-                <Icon name="play" /> Practise
-              </ButtonLink>
-            )}
-            <EditEntry entry={entry} choices={choices} />
-            <AddToEntry entry={entry} />
-          </div>
-        </div>
+        </ActionLine>
         {!written.length && (
           <div className={styles.bare}>
             <Empty>Nothing written yet. Use Add to write what you did and why.</Empty>

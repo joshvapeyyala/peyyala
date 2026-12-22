@@ -9,7 +9,7 @@ import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
-import { changesIn } from "../changes";
+import { changesIn } from "../../../../lib/changes";
 import type { Choices } from "../choices";
 import { ENTRY_PARTS, type EntryPart } from "../entry-parts";
 import { entryHref, LOG_PAGE, todoCode } from "../links";

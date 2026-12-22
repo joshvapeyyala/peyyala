@@ -1,27 +1,7 @@
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  color: var(--muted);
-}
-
-.facts code {
-  font: 600 12px var(--code);
-}
-
-/* At the end of the line, over the page's parts */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
-
 .now {
   display: grid;
   gap: 14px;
-  margin: 16px 0 30px;
+  margin: -6px 0 30px;
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 14px;

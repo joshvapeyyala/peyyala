@@ -2,6 +2,7 @@
 // what can go wrong
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -10,7 +11,7 @@ import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { ActorTag } from "../components/actor-tag";
-import { AddStep, EditStep, EditWorkflow } from "../components/workflow-forms";
+import { AddToWorkflow, EditWorkflow } from "../components/workflow-forms";
 import { WithGaps } from "../components/written";
 import { stateOf } from "../groups";
 import { productHref, serviceHref, topicHref, workflowGroupHref, workflowHref, workflowsHref } from "../links";
@@ -74,25 +75,24 @@ export function WorkflowScreen({ product, workflow, group, actors, topics, servi
     { id: "topics", title: "Related topics" },
     { id: "notes", title: "My notes" },
   ];
-  const action = (
-    <>
-      <EditWorkflow product={{ id: product.id, slug }} workflow={workflow} choices={choices} />
-      <AddStep place={place} actors={actors} steps={steps} services={choices.services} />
-    </>
-  );
 
   return (
     <>
       <Trail steps={[{ name: product.name, href: productHref(slug) }, { name: "Workflows", href: workflowsHref(slug) }, { name: group.name, href: inGroup }, { name }]} />
-      <PageTitle title={name} action={action}>
-        {oneLine}
-      </PageTitle>
+      <PageTitle title={name}>{oneLine}</PageTitle>
       <OnThisPage parts={parts}>
-        <div className={styles.facts}>
+        <ActionLine
+          actions={
+            <>
+              <EditWorkflow product={{ id: product.id, slug }} workflow={workflow} actors={actors} choices={choices} />
+              <AddToWorkflow place={place} workflow={workflow} actors={actors} services={choices.services} />
+            </>
+          }
+        >
           <Link href={inGroup}>{group.name}</Link>
           <span>{plural(steps.length, "step")}</span>
           <Pill tone={state.tone}>{state.name}</Pill>
-        </div>
+        </ActionLine>
         <Section id="steps" title="Steps">
           <ol className={styles.steps}>
             <End title="Starts when" text={start} />
@@ -105,7 +105,6 @@ export function WorkflowScreen({ product, workflow, group, actors, topics, servi
                     <div className={styles.head}>
                       <ActorTag actors={actors} id={step.by} />
                       {before && before.by !== step.by && <em>← from {actors.find((actor) => actor.id === before.by)?.name}</em>}
-                      <EditStep place={place} step={step} number={i + 1} actors={actors} steps={steps} services={choices.services} />
                     </div>
                     <p>
                       <WithGaps text={step.does} />

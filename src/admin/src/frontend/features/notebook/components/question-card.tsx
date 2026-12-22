@@ -23,8 +23,8 @@ type QuestionCardProps = {
   result: Result;
   /** Your last answer. Null: not tried. */
   knew: boolean | null;
-  /** Its Edit button */
-  edit: ReactNode;
+  /** Its Edit button, where it has its own */
+  edit?: ReactNode;
   saving: boolean;
   answer: (knew: boolean) => void;
   /** The written answer, if there is one */

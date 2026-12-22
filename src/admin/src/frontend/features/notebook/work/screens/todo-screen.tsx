@@ -1,5 +1,6 @@
 // One to-do: where it stands, why it matters, its steps, and what it's tied to
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
@@ -70,16 +71,19 @@ export function TodoScreen({ todo, note, place, needs, unblocks, entries, choice
       <Trail steps={[{ name: STATUS[status].name, href: statusHref(status) }, { name: title }]} />
       <PageTitle title={title}>{todo.note}</PageTitle>
       <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>
-        <div className={styles.facts}>
+        <ActionLine
+          actions={
+            <>
+              <EditTodo todo={todo} choices={choices} />
+              <AddToTodo todo={todo} choices={choices} />
+            </>
+          }
+        >
           <code>{todoCode(no)}</code>
           {status !== "done" && <Pill tone={URGENCY[urgency].tone}>{URGENCY[urgency].name}</Pill>}
           {category && <Pill>{category}</Pill>}
           {source && <span>From {source}</span>}
-          <div className={styles.actions}>
-            <EditTodo todo={todo} choices={choices} />
-            <AddToTodo todo={todo} choices={choices} />
-          </div>
-        </div>
+        </ActionLine>
         <div className={styles.now}>
           <p>
             <Pill tone={STATUS[status].tone}>{STATUS[status].name}</Pill>

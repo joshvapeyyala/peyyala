@@ -5,8 +5,7 @@ import { PageTitle } from "../../../../components/ui/page-title";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
 import { CategoryCards } from "../../components/category-cards";
-import { AddGroup } from "../components/group-forms";
-import { AddQuestionTo } from "../components/questions";
+import { AddToPart } from "../components/add-buttons";
 import { QuestionSearch } from "../components/question-search";
 import { GROUP_KINDS, toCards, type Group } from "../groups";
 import { productHref } from "../links";
@@ -31,20 +30,14 @@ export function QuestionsScreen({ product, groups, counts, topics }: QuestionsSc
     { name: "You can answer", count: counts.written, of: `of ${counts.all}` },
   ];
   const lines = groups.flatMap((group) => group.items.map(({ id, name, answer, topic }) => ({ id, question: name, answer, asker: group.name, topic: topic.name })));
-  const action = (
-    <>
-      <AddGroup product={place} kind="askers" first={!groups.length} />
-      {groups.length > 0 && <AddQuestionTo product={place} groups={groups.map(({ id, name }) => ({ id, name }))} topics={topics} />}
-    </>
-  );
   return (
     <>
       <Trail steps={[{ name, href: productHref(slug) }, { name: "Questions" }]} />
-      <PageTitle title="Questions" action={action}>
+      <PageTitle title="Questions">
         What people ask about {name}, grouped by who asks. Open one, answer it out loud, then check.
       </PageTitle>
       <Counts counts={numbers} />
-      <QuestionSearch slug={slug} questions={lines}>
+      <QuestionSearch slug={slug} questions={lines} action={<AddToPart product={place} kind="askers" groups={groups.map(({ id, name }) => ({ id, name }))} topics={topics} />}>
         <Section title="Who asks" aside={groups.length ? plural(groups.length, "group") : undefined}>
           {groups.length ? <CategoryCards categories={toCards("askers", place, groups)} done="you can answer" items={GROUP_KINDS.askers.items} /> : <Empty>Nothing yet. Add the first group, like Customers.</Empty>}
         </Section>
