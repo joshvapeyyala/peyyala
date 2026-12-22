@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/frontend/content/address";
 import { currentTemplate, templateParams } from "@/frontend/templates/current";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://peyyala.com"),
-  title: "Joshva Peyyala",
-  description: "I build web apps, start to finish.",
-};
+const title = "Joshva Peyyala";
+const description = "I build web apps, start to finish.";
+
+// The picture a shared link shows is the template's own, so it changes with the template
+export async function generateMetadata(): Promise<Metadata> {
+  const { src, width, height } = (await currentTemplate()).template.sharePicture;
+  return {
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    // The one address search engines list, whatever is added after it (?utm_source=…)
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: title, title, description, url: "/", images: [{ url: src, width, height, alt: `${title}. ${description}` }] },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export const generateStaticParams = templateParams;
 

@@ -9,6 +9,7 @@
     "build:admin": "pnpm --filter @peyyala/admin build",
     "start": "pnpm --filter @peyyala/customer start",
     "start:admin": "pnpm --filter @peyyala/admin start",
+    "share-pictures": "pnpm --filter @peyyala/customer share-pictures",
     "lint": "eslint",
     "typecheck": "pnpm -r typecheck && tsc --noEmit -p src/shared",
     "db:up": "docker compose up -d --wait",
