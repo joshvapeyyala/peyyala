@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
@@ -85,16 +86,16 @@ export function ApiScreen({ plan, group, api, sentBy, checkedWith, features, cho
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "APIs", href: apisHref(slug) }, { name: group.name, href: apiGroupHref(slug, group.id) }, { name: api.path }]} />
-      <div className={styles.method}>
+      <PageTitle title={api.path}>
+        {api.does ?? "What it does isn't written yet. Add it with Edit API."}
+      </PageTitle>
+      <ActionLine actions={<EditApi plan={{ id, slug }} api={api} choices={choices} />}>
         <Pill tone={METHODS[api.method].tone}>{api.method}</Pill>
         <Pill tone={status.tone}>{status.name}</Pill>
-        <small>
+        <span>
           {place.at} of {place.of} in {group.name}
-        </small>
-      </div>
-      <PageTitle title={api.path} action={<EditApi plan={{ id, slug }} api={api} choices={choices} />}>
-        {api.does ?? "What it does isn't written yet. Add it with Edit."}
-      </PageTitle>
+        </span>
+      </ActionLine>
       {api.toFinish.length > 0 && <p className={styles.toFinish}>To finish: {api.toFinish.join(", ")}.</p>}
       <Facts facts={facts} />
       {isWebhook(api) && (

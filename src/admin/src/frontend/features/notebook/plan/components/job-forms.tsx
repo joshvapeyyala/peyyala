@@ -3,7 +3,7 @@
 // The pop-ups that add and change a plan's jobs
 import { deletePlanJob, savePlanJob } from "@/backend/features/notebook/plans/jobs/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
@@ -45,7 +45,7 @@ const read = (form: FormData) => ({
 
 const NEW_JOB: Omit<Facts, "trigger"> = { name: "", when: null, does: null, reads: [], writes: [], ifFails: null, note: null, live: false };
 
-export function AddJob({ plan, trigger, first }: { plan: Place; trigger: Trigger; first: boolean }) {
+export function AddJob({ plan, trigger }: { plan: Place; trigger: Trigger }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -57,26 +57,24 @@ export function AddJob({ plan, trigger, first }: { plan: Place; trigger: Trigger
   }
 
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add a job" about="Work it does by itself, when nobody is clicking." fields={fields({ ...NEW_JOB, trigger })} action="Add job" save={add}>
+    <FormButton look="main" title="Add a job" about="Work it does by itself, when nobody is clicking." fields={fields({ ...NEW_JOB, trigger })} action="Add job" save={add}>
       <Icon name="plus" /> Add job
     </FormButton>
   );
 }
 
-export function EditJob({ plan, job }: { plan: Place; job: Job }) {
+/** Edit's pop-up, in a job's details */
+export function useJobForm(plan: Place) {
   const { save } = useSave(savePlanJob);
   const { removeSoon } = useNotice();
-  const place = { plan: plan.id, id: job.id };
-  return (
-    <FormButton
-      look="small"
-      label={`Edit ${job.name}`}
-      title="Edit the job"
-      fields={fields(job)}
-      save={(form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...job, ...place } })}
-      remove={{ name: "Delete job", run: () => removeSoon({ item: itemOf(plan.id, job.id), text: `Deleted ${job.name}`, remove: () => send(deletePlanJob, place) }) }}
-    >
-      Edit
-    </FormButton>
-  );
+  return (job: Job): Form => {
+    const place = { plan: plan.id, id: job.id };
+    return {
+      kicker: "Editing the job",
+      title: job.name,
+      fields: fields(job),
+      save: (form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...job, ...place } }),
+      remove: { name: "Delete job", run: () => removeSoon({ item: itemOf(plan.id, job.id), text: `Deleted ${job.name}`, remove: () => send(deletePlanJob, place) }) },
+    };
+  };
 }

@@ -24,14 +24,13 @@ type QuestionCardProps = {
   /** Your last answer. Null: not tried. */
   knew: boolean | null;
   /** Its Edit button, where it has its own */
-  edit?: ReactNode;
   saving: boolean;
   answer: (knew: boolean) => void;
   /** The written answer, if there is one */
   children: ReactNode;
 };
 
-export function QuestionCard({ id, question, who, result, knew, edit, saving, answer, children }: QuestionCardProps) {
+export function QuestionCard({ id, question, who, result, knew, saving, answer, children }: QuestionCardProps) {
   const [open, setOpen] = useState(false);
   return (
     <li className={open ? styles.open : undefined} data-item={id}>
@@ -44,7 +43,6 @@ export function QuestionCard({ id, question, who, result, knew, edit, saving, an
           </span>
           <em>{open ? "Hide answer" : "Show answer"}</em>
         </button>
-        {edit}
       </div>
       <div id={`answer-${id}`} className={styles.answer} hidden={!open}>
         {children || <p>No answer written yet.</p>}

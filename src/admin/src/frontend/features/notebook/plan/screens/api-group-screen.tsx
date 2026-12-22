@@ -1,11 +1,13 @@
 // One group of APIs: a line for each, with what it does and who can call it
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { PageTitle } from "../../../../components/ui/page-title";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Row, Rows } from "../../../../components/ui/rows";
 import { Empty, Section } from "../../../../components/ui/section";
 import { WHO, type ApiGroup } from "../apis";
+import { plural } from "../../../../lib/format";
 import { AddApi, EditApiGroup, type ApiChoices } from "../components/api-forms";
 import { itemOf } from "../features";
 import { apiGroupHref, apiHref, apisHref, planHref } from "../links";
@@ -24,18 +26,19 @@ export function ApiGroupScreen({ plan, group, choices, previous, next }: GroupSc
   const live = apis.filter((api) => api.live).length;
   const real = group.id !== OTHER;
   const beside = (other?: Named) => other && { name: other.name, href: apiGroupHref(slug, other.id) };
-  const action = (
+  const actions = (
     <>
       {real && <EditApiGroup plan={place} group={group} apis={apis.length} />}
-      <AddApi plan={place} choices={choices} groupId={real ? group.id : null} first />
+      <AddApi plan={place} groups={choices.groups} groupId={real ? group.id : null} />
     </>
   );
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "APIs", href: apisHref(slug) }, { name: group.name }]} />
-      <PageTitle title={group.name} action={action}>
+      <PageTitle title={group.name}>
         {group.about ?? "What these APIs share isn't written yet. Add it with Edit group."}
       </PageTitle>
+      <ActionLine actions={actions}>{plural(apis.length, "API")}</ActionLine>
       <Section title="APIs" aside={apis.length ? `${live} of ${apis.length} live` : undefined}>
         {apis.length ? (
           <Rows>

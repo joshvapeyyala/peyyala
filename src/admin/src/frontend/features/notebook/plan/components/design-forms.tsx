@@ -16,10 +16,10 @@ import {
   savePlanPart,
 } from "@/backend/features/notebook/plans/design/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton, type PopUpForm } from "../../../../components/ui/form-button";
+import { FormButton, type Form, type PopUpForm } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
-import { useAdded } from "../../../../components/ui/use-added";
+import { useAdded, type Added } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
 import { plural } from "../../../../lib/format";
 import { arrowName, HOW_OPTIONS, KIND_OPTIONS, KINDS, stopsWith, type Arrow, type Decision, type Design, type Flow, type FlowStep, type How, type Kind, type Part } from "../design";
@@ -50,9 +50,7 @@ const readPart = (form: FormData): PartFacts => ({
   dep: textOf(form, "dep"),
 });
 
-export function AddPart({ plan, first, dependencies }: { plan: Place; /** There are none yet */ first: boolean; dependencies: Named[] }) {
-  const added = useAdded();
-
+function addPartForm(plan: Place, dependencies: Named[], added: Added): Form {
   async function add(form: FormData) {
     const facts = readPart(form);
     const answer = await send(savePlanPart, { plan: plan.id, ...facts });
@@ -61,11 +59,13 @@ export function AddPart({ plan, first, dependencies }: { plan: Place; /** There 
     return answer;
   }
 
-  return (
-    <FormButton look={first ? "main" : "plain"} title="Add a part" about="A big piece of the system. It goes in the first free place; drag it where it belongs." fields={partFields({ name: "", kind: "api", does: null, tech: null, ifStops: null, whenBusy: null, dep: null }, dependencies)} action="Add part" save={add}>
-      <Icon name="plus" /> Add part
-    </FormButton>
-  );
+  return {
+    title: "Add a part",
+    about: "A big piece of the system. It goes in the first free place; drag it where it belongs.",
+    fields: partFields({ name: "", kind: "api", does: null, tech: null, ifStops: null, whenBusy: null, dep: null }, dependencies),
+    action: "Add part",
+    save: add,
+  };
 }
 
 /** What else stops with it, said in a line */
@@ -111,9 +111,7 @@ const arrowFields = ({ from, to, how, what, note }: ArrowFacts, parts: Part[]): 
 };
 const readArrow = (form: FormData): ArrowFacts => ({ from: textOf(form, "from"), to: textOf(form, "to"), how: textOf(form, "how") as How, what: textOf(form, "what"), note: textOf(form, "note") });
 
-export function AddArrow({ plan, parts }: { plan: Place; parts: Part[] }) {
-  const added = useAdded();
-
+function addArrowForm(plan: Place, parts: Part[], added: Added): Form {
   async function add(form: FormData) {
     const facts = readArrow(form);
     const answer = await send(savePlanArrow, { plan: plan.id, ...facts });
@@ -122,12 +120,7 @@ export function AddArrow({ plan, parts }: { plan: Place; parts: Part[] }) {
     return answer;
   }
 
-  if (parts.length < 2) return null;
-  return (
-    <FormButton title="Add an arrow" about="One part talking to another." fields={arrowFields({ from: parts[0].id, to: parts[1].id, how: "call", what: null, note: null }, parts)} action="Add arrow" save={add}>
-      <Icon name="plus" /> Add arrow
-    </FormButton>
-  );
+  return { title: "Add an arrow", about: "One part talking to another.", fields: arrowFields({ from: parts[0].id, to: parts[1].id, how: "call", what: null, note: null }, parts), action: "Add arrow", save: add };
 }
 
 /** The pop-up for an arrow: change it, or delete it and its flow steps */
@@ -150,9 +143,7 @@ export function useArrowForm(plan: Place, arrow: Arrow, { parts, flows }: { part
 
 const flowFields = (name: string): Field[] => [{ kind: "text", name: "name", label: "Name", hint: "what someone does", value: name, max: 120, example: "e.g. Sign in" }];
 
-export function AddFlow({ plan }: { plan: Place }) {
-  const added = useAdded();
-
+function addFlowForm(plan: Place, added: Added): Form {
   async function add(form: FormData) {
     const name = textOf(form, "name");
     const answer = await send(savePlanFlow, { plan: plan.id, name });
@@ -161,37 +152,7 @@ export function AddFlow({ plan }: { plan: Place }) {
     return answer;
   }
 
-  return (
-    <FormButton look="small" title="Add a flow" about="One thing someone does. Its steps go along the arrows, in order." fields={flowFields("")} action="Add flow" save={add}>
-      <Icon name="plus" /> New flow
-    </FormButton>
-  );
-}
-
-export function EditFlow({ plan, flow }: { plan: Place; flow: Flow }) {
-  const { save } = useSave(savePlanFlow);
-  const { removeSoon } = useNotice();
-  const router = useRouter();
-  const { id, name, steps } = flow;
-  const place = { plan: plan.id, id };
-
-  function remove() {
-    router.push(diagramHref(plan.slug), { scroll: false });
-    removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanFlow, place), back: () => router.push(diagramHref(plan.slug, id), { scroll: false }) });
-  }
-
-  return (
-    <FormButton
-      look="small"
-      title="Edit the flow"
-      about={steps.length ? `${plural(steps.length, "step")}. Each is edited where it is.` : "No steps yet."}
-      fields={flowFields(name)}
-      save={(form) => save({ ...place, name: textOf(form, "name") }, { said: "Saved the flow", undo: { ...place, name } })}
-      remove={{ name: "Delete flow", run: remove }}
-    >
-      <Icon name="edit" /> Edit flow
-    </FormButton>
-  );
+  return { title: "Add a flow", about: "One thing someone does. Its steps go along the arrows, in order.", fields: flowFields(""), action: "Add flow", save: add };
 }
 
 const cut = (text: string) => (text.length > 52 ? `${text.slice(0, 50)}…` : text);
@@ -217,9 +178,8 @@ function stepFields({ flow, parts, arrows }: StepsProps, step: Partial<FlowStep>
 }
 const readStep = (form: FormData) => ({ arrowId: textOf(form, "arrowId"), say: textOf(form, "say"), at: Number(textOf(form, "at")) });
 
-export function AddFlowStep(props: StepsProps) {
-  const { plan, flow, arrows } = props;
-  const added = useAdded();
+function addStepForm(props: StepsProps, added: Added): Form {
+  const { plan, flow } = props;
   const place = { plan: plan.id, flow: flow.id };
 
   async function add(form: FormData) {
@@ -229,30 +189,69 @@ export function AddFlowStep(props: StepsProps) {
     return answer;
   }
 
-  if (!arrows.length) return null;
+  return { title: "Add a step", about: `A step in ${flow.name}: what goes along one arrow.`, fields: stepFields(props, {}, flow.steps.length), action: "Add step", save: add };
+}
+
+/** The one Edit on the design, once a flow is picked: the flow, or any of its steps */
+export function EditFlow(props: StepsProps) {
+  const { plan, flow, parts, arrows } = props;
+  const { save } = useSave(savePlanFlow);
+  const { save: saveStep } = useSave(savePlanFlowStep);
+  const { removeSoon } = useNotice();
+  const router = useRouter();
+  const { id, name, steps } = flow;
+  const place = { plan: plan.id, id };
+
+  function remove() {
+    router.push(diagramHref(plan.slug), { scroll: false });
+    removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanFlow, place), back: () => router.push(diagramHref(plan.slug, id), { scroll: false }) });
+  }
+
+  const flowForm: Form = {
+    title: "Edit the flow",
+    fields: flowFields(name),
+    save: (form) => save({ ...place, name: textOf(form, "name") }, { said: "Saved the flow", undo: { ...place, name } }),
+    remove: { name: "Delete flow", run: remove },
+  };
+  const stepForm = (step: FlowStep, at: number): Form => {
+    const own = { plan: plan.id, flow: id, id: step.id };
+    return {
+      title: `Edit step ${at + 1}`,
+      fields: stepFields(props, step, at),
+      save: (form) => saveStep({ ...own, ...readStep(form) }, { said: `Saved step ${at + 1}`, undo: { ...own, arrowId: step.arrowId, say: step.say, at } }),
+      remove: { name: "Delete step", run: () => removeSoon({ item: itemOf(plan.id, id, step.id), text: `Deleted step ${at + 1}`, remove: () => send(deletePlanFlowStep, own) }) },
+    };
+  };
+
+  const tabs = [
+    { name: `The flow: ${name}`, form: flowForm },
+    ...steps.map((step, at) => ({ group: "Steps", name: `${at + 1}. ${cut(step.say ?? arrowName(parts, arrows.find((arrow) => arrow.id === step.arrowId) ?? { from: "", to: "" }))}`, item: itemOf(plan.id, id, step.id), form: stepForm(step, at) })),
+  ];
   return (
-    <FormButton look="small" title="Add a step" about={`A step in ${flow.name}: what goes along one arrow.`} fields={stepFields(props, {}, flow.steps.length)} action="Add step" save={add}>
-      <Icon name="plus" /> Add step
+    <FormButton {...flowForm} {...(tabs.length > 1 && { tabs, pick: "What to edit" })}>
+      <Icon name="edit" /> Edit flow
     </FormButton>
   );
 }
 
-export function EditFlowStep({ step, number, ...props }: StepsProps & { step: FlowStep; number: number }) {
-  const { save } = useSave(savePlanFlowStep);
-  const { removeSoon } = useNotice();
-  const { plan, flow } = props;
-  const { id, arrowId, say } = step;
-  const place = { plan: plan.id, flow: flow.id, id };
+/** The one Add on the design. Arrows and flows need two parts; a step needs a flow picked and an arrow to go along. */
+export function AddToDesign({ plan, design, flow }: { plan: Place; design: Design; flow?: Flow }) {
+  const added = useAdded();
+  const { parts, arrows, dependencies } = design;
+  const part = addPartForm(plan, dependencies, added);
+  const tabs = [
+    { name: "Part", form: part },
+    ...(parts.length > 1
+      ? [
+          { name: "Arrow", form: addArrowForm(plan, parts, added) },
+          { name: "Flow", form: addFlowForm(plan, added) },
+        ]
+      : []),
+    ...(flow && arrows.length ? [{ name: "Step", form: addStepForm({ plan, flow, parts, arrows }, added) }] : []),
+  ];
   return (
-    <FormButton
-      look="small"
-      label={`Edit step ${number}`}
-      title={`Edit step ${number}`}
-      fields={stepFields(props, step, number - 1)}
-      save={(form) => save({ ...place, ...readStep(form) }, { said: `Saved step ${number}`, undo: { ...place, arrowId, say, at: number - 1 } })}
-      remove={{ name: "Delete step", run: () => removeSoon({ item: itemOf(plan.id, flow.id, id), text: `Deleted step ${number}`, remove: () => send(deletePlanFlowStep, place) }) }}
-    >
-      Edit
+    <FormButton look="main" {...part} tabs={tabs.length > 1 ? tabs : undefined}>
+      <Icon name="plus" /> Add
     </FormButton>
   );
 }
@@ -267,7 +266,7 @@ const decisionFields = ({ chose, why, insteadOf }: DecisionFacts): Field[] => [
 ];
 const readDecision = (form: FormData): DecisionFacts => ({ chose: textOf(form, "chose"), why: textOf(form, "why"), insteadOf: textOf(form, "insteadOf") });
 
-export function AddDecision({ plan, first }: { plan: Place; first: boolean }) {
+export function AddDecision({ plan }: { plan: Place }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -278,27 +277,24 @@ export function AddDecision({ plan, first }: { plan: Place; first: boolean }) {
   }
 
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add a decision" about="A big choice, and why, so whoever works on it next knows." fields={decisionFields({ chose: "", why: null, insteadOf: null })} action="Add decision" save={add}>
+    <FormButton look="main" title="Add a decision" about="A big choice, and why, so whoever works on it next knows." fields={decisionFields({ chose: "", why: null, insteadOf: null })} action="Add decision" save={add}>
       <Icon name="plus" /> Add decision
     </FormButton>
   );
 }
 
-export function EditDecision({ plan, decision }: { plan: Place; decision: Decision }) {
+/** Edit's pop-up, in a decision's details */
+export function useDecisionForm(plan: Place) {
   const { save } = useSave(savePlanDecision);
   const { removeSoon } = useNotice();
-  const { id, chose, why, insteadOf } = decision;
-  const place = { plan: plan.id, id };
-  return (
-    <FormButton
-      look="small"
-      label={`Edit: ${chose}`}
-      title="Edit the decision"
-      fields={decisionFields(decision)}
-      save={(form) => save({ ...place, ...readDecision(form) }, { said: "Saved the decision", undo: { ...place, chose, why, insteadOf } })}
-      remove={{ name: "Delete decision", run: () => removeSoon({ item: itemOf(plan.id, id), text: "Deleted the decision", remove: () => send(deletePlanDecision, place) }) }}
-    >
-      Edit
-    </FormButton>
-  );
+  return (decision: Decision): Form => {
+    const { id, chose, why, insteadOf } = decision;
+    const place = { plan: plan.id, id };
+    return {
+      title: "Edit the decision",
+      fields: decisionFields(decision),
+      save: (form) => save({ ...place, ...readDecision(form) }, { said: "Saved the decision", undo: { ...place, chose, why, insteadOf } }),
+      remove: { name: "Delete decision", run: () => removeSoon({ item: itemOf(plan.id, id), text: "Deleted the decision", remove: () => send(deletePlanDecision, place) }) },
+    };
+  };
 }

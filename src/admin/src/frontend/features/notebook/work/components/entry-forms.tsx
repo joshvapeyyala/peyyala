@@ -9,11 +9,11 @@ import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
-import { changesIn } from "../../../../lib/changes";
+import { changesIn, ticked } from "../../../../lib/changes";
 import type { Choices } from "../choices";
 import { ENTRY_PARTS, type EntryPart } from "../entry-parts";
 import { entryHref, LOG_PAGE, todoCode } from "../links";
-import { partFields, readPart } from "./part-fields";
+import { partFields, readPart } from "../../components/part-fields";
 
 export type EditableEntry = { id: string; day: string; title: string; categoryId: string | null; todoId: string | null; topics: string[] } & Record<EntryPart, string | null>;
 
@@ -99,7 +99,7 @@ export function EditEntry({ entry, choices }: { entry: EditableEntry; choices: C
   function saveAll(form: FormData) {
     const { before, after } = changesIn<Omit<EditableEntry, "id">>(
       { day, title, categoryId, todoId, what, why, instead, topics },
-      { ...read(form, [...FACTS, ...PARTS]), topics: form.getAll("topics").map(String) },
+      { ...read(form, [...FACTS, ...PARTS]), topics: ticked(form, "topics", topics) },
     );
     return save({ id, ...after }, { said: "Saved the log entry", undo: { id, ...before } });
   }

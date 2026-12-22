@@ -1,12 +1,16 @@
 // One table: what one row is, what it points to, and its columns
 import Link from "next/link";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { PageTitle } from "../../../../components/ui/page-title";
+import { Icon } from "../../../../components/ui/icon";
+import { OpenButton } from "../../../../components/ui/opens";
 import { Pill } from "../../../../components/ui/pill";
 import { PreviousNext } from "../../../../components/ui/previous-next";
 import { Empty, Section } from "../../../../components/ui/section";
 import { plural } from "../../../../lib/format";
-import { AddColumn, EditColumn, EditTable } from "../components/table-forms";
+import { OpenColumns } from "../components/opened";
+import { AddColumn, EditTable } from "../components/table-forms";
 import { itemOf } from "../features";
 import type { ApiLine } from "../apis";
 import { apiHref, jobsHref, planHref, tableGroupHref, tableHref, tablesHref } from "../links";
@@ -48,7 +52,7 @@ export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, jo
     },
   ];
   const beside = (other?: { name: string }) => other && { name: other.name, href: tableHref(slug, other.name) };
-  const action = (
+  const actions = (
     <>
       <EditTable plan={place} table={table} groups={groups} />
       <AddColumn plan={place} table={table} targets={targets} />
@@ -57,9 +61,10 @@ export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, jo
   return (
     <>
       <Trail steps={[{ name, href: planHref(slug) }, { name: "Tables", href: tablesHref(slug) }, { name: table.name }]} />
-      <PageTitle title={table.name} action={action}>
+      <PageTitle title={table.name}>
         {table.about ?? "What one row is isn't written yet. Add it with Edit table."}
       </PageTitle>
+      <ActionLine actions={actions}>{plural(table.columns.length, "column")}</ActionLine>
       <dl className={styles.facts}>
         {facts.map(({ name, value }) => (
           <div key={name}>
@@ -68,50 +73,56 @@ export function TableScreen({ plan, table, card, groups, pointedToBy, usedBy, jo
           </div>
         ))}
       </dl>
-      <Section title="Columns" aside={table.columns.length ? `${plural(table.columns.length, "column")} · ${live} live` : undefined}>
+      <Section title="Columns" aside={table.columns.length ? `${live} of ${table.columns.length} live` : undefined}>
         {table.columns.length ? (
-          <div className={styles.table}>
-            <div className={styles.head} aria-hidden="true">
-              <span>Column</span>
-              <span>Type</span>
-              <span>Points to</span>
-              <span>Status</span>
-              <span />
+          <OpenColumns plan={place} table={table} targets={targets}>
+            <div className={styles.table}>
+              <div className={styles.head} aria-hidden="true">
+                <span>Column</span>
+                <span>Type</span>
+                <span>Points to</span>
+                <span>Status</span>
+                <span />
+              </div>
+              <ul>
+                {table.columns.map((column) => {
+                  const own = statusOf(column.live);
+                  return (
+                    <li key={column.id} className={styles.row} data-item={itemOf(id, table.id, column.id)}>
+                      <div className={styles.name}>
+                        <b>
+                          <OpenButton id={column.id}>{column.name}</OpenButton>
+                        </b>
+                        {RULES.filter((rule) => column[rule.id]).map((rule) => (
+                          <span key={rule.id} className={rule.id === "key" ? styles.key : styles.tag}>
+                            {rule.tag}
+                          </span>
+                        ))}
+                        {column.note && <p>{column.note}</p>}
+                      </div>
+                      <div className={styles.type}>
+                        <span className={styles.label}>Type</span>
+                        {column.type}
+                        {column.values && <small>{column.values}</small>}
+                        {column.default && <small>starts as {column.default}</small>}
+                      </div>
+                      <div className={styles.points}>
+                        <span className={styles.label}>Points to</span>
+                        {column.pointsTo ? <Link href={tableHref(slug, tableOf(column.pointsTo))}>{column.pointsTo}</Link> : <i>—</i>}
+                        {column.onDelete && <small>{column.onDelete === "cascade" ? "deleted with it" : "emptied when it's deleted"}</small>}
+                      </div>
+                      <div>
+                        <Pill tone={own.tone}>{own.name}</Pill>
+                      </div>
+                      <span className={styles.go}>
+                        <Icon name="open" />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <ul>
-              {table.columns.map((column) => {
-                const own = statusOf(column.live);
-                return (
-                  <li key={column.id} className={styles.row} data-item={itemOf(id, table.id, column.id)}>
-                    <div className={styles.name}>
-                      <b>{column.name}</b>
-                      {RULES.filter((rule) => column[rule.id]).map((rule) => (
-                        <span key={rule.id} className={rule.id === "key" ? styles.key : styles.tag}>
-                          {rule.tag}
-                        </span>
-                      ))}
-                      {column.note && <p>{column.note}</p>}
-                    </div>
-                    <div className={styles.type}>
-                      <span className={styles.label}>Type</span>
-                      {column.type}
-                      {column.values && <small>{column.values}</small>}
-                      {column.default && <small>starts as {column.default}</small>}
-                    </div>
-                    <div className={styles.points}>
-                      <span className={styles.label}>Points to</span>
-                      {column.pointsTo ? <Link href={tableHref(slug, tableOf(column.pointsTo))}>{column.pointsTo}</Link> : <i>—</i>}
-                      {column.onDelete && <small>{column.onDelete === "cascade" ? "deleted with it" : "emptied when it's deleted"}</small>}
-                    </div>
-                    <div>
-                      <Pill tone={own.tone}>{own.name}</Pill>
-                    </div>
-                    <EditColumn plan={place} table={table} targets={targets} column={column} />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          </OpenColumns>
         ) : (
           <Empty>No columns yet. Add one for each thing a row keeps.</Empty>
         )}

@@ -24,27 +24,27 @@ export function ProductsScreen({ products }: { products: Product[] }) {
       {products.length > 0 && <Counts counts={counts} />}
       <ActionLine actions={<AddProduct />}>{plural(products.length, "product")}</ActionLine>
       {products.length ? (
-          <ul className={styles.cards}>
-            {products.map(({ id, slug, name, emoji, status, oneLine, category, address, checks }) => (
-              <li key={id} data-item={id}>
-                <span className={styles.emoji} aria-hidden="true">
-                  {emoji}
-                </span>
-                <div className={styles.name}>
-                  <h2>
-                    <Link href={productHref(slug)}>{name}</Link>
-                  </h2>
-                  {category && <small>{category}</small>}
-                </div>
-                <Pill tone={STATUS[status].tone}>{STATUS[status].name}</Pill>
-                {oneLine && <p>{oneLine}</p>}
-                <footer>
-                  <span>{address ?? "No address yet"}</span>
-                  {checks.length > 0 && <b>{plural(checks.length, "fact")} to check</b>}
-                </footer>
-              </li>
-            ))}
-          </ul>
+        <ul className={styles.cards}>
+          {products.map(({ id, slug, name, emoji, status, oneLine, category, address, checks }) => (
+            <li key={id} data-item={id}>
+              <span className={styles.emoji} aria-hidden="true">
+                {emoji}
+              </span>
+              <div className={styles.name}>
+                <h2>
+                  <Link href={productHref(slug)}>{name}</Link>
+                </h2>
+                {category && <small>{category}</small>}
+              </div>
+              <Pill tone={STATUS[status].tone}>{STATUS[status].name}</Pill>
+              {oneLine && <p>{oneLine}</p>}
+              <footer>
+                <span>{address ?? "No address yet"}</span>
+                {checks.length > 0 && <b>{plural(checks.length, "fact")} to check</b>}
+              </footer>
+            </li>
+          ))}
+        </ul>
       ) : (
         <Empty>No products yet. Add the first one.</Empty>
       )}

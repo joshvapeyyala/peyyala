@@ -9,13 +9,13 @@ import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
-import { changesIn } from "../../../../lib/changes";
+import { changesIn, ticked } from "../../../../lib/changes";
 import type { Choices, TodoChoices } from "../choices";
 import { TODO_PAGE, todoCode, todoHref } from "../links";
 import { STATUS, URGENCY, type Urgency } from "../statuses";
 import { TODO_PARTS } from "../todo-parts";
 import { useAddEntry, type EntryTodo } from "./entry-forms";
-import { partFields, readPart } from "./part-fields";
+import { partFields, readPart } from "../../components/part-fields";
 
 export type EditableTodo = {
   id: string;
@@ -140,7 +140,7 @@ export function EditTodo({ todo, choices }: { todo: EditableTodo; choices: TodoC
   function saveAll(form: FormData) {
     const { before, after } = changesIn<Omit<EditableTodo, "id" | "no">>(
       { title, note, urgency, categoryId, source, dueOn, notBefore, why, steps, needs, topics },
-      { ...factsOf(form), why: textOf(form, "why"), steps: stepsOf(textOf(form, "steps"), steps), needs: form.getAll("needs").map(String), topics: form.getAll("topics").map(String) },
+      { ...factsOf(form), why: textOf(form, "why"), steps: stepsOf(textOf(form, "steps"), steps), needs: ticked(form, "needs", needs), topics: ticked(form, "topics", topics) },
     );
     return save({ id, ...after }, { said: `Saved ${todoCode(no)}`, undo: { id, ...before } });
   }

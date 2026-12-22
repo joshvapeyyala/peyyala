@@ -3,12 +3,12 @@
 // The pop-ups that add and change a plan's dependencies
 import { deletePlanDependency, savePlanDependency } from "@/backend/features/notebook/plans/dependencies/actions";
 import { textOf, type Field } from "../../../../components/ui/fields";
-import { FormButton } from "../../../../components/ui/form-button";
+import { FormButton, type Form } from "../../../../components/ui/form-button";
 import { Icon } from "../../../../components/ui/icon";
 import { useNotice } from "../../../../components/ui/notice";
 import { useAdded } from "../../../../components/ui/use-added";
 import { send, useSave } from "../../../../components/ui/use-save";
-import { DEPENDENCY_KIND_OPTIONS, DEPENDENCY_KINDS, isSized, RUN_OPTIONS, type Dependency, type DependencyKind, type Runs } from "../dependencies";
+import { DEPENDENCY_KIND_OPTIONS, isSized, RUN_OPTIONS, type Dependency, type DependencyKind, type Runs } from "../dependencies";
 import { itemOf } from "../features";
 import { dependencyKindHref } from "../links";
 import { PLAN_STATUS } from "../plan";
@@ -62,7 +62,7 @@ function read(form: FormData) {
   };
 }
 
-export function AddDependency({ plan, kind, first }: { plan: Place; /** Picked when it opens */ kind: DependencyKind; first: boolean }) {
+export function AddDependency({ plan, kind }: { plan: Place; /** Picked when it opens */ kind: DependencyKind }) {
   const added = useAdded();
 
   async function add(form: FormData) {
@@ -74,7 +74,7 @@ export function AddDependency({ plan, kind, first }: { plan: Place; /** Picked w
   }
 
   return (
-    <FormButton look={first ? "main" : "plain"} title="Add a dependency" about="Something it relies on that someone else makes or runs." fields={fields({ ...NOTHING, kind, runs: kind === "tools" ? "build" : null })} action="Add dependency" save={add}>
+    <FormButton look="main" title="Add a dependency" about="Something it relies on that someone else makes or runs." fields={fields({ ...NOTHING, kind, runs: kind === "tools" ? "build" : null })} action="Add dependency" save={add}>
       <Icon name="plus" /> Add dependency
     </FormButton>
   );
@@ -83,26 +83,20 @@ export function AddDependency({ plan, kind, first }: { plan: Place; /** Picked w
 /** A number as the form had it, so Undo puts the same back */
 const typed = (number: number | null) => number?.toString() ?? "";
 
-export function EditDependency({ plan, dependency }: { plan: Place; dependency: Dependency }) {
+/** Edit's pop-up, in a dependency's details */
+export function useDependencyForm(plan: Place) {
   const { save } = useSave(savePlanDependency);
   const { removeSoon } = useNotice();
-  const { id, name, usedBy, settings, kind, does, live, version, cost, url, ifDown, note, runs, kb, diskMb } = dependency;
-  const place = { plan: plan.id, id };
-  const undo = { kind, name, does, live, version, cost, url, ifDown, note, runs: runs ?? ("" as const), kb: typed(kb), diskMb: typed(diskMb) };
-  return (
-    <FormButton
-      look="small"
-      label={`Edit: ${name}`}
-      title={name}
-      about={`${DEPENDENCY_KINDS[kind].short}. ${usedBy.length ? `In the design: ${usedBy.join(", ")}.` : "No part of the design is built with it."}${settings.length ? ` Settings: ${settings.join(", ")}.` : ""}`}
-      fields={fields(dependency)}
-      save={(form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...place, ...undo } })}
-      remove={{
-        name: "Delete dependency",
-        run: () => removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanDependency, place) }),
-      }}
-    >
-      Edit
-    </FormButton>
-  );
+  return (dependency: Dependency): Form => {
+    const { id, name, kind, does, live, version, cost, url, ifDown, note, runs, kb, diskMb } = dependency;
+    const place = { plan: plan.id, id };
+    const undo = { kind, name, does, live, version, cost, url, ifDown, note, runs: runs ?? ("" as const), kb: typed(kb), diskMb: typed(diskMb) };
+    return {
+      kicker: "Editing the dependency",
+      title: name,
+      fields: fields(dependency),
+      save: (form) => save({ ...place, ...read(form) }, { said: `Saved ${textOf(form, "name")}`, undo: { ...place, ...undo } }),
+      remove: { name: "Delete dependency", run: () => removeSoon({ item: itemOf(plan.id, id), text: `Deleted ${name}`, remove: () => send(deletePlanDependency, place) }) },
+    };
+  };
 }

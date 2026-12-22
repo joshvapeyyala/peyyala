@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Trail } from "../../../../components/frame/trail";
+import { ActionLine } from "../../../../components/ui/action-line";
 import { ButtonLink } from "../../../../components/ui/button";
 import { Icon } from "../../../../components/ui/icon";
 import { OnThisPage } from "../../../../components/ui/on-this-page";
@@ -15,8 +16,8 @@ import { formatDay } from "../../../../lib/format";
 import { Note } from "../../components/note";
 import { Topics } from "../../components/topics";
 import { entryHref, todoCode, todoHref } from "../../work/links";
-import { AddQuestion, Questions, type Question } from "../components/questions";
-import { EditRelated, EditTopic, EditTopicPart, type EditableTopic } from "../components/topic-forms";
+import { Questions, type Question } from "../components/questions";
+import { AddToTopic, EditTopic, type EditableTopic } from "../components/topic-forms";
 import { categoryHref, roundHref, topicHref } from "../links";
 import { TOPIC_STATE, type TopicState } from "../states";
 import { isWritten, TOPIC_PARTS, type TopicWords } from "../topic-parts";
@@ -34,7 +35,7 @@ type TopicScreenProps = {
   previous?: Named;
   next?: Named;
 };
-type PagePart = { id: string; title: string; aside?: ReactNode; action?: ReactNode; body: ReactNode };
+type PagePart = { id: string; title: string; aside?: ReactNode; body: ReactNode };
 
 const beside = (topic?: Named) => topic && { name: topic.name, href: topicHref(topic.id) };
 
@@ -64,23 +65,17 @@ function Written({ topic, part }: { topic: TopicWords; part: (typeof TOPIC_PARTS
 export function TopicScreen({ topic, category, note, related, cameUp, choices, previous, next }: TopicScreenProps) {
   const { id, name, oneLine, questions, state, counts } = topic;
   const { todos, entries } = cameUp;
-  const unwritten = TOPIC_PARTS.filter((part) => !isWritten(topic, part.id));
 
   const parts: PagePart[] = TOPIC_PARTS.filter((part) => isWritten(topic, part.id)).map((part) => ({
     id: part.id,
     title: part.title,
-    action: <EditTopicPart topic={topic} part={part.id} />,
     body: <Written topic={topic} part={part} />,
   }));
-  if (unwritten.length) {
-    const buttons = unwritten.map((part) => <EditTopicPart key={part.id} topic={topic} part={part.id} />);
-    parts.push({ id: "unwritten", title: "Still to write", body: <div className={styles.unwritten}>{buttons}</div> });
-  }
+  if (!parts.length) parts.push({ id: "unwritten", title: "What it is", body: <Empty>Nothing written yet. Add the first section, like What it is.</Empty> });
   parts.push({
     id: "questions",
     title: "Check yourself",
     aside: counts.all ? `${counts.knew} of ${counts.all} you can answer` : undefined,
-    action: <AddQuestion topicId={id} />,
     body: questions.length ? (
       <>
         <p className={styles.hint}>Answer out loud first, then show the answer.</p>
@@ -108,34 +103,33 @@ export function TopicScreen({ topic, category, note, related, cameUp, choices, p
     parts.push({ id: "came-up", title: "Where it came up", body });
   }
   parts.push(
-    { id: "related", title: "Related", action: <EditRelated topic={topic} groups={choices.related} />, body: related.length ? <Topics topics={related} /> : <Empty>No related topics yet.</Empty> },
+    { id: "related", title: "Related", body: related.length ? <Topics topics={related} /> : <Empty>No related topics yet.</Empty> },
     { id: "notes", title: "My notes", body: <Note key={id} name={`topic/${id}`} label="My notes" body={note} example="How you'd explain it, what tripped you up, what to read next…" /> },
   );
 
-  const action = (
+  const actions = (
     <>
-      <EditTopic topic={topic} categories={choices.categories} />
       {questions.length > 0 && (
-        <ButtonLink look="main" href={roundHref("all", { topic: id })}>
+        <ButtonLink href={roundHref("all", { topic: id })}>
           <Icon name="play" /> Practise
         </ButtonLink>
       )}
+      <EditTopic topic={topic} questions={questions} categories={choices.categories} others={choices.related} />
+      <AddToTopic topic={topic} />
     </>
   );
 
   return (
     <>
       <Trail steps={[{ name: category.name, href: categoryHref(category.id) }, { name }]} />
-      <PageTitle title={name} action={action}>
-        {oneLine}
-      </PageTitle>
+      <PageTitle title={name}>{oneLine}</PageTitle>
       <OnThisPage parts={parts.map(({ id, title }) => ({ id, title }))}>
-        <div className={styles.facts}>
+        <ActionLine actions={actions}>
           <Link href={categoryHref(category.id)}>{category.name}</Link>
           <Pill tone={TOPIC_STATE[state].tone}>{TOPIC_STATE[state].name}</Pill>
-        </div>
-        {parts.map(({ id, title, aside, action, body }) => (
-          <Section key={id} id={id} title={title} aside={aside} action={action}>
+        </ActionLine>
+        {parts.map(({ id, title, aside, body }) => (
+          <Section key={id} id={id} title={title} aside={aside}>
             {body}
           </Section>
         ))}

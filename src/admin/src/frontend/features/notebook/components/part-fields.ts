@@ -1,6 +1,6 @@
 // The Add pop-ups' boxes: pick a part that isn't written yet, and write it
-import { wrong } from "../../../../components/call-api";
-import { textOf, type Field } from "../../../../components/ui/fields";
+import { wrong } from "../../../components/call-api";
+import { textOf, type Field } from "../../../components/ui/fields";
 
 type Part<Id extends string> = { id: Id; title: string; example: string };
 
