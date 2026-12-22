@@ -1,9 +1,24 @@
 .facts {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
   margin-bottom: 26px;
+}
+
+/* At the end of the line, over the page's parts */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .todo:hover {
   color: var(--brand);
   text-decoration: underline;
+}
+
+.bare {
+  margin-bottom: 30px;
 }
