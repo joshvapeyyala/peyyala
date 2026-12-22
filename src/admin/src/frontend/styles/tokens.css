@@ -43,27 +43,39 @@
 /* A bigger screen shows everything bigger, so a page fills it as it does a
    laptop's. The body takes the zoom (base.css). Screen heights don't follow
    it: divide them, as in calc(80vh / var(--zoom)). */
-@media (min-width: 1600px) {
+@media (min-width: 1440px) {
+  :root {
+    --zoom: 1.05;
+  }
+}
+
+@media (min-width: 1520px) {
   :root {
     --zoom: 1.1;
   }
 }
 
-@media (min-width: 1760px) {
+@media (min-width: 1600px) {
   :root {
-    --zoom: 1.2;
+    --zoom: 1.15;
   }
 }
 
-@media (min-width: 1900px) {
+@media (min-width: 1760px) {
   :root {
     --zoom: 1.25;
   }
 }
 
+@media (min-width: 1900px) {
+  :root {
+    --zoom: 1.4;
+  }
+}
+
 @media (min-width: 2240px) {
   :root {
-    --zoom: 1.45;
+    --zoom: 1.5;
   }
 }
 
