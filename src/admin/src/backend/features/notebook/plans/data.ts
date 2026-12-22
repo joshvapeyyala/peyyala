@@ -7,7 +7,7 @@ import { db } from "@/backend/lib/db";
 import { requireAdmin } from "@/backend/lib/session";
 import { beside } from "../learn/data";
 import { withToFinish as apisToFinish, isWebhook } from "./apis/rules";
-import { BUILT_BY_YOU, buildingOf, checksOf, columnsToAdd } from "./check/rules";
+import { BUILT_BY_YOU, buildingOf, checksOf, columnsToAdd, startOf } from "./check/rules";
 import { canGoDown, withToFinish as dependenciesToFinish } from "./dependencies/rules";
 import { withToFinish } from "./design/rules";
 import { withToFinish as jobsToFinish } from "./jobs/rules";
@@ -511,6 +511,9 @@ async function checkCounts(found: Loaded) {
     all: built.reduce((sum, { all }) => sum + all, 0),
   };
 }
+
+/** Every plan, with how far it's planned and what to do first */
+export const getPlanStarts = async () => Promise.all((await loadPlans()).map(async (found) => ({ slug: found.plan.slug, name: found.plan.name, ...startOf(await checkedOf(found)) })));
 
 export async function getPlanCheck(slug: string) {
   const found = await findPlan(slug);

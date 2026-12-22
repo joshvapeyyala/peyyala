@@ -10,6 +10,8 @@ import { getNote } from "../notes/data";
 import { daysFrom, sortOut, STATUSES, waitingOn } from "./rules";
 
 const DONE_LATELY_DAYS = 30;
+/** How far ahead Home looks, today included */
+const HOME_DAYS = 15;
 
 /** Everything once per request, however many parts of the page ask */
 const load = cache(async () => {
@@ -83,6 +85,23 @@ export async function getWorkOverview() {
     comingUp: comingUp(work),
     done: done.slice(0, 5),
     log: log.slice(0, 3),
+  };
+}
+
+/** What Home shows: what's in progress, what's due soon or late, and what you finished since Monday */
+export async function getWorkDay() {
+  const work = await load();
+  const { today, all, lists } = work;
+  const sinceMonday = (new Date(today).getUTCDay() + 6) % 7;
+  return {
+    today,
+    days: HOME_DAYS,
+    inProgress: lists.progress,
+    due: all
+      .filter(({ status, dueInDays }) => status !== "done" && dueInDays !== undefined && dueInDays < HOME_DAYS)
+      .sort((a, b) => a.dueInDays! - b.dueInDays!)
+      .map((todo) => ({ ...todo, waitsFor: todo.needs.map((need) => all.find(({ id }) => id === need)).find((need) => need && need.state !== "done")?.no })),
+    finished: lists.done.filter(({ doneOn }) => doneOn && daysFrom(doneOn, today) <= sinceMonday).map((todo) => ({ ...todo, logged: entriesOf(work, todo.id).length > 0 })),
   };
 }
 

@@ -1,0 +1,166 @@
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.urgent {
+  background: var(--dot-urgent);
+}
+
+.soon {
+  background: var(--dot-soon);
+}
+
+.whenever {
+  background: var(--dot-whenever);
+}
+
+.key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.road {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.days {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.days > div {
+  min-height: 96px;
+  padding: 12px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.days > div + div {
+  border-left: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+
+.days .weekend {
+  background: color-mix(in srgb, var(--grid) 60%, transparent);
+}
+
+.days b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 2px auto 0;
+  color: var(--ink);
+  font: 500 17px var(--serif);
+}
+
+.days .today b {
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 15px;
+}
+
+.days p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.days .dot {
+  width: 12px;
+  height: 12px;
+}
+
+.dues {
+  columns: 2;
+  column-gap: 36px;
+  margin: 0;
+  padding: 10px 22px;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.dues li {
+  break-inside: avoid;
+}
+
+.dues a {
+  display: grid;
+  grid-template-columns: 82px 14px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 14.5px;
+}
+
+.dues b {
+  font-weight: 500;
+}
+
+.dues a:hover b {
+  color: var(--brand);
+}
+
+.day,
+.late,
+.dues small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.late {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.dues small {
+  margin-left: 8px;
+}
+
+.quiet {
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .days > div {
+    min-height: 84px;
+    padding: 9px 0 7px;
+    font-size: 10.5px;
+  }
+  .days span {
+    display: none;
+  }
+  .days b {
+    width: 22px;
+    height: 22px;
+    font-size: 13.5px;
+  }
+  .days .today b {
+    font-size: 12px;
+  }
+  .days p {
+    flex-direction: column;
+    align-items: center;
+  }
+  .days .dot {
+    width: 10px;
+    height: 10px;
+  }
+  .dues {
+    columns: 1;
+    padding: 8px 14px;
+  }
+}

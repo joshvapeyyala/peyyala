@@ -19,6 +19,15 @@
   --warn-bg: #fff4e0;
   --info: #1d4ed8;
   --info-bg: #e8effd;
+  /* Home: the green card, and a to-do's dot by urgency */
+  --now: #1f4a37;
+  --now-ink: #f5f3ea;
+  --now-soft: #bdd3c6;
+  --now-line: rgb(255 255 255 / 16%);
+  --now-done: #8fd3ae;
+  --dot-urgent: #c8372b;
+  --dot-soon: #d08a1d;
+  --dot-whenever: #7d8a82;
   --shadow: 0 1px 2px rgb(10 37 64 / 5%), 0 2px 10px -3px rgb(10 37 64 / 9%);
   --shadow-pop: 0 14px 36px rgb(0 0 0 / 16%);
   --sans: var(--font-inter), system-ui, sans-serif;
@@ -43,6 +52,10 @@
   --warn-bg: rgb(242 193 78 / 15%);
   --info: #93b4ff;
   --info-bg: rgb(96 140 255 / 18%);
+  --now: #1c3a2c;
+  --dot-urgent: #ff7a6e;
+  --dot-soon: #f2c14e;
+  --dot-whenever: #8d9a92;
   --shadow: 0 0 0 1px rgb(255 255 255 / 6%);
   --shadow-pop: 0 14px 36px rgb(0 0 0 / 60%);
   color-scheme: dark;
