@@ -135,7 +135,7 @@ export const site: Site = {
         category: "Expense & budget tracker",
         summary: "Tells you if you’re on pace for the month. Category budgets, auto-sorting by shop name, and CSV export.",
         tools: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
-        link: { label: "Try Xpensefy ↗", href: "https://xpensefy.vercel.app", external: true },
+        link: { label: "Try Xpensefy ↗", href: "https://xpensefy.peyyala.com", external: true },
         image: { src: "/work/xpensefy.png", alt: "Xpensefy landing page", width: 1440, height: 900 },
       },
       {
@@ -145,7 +145,7 @@ export const site: Site = {
         category: "Private family tree",
         summary: "An invite-only family tree that works out how any two people are related, even across marriages and half-siblings.",
         tools: ["Next.js", "PostgreSQL", "Prisma", "Google sign-in"],
-        link: { label: "Visit Lineage ↗", href: "https://lineage-family.vercel.app", external: true },
+        link: { label: "Visit Lineage ↗", href: "https://lineage.peyyala.com", external: true },
         image: { src: "/work/lineage.png", alt: "Lineage landing page", width: 1440, height: 900 },
       },
     ],
