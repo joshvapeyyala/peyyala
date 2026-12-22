@@ -3,7 +3,7 @@
 // - the customer portal's registry must give every id here its code.
 // Add a template: add it here, then give it a folder in
 //   src/customer/src/frontend/templates and a line in its registry.ts,
-//   and draw its sharing picture: "pnpm share-pictures <id>".
+//   and draw its pictures: "pnpm template-pictures <id>".
 export const templates = [
   {
     id: "clay",

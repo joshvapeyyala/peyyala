@@ -17,8 +17,12 @@ export type Template = {
   /** The next/font variable classes this template's CSS relies on */
   fontClassName: string;
   /** What a shared link shows (WhatsApp, LinkedIn): share.png in the template's
-      folder, drawn by "pnpm share-pictures" */
+      folder. "pnpm template-pictures" draws it and both icons. */
   sharePicture: StaticImageData;
+  /** The browser tab's icon: the badge from the template's header */
+  icon: StaticImageData;
+  /** The icon on a phone's home screen, with square corners: the phone rounds them */
+  appleIcon: StaticImageData;
   /** The template's own version of a section. Every template draws its own hero;
       any other section it leaves out uses templates/shared/sections. */
   sections: { hero: Section } & Partial<Record<SectionId, Section>>;

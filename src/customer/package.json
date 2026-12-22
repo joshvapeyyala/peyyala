@@ -6,7 +6,7 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "share-pictures": "node scripts/share-pictures.mjs",
+    "template-pictures": "node scripts/template-pictures.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
