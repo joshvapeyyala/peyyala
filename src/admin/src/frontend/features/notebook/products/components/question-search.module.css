@@ -62,3 +62,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
+@media (max-width: 520px) {
+  /* Below 16px, iPhones zoom in on the page */
+  .find input {
+    font-size: 16px;
+  }
+}
