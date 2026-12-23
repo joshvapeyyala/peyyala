@@ -50,7 +50,18 @@
   .top nav a { padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--muted) }
   .top nav a:hover { background: var(--bg-2); color: var(--ink) }
   .top .btn { min-height: 44px; padding: 0 20px; font-size: 15px }
+  .top nav a[aria-current] { background: var(--bg-2); color: var(--ink) }
+  /* Phones: the menu behind a button */
+  .menu { display: none; position: relative }
+  .menu summary { width: 44px; height: 44px; display: grid; place-items: center; list-style: none; cursor: pointer }
+  .menu summary::-webkit-details-marker { display: none }
+  .menu summary i { width: 18px; height: 12px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat }
+  .menu[open] summary i { height: 0; border-bottom: 0 }
+  .menu nav { position: absolute; top: calc(100% + 14px); right: 0; min-width: 200px; padding: 10px; border-radius: 26px; background: #fff; box-shadow: var(--clay) }
+  .menu nav a { padding: 12px 16px }
   @media (max-width: 840px) { .top nav { display: none } .top .btn { margin-left: auto } }
+  @media (max-width: 840px) { .menu { display: block } .top .menu nav { display: grid } .top .bar { gap: 8px } }
+  @media (max-width: 480px) { .top .btn { padding: 0 14px } .top .btn .emoji { display: none } }
 
   /* ---------- Hero ---------- */
   .hero { position: relative; padding: 80px 0 100px }
@@ -358,8 +369,8 @@
   /* ---------- Say hi ---------- */
   #contact { position: relative; padding-top: 20px }
   .hi { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; padding: 80px 64px 64px 88px; border-radius: 56px; background: var(--peach); box-shadow: var(--clay); text-align: left }
-  .hi h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; color: var(--ink) }
-  .hi h2 .emoji { display: inline-block }
+  .hi :is(h1, h2) { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; color: var(--ink) }
+  .hi :is(h1, h2) .emoji { display: inline-block }
   .hi p { margin: 16px 0 0; max-width: 440px; color: var(--ink); opacity: .8; font-size: 19px }
   .reply { display: inline-flex; gap: 6px; margin-top: 20px; padding: 8px 16px; border-radius: 999px; background: #fff; box-shadow: var(--clay-sm); font-weight: 800; font-size: 14px; color: var(--ink) }
   .reply b::before { content: "🟢" }
@@ -377,11 +388,37 @@
     .hi p { margin: 16px auto 0 }
   }
 
+  /* ---------- Pages ---------- */
+  .proj .links { display: flex; flex-wrap: wrap; gap: 0 10px }
+  #services .more { margin-top: 32px }
+  #flow { padding-top: 0 }
+  #flow .flowh { margin-top: 0 }
+  .builtwith, .others { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px }
+  .apphead { margin-top: 20px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding: 44px }
+  .apphead h1 { margin-top: 16px; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1 }
+  .apphead .sum { margin: 14px 0 24px; font-size: 18px }
+  @media (max-width: 900px) { .apphead { grid-template-columns: 1fr; padding: 26px; gap: 28px } }
+  #top:not([data-page="home"]) > section:first-child { padding-top: 64px }
+  #studio { padding-bottom: 0 }
+  #studio .lead { max-width: 680px }
+  #studio + #about { padding-top: 56px }
+  .back { font-weight: 800; color: var(--ink) }
+  .apphead { border-radius: 44px; box-shadow: var(--clay) }
+  .apphead[data-app="1"] { background: var(--mint) }
+  .apphead[data-app="2"] { background: var(--butter) }
+  .apphead[data-app="3"] { background: var(--lav) }
+  .apphead .app-emoji { width: 60px; height: 60px; border-radius: 20px; background: #fff; box-shadow: var(--clay-sm); display: grid; place-items: center; font-size: 30px }
+  .apphead h1 { font-weight: 700; color: var(--ink) }
+  .apphead .cat { margin-top: 10px; font-weight: 800; color: var(--ink) }
+  .apphead .sum { color: var(--ink) }
+  .builtwith .chip { padding: 6px 14px; border-radius: 999px; background: #fff; box-shadow: var(--clay-sm); font-weight: 700; font-size: 14px; color: var(--ink) }
+  @media (max-width: 900px) { .apphead { border-radius: 34px } }
+
   /* ---------- Footer ---------- */
   footer { padding: 36px 0 52px }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-weight: 700; font-size: 15px; color: var(--muted) }
   footer a:hover { color: var(--ink) }
-  footer .foot-links { display: flex; gap: 22px }
+  footer .foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px }
 
   @media (prefers-reduced-motion: reduce) {
     scroll-behavior: auto;

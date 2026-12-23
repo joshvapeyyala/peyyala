@@ -4,7 +4,7 @@ import { Emoji } from "../parts/emoji";
 import { TextLink } from "../parts/text-link";
 
 // Say hi. The three .orn spans are decoration each template draws its own way.
-export function Contact({ site }: SectionProps) {
+export function Contact({ site, heading: Heading = "h2" }: SectionProps) {
   const { contact, person } = site;
   return (
     <section id="contact">
@@ -14,9 +14,9 @@ export function Contact({ site }: SectionProps) {
           <span className="orn orn-2" aria-hidden="true" />
           <span className="orn orn-3" aria-hidden="true" />
           <div className="hi-text">
-            <h2>
+            <Heading>
               {contact.title.text} <Emoji emoji={contact.title.emoji} />
-            </h2>
+            </Heading>
             <p>{contact.text}</p>
             <span className="reply">
               <b aria-hidden="true" />

@@ -4,7 +4,7 @@ import Link from "next/link";
 // Any URL no route matches. The root layout belongs to a template,
 // so there's none to wrap a 404: this page is a whole document itself.
 export const metadata: Metadata = {
-  title: "Page not found · Joshva Peyyala",
+  title: "Page not found | Peyyala",
 };
 
 export default function GlobalNotFound() {

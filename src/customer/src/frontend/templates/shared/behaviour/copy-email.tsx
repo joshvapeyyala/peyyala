@@ -14,7 +14,9 @@ export function CopyEmail({ email, idle, done }: { email: string; idle: string; 
 
   return (
     <div className="copybox">
-      <span>{email}</span>
+      <span>
+        <a href={`mailto:${email}`}>{email}</a>
+      </span>
       <button className="btn primary" type="button" onClick={copy}>
         {copied ? done : idle}
       </button>

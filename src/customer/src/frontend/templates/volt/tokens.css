@@ -22,7 +22,7 @@
   --shadow: rgba(0, 0, 0, 0.6);
 }
 
-[data-template="volt"] :is(#how, #about, .proj, .start) {
+[data-template="volt"] :is(#how, #about, .proj, .apphead, .start) {
   --ink: #94e021;
   --ink-2: #88d31a;
   --paper: #0e0e0e;

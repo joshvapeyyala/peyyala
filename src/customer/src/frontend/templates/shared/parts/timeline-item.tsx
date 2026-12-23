@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { appPath } from "@/frontend/content/pages";
 import type { App, JobEntry, Role, TimelineEntry } from "@/frontend/content/types";
 import { TextLink } from "./text-link";
 
@@ -61,7 +62,7 @@ export function TimelineItem({ entry, apps }: { entry: TimelineEntry; apps: App[
           <p className="own">{entry.text}</p>
           <div className="ownapps">
             {apps.map((app) => (
-              <a key={app.id} href="#work">
+              <a key={app.id} href={appPath(app)}>
                 {app.emoji} {app.name}
               </a>
             ))}
