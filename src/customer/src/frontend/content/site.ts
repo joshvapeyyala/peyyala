@@ -6,28 +6,28 @@ import type { Site } from "./types";
 const email = "joshvapeyyala@gmail.com";
 
 export const site: Site = {
+  brand: {
+    name: "Peyyala",
+    initials: "JP",
+    tagline: "Web apps, built start to finish",
+    description: "Peyyala designs, builds and launches web apps, start to finish. The studio of Joshva Peyyala, and the home of CareDeck, Xpensefy and Lineage.",
+  },
+
   person: {
     name: "Joshva Peyyala",
-    firstName: "Joshva",
-    initials: "JP",
     email,
   },
 
   header: {
-    nav: [
-      { id: "how", label: "How I build", href: "#how" },
-      { id: "work", label: "Work", href: "#work" },
-      { id: "about", label: "About", href: "#about" },
-      { id: "services", label: "Services", href: "#services" },
-    ],
-    cta: { text: "Start a project", emoji: "👋", href: "#start" },
+    cta: { text: "Start a project", emoji: "👋", href: "/contact" },
+    menuLabel: "Menu",
   },
 
   hero: {
-    hello: "Hi, I’m Joshva",
+    hello: "Peyyala, a web studio by Joshva Peyyala",
     title: { start: "I build web apps,", highlight: "start to finish." },
     lead: "You bring the idea. I design it, build it and put it online, ready for people to use.",
-    cta: { label: "See my apps →", href: "#work" },
+    cta: { label: "See my apps →", href: "/work" },
     facts: [
       { id: "years", value: "3", label: "years’ experience" },
       { id: "apps", value: "3", label: "apps online" },
@@ -117,6 +117,8 @@ export const site: Site = {
     title: "Three apps, all live, all mine.",
     lead: "Each one built from the first table to the live link, by me.",
     liveLabel: "Live",
+    moreLabel: "More about",
+    page: { back: { label: "← All apps", href: "/work" }, by: "by Peyyala", builtWith: "Built with", more: "More from Peyyala" },
     apps: [
       {
         id: "caredeck",
@@ -124,6 +126,11 @@ export const site: Site = {
         emoji: "🩺",
         category: "Clinic management SaaS",
         summary: "Appointments, patient records and billing for homeopathy, dental and general-medicine clinics. Real clinics use it every day.",
+        features: [
+          { id: "appointments", emoji: "📅", title: "Appointments", text: "The clinic’s bookings in one place." },
+          { id: "records", emoji: "📋", title: "Patient records", text: "Each patient’s details, kept together." },
+          { id: "billing", emoji: "🧾", title: "Billing", text: "Bills made in the same app as the visit." },
+        ],
         tools: ["Next.js", "PostgreSQL", "Prisma", "Docker", "AWS"],
         link: { label: "Visit caredeck.in ↗", href: "https://caredeck.in", external: true },
         image: { src: "/work/caredeck.png", alt: "CareDeck landing page", width: 1440, height: 900 },
@@ -134,6 +141,11 @@ export const site: Site = {
         emoji: "💸",
         category: "Expense & budget tracker",
         summary: "Tells you if you’re on pace for the month. Category budgets, auto-sorting by shop name, and CSV export.",
+        features: [
+          { id: "pace", emoji: "🎯", title: "Budgets with a pace", text: "See if you’re on track for the month." },
+          { id: "sorting", emoji: "🏷️", title: "Sorts itself", text: "Picks the category from the shop’s name." },
+          { id: "export", emoji: "📤", title: "CSV export", text: "Take your data out whenever you like." },
+        ],
         tools: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
         link: { label: "Try Xpensefy ↗", href: "https://xpensefy.peyyala.com", external: true },
         image: { src: "/work/xpensefy.png", alt: "Xpensefy landing page", width: 1440, height: 900 },
@@ -144,11 +156,22 @@ export const site: Site = {
         emoji: "🌳",
         category: "Private family tree",
         summary: "An invite-only family tree that works out how any two people are related, even across marriages and half-siblings.",
+        features: [
+          { id: "relation", emoji: "🔗", title: "Finds the relation", text: "Pick two people and see how they’re related." },
+          { id: "families", emoji: "💍", title: "Real families", text: "Handles marriages and half-siblings." },
+          { id: "invite", emoji: "🔒", title: "Invite only", text: "Only the people you invite can see it." },
+        ],
         tools: ["Next.js", "PostgreSQL", "Prisma", "Google sign-in"],
         link: { label: "Visit Lineage ↗", href: "https://lineage.peyyala.com", external: true },
         image: { src: "/work/lineage.png", alt: "Lineage landing page", width: 1440, height: 900 },
       },
     ],
+  },
+
+  studio: {
+    eyebrow: { text: "About Peyyala", emoji: "🏠" },
+    title: "One studio, one person, every layer.",
+    lead: "Peyyala is the web studio of Joshva Peyyala. I design, build and launch every app here myself, so you always talk to the person doing the work.",
   },
 
   about: {
@@ -231,6 +254,7 @@ export const site: Site = {
       { id: "saas", emoji: "🧩", title: "Web apps & SaaS", text: "Multi-tenant platforms and management tools for real businesses. Built end to end and deployed.", points: ["Customer portals", "Admin portals", "Platform admin portal"] },
       { id: "support", emoji: "🔧", title: "Ongoing support", text: "Keep your app healthy and growing after launch. New features, fixes and updates when you need them.", points: ["New features", "Bug fixes", "Hosting & updates"] },
     ],
+    more: { label: "How working together goes →", href: "/services" },
     flowTitle: "How working together goes",
     flow: [
       { id: "chat", title: "Chat 💬", text: "Tell me your idea. We talk through the problem and what success looks like." },
@@ -242,7 +266,7 @@ export const site: Site = {
       emoji: "💡",
       title: "Have something in mind?",
       text: "Tell me what you want to build. You’ll get a written plan and a fixed price before any work starts.",
-      cta: { label: "Start a project →", href: `mailto:${email}?subject=New%20project` },
+      cta: { label: "Start a project →", href: "/contact" },
     },
   },
 
@@ -258,7 +282,6 @@ export const site: Site = {
   },
 
   footer: {
-    text: "Made with 🧡 by Joshva Peyyala · 2026",
-    backToTop: { label: "Back to top ↑", href: "#top" },
+    text: "© 2026 Peyyala · Made with 🧡 by Joshva Peyyala",
   },
 };

@@ -1,14 +1,18 @@
+import { appLinks, menuLinks } from "@/frontend/content/pages";
 import type { SectionProps } from "../../types";
-import { TextLink } from "../parts/text-link";
 
+// Links to every page, so visitors and search engines find them from anywhere
 export function Footer({ site }: SectionProps) {
-  const { footer } = site;
   return (
     <footer>
       <div className="wrap">
-        <span>{footer.text}</span>
+        <span>{site.footer.text}</span>
         <nav className="foot-links" aria-label="Footer">
-          <TextLink link={footer.backToTop} />
+          {[...menuLinks, ...appLinks].map((link) => (
+            <a key={link.id} href={link.href}>
+              {link.label}
+            </a>
+          ))}
         </nav>
       </div>
     </footer>

@@ -1,17 +1,21 @@
 // The template contract: what each template folder exports.
 import type { StaticImageData } from "next/image";
 import type { ComponentType } from "react";
+import type { Page, PageSection } from "@/frontend/content/pages";
 import type { Site } from "@/frontend/content/types";
 
 /** Every section gets the whole site content and picks its own part */
-export type SectionProps = { site: Site };
+export type SectionProps = {
+  site: Site;
+  /** The page it's on */
+  page: Page;
+  /** The tag for its title: each page has one h1, its first section's */
+  heading?: "h1" | "h2";
+};
 
 export type Section = ComponentType<SectionProps>;
 
-/** The page's sections, in page order (header and footer sit outside <main>) */
-export const pageSections = ["hero", "how", "work", "about", "services", "contact"] as const;
-
-export type SectionId = "header" | (typeof pageSections)[number] | "footer";
+export type SectionId = "header" | PageSection | "footer";
 
 export type Template = {
   /** The next/font variable classes this template's CSS relies on */

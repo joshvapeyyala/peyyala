@@ -10,16 +10,18 @@ export type Link = { label: string; href: string; external?: boolean };
 /** The label, heading and intro paragraph that open most sections */
 export type SectionIntro = { eyebrow: Label; title: string; lead: string };
 
+/** The studio's name, as the logo and search engines say it */
+export type Brand = { name: string; initials: string; tagline: string; description: string };
+
 export type Person = {
   name: string;
-  firstName: string;
-  initials: string;
   email: string;
 };
 
 export type NavLink = { id: string; label: string; href: string };
 
-export type Header = { nav: NavLink[]; cta: Label & { href: string } };
+/** The menu's links are the pages (pages.ts). menuLabel names the phone's menu button. */
+export type Header = { cta: Label & { href: string }; menuLabel: string };
 
 /** One layer of the stack the hero pictures (clay blocks, 3D plates) */
 export type StackLayer = { id: string; name: string; emoji: string; tools: string };
@@ -78,6 +80,8 @@ export type App = {
   emoji: string;
   category: string;
   summary: string;
+  /** What it does, on the app's own page */
+  features: { id: string; emoji: string; title: string; text: string }[];
   tools: string[];
   link: Link;
   image: { src: string; alt: string; width: number; height: number };
@@ -86,6 +90,10 @@ export type App = {
 export type Work = SectionIntro & {
   /** The badge next to each app's name */
   liveLabel: string;
+  /** Before the app's name, on the button to its own page */
+  moreLabel: string;
+  /** The words every app's own page shares */
+  page: { back: Link; by: string; builtWith: string; more: string };
   apps: App[];
 };
 
@@ -138,6 +146,8 @@ export type FlowStep = { id: string; title: string; text: string };
 
 export type Services = SectionIntro & {
   services: Service[];
+  /** On the home page, which shows only the cards: to the whole Services page */
+  more: Link;
   flowTitle: string;
   flow: FlowStep[];
   start: { emoji: string; title: string; text: string; cta: Link };
@@ -151,14 +161,17 @@ export type Contact = {
   links: Link[];
 };
 
-export type Footer = { text: string; backToTop: Link };
+export type Footer = { text: string };
 
 export type Site = {
+  brand: Brand;
   person: Person;
   header: Header;
   hero: Hero;
   how: How;
   work: Work;
+  /** What Peyyala is, on the About page */
+  studio: SectionIntro;
   about: About;
   services: Services;
   contact: Contact;
