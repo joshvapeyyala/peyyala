@@ -1,9 +1,10 @@
 # Deploying peyyala.com to AWS (October 2026)
 
-> **December 2026:** the servers here are being replaced by one Lightsail
-> server for all projects, to cut the cost. See
+> **Replaced in December 2026.** The servers on this page (`shared-web-1` and
+> `shared-db-1`) were deleted on 24 December 2026, and email moved from Brevo
+> to Amazon SES. Everything now runs on one Lightsail server, `shared-1`: see
 > [../hosting_december_2026/00-overview.md](../hosting_december_2026/00-overview.md).
-> The scripts and the deploy flow below are reused.
+> This folder is kept as history. The scripts and the deploy flow below are reused.
 
 The starting point for the move to AWS. Each Phase A item has its own doc
 (why, what changed, tests, what to do). This page ties them together: the
